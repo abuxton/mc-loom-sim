@@ -313,6 +313,56 @@ git commit -m "docs: project README, Day 01 write-up and pin map"
 
 ---
 
+### Task 6: Cumulative WireViz wiring diagrams
+
+Owner's request (2026-12-08): each day's wiring is a WireViz YAML file that holds only that day's additions. The rendered diagram shows everything up to and including that day, with the day's new parts highlighted.
+
+**Files:**
+- Create: `tools/wiring.py`, `test/py/test_wiring.py`, `requirements-wiring.txt`, `docs/wiring/day01.yaml`, rendered `docs/wiring/day01.svg` and `docs/wiring/day01.png`
+- Modify: `Makefile`, `day01/teach.sh`, `test/sh/test_day01.sh`, `day01/README.md`, `README.md`, `docs/wiring/pin-map.md`
+
+**Interfaces:**
+- Produces: `tools/wiring.py`
+  - `HIGHLIGHT = "#FFFFAA"`
+  - `merge_days(days: list[dict]) -> dict`
+    - `days` is day 1..N, each already parsed from YAML. Returns one WireViz document.
+    - Connectors/cables new on day N get `bgcolor: HIGHLIGHT`. Earlier ones carry no `bgcolor`.
+    - A connector defined again on a later day gets the new `pinlabels` appended, skipping labels it already has. Other keys keep their first value.
+    - A cable defined again → `ValueError("cable <name> is defined on day <a> and day <b>")`.
+    - `connections` are concatenated in day order. Top-level `options`/`metadata` come from the first day that sets them.
+    - The input dicts are never changed.
+  - CLI: `python tools/wiring.py [--day N]`
+    - Finds `docs/wiring/dayNN.yaml` and sorts them by number.
+    - For each day (or only N), it writes the merged YAML to a temp file and runs `wireviz -f sp -o docs/wiring -O dayNN <tmp>`.
+    - It needs PyYAML and wireviz, from `.venv`.
+- Produces: `make venv` creates `.venv` from `requirements-wiring.txt` (`wireviz==0.4.1`), and `make wiring` runs the CLI with `.venv/bin/python`. `make test` also runs `python3 -I -m unittest discover -s test/py`, which needs only the standard library.
+
+- [ ] **Step 1: Failing tests** in `test/py/test_wiring.py`:
+  - day 1 only → every connector and cable has `bgcolor == HIGHLIGHT`
+  - days 1–2 → day 1 parts have no `bgcolor`, day 2 parts do
+  - connections from both days, in order
+  - a connector extended on day 2 → `pinlabels == day1 + new`, with no duplicates
+  - a cable redefined → `ValueError` naming both days
+  - the inputs are unchanged afterwards
+- [ ] **Step 2:** `make test` → the py tests FAIL (no module).
+- [ ] **Step 3:** Implement `merge_days` and the CLI.
+- [ ] **Step 4:** `make test` → PASS.
+- [ ] **Step 5:** `docs/wiring/day01.yaml`: `Mac` (USB-C, pinlabels VBUS/D+/D-/GND), `USB` cable (4 wires RD/GN/WH/BK, "USB A-B (+ USB-C adapter)"), `Mega` (Arduino Mega 2560, USB-B, same pinlabels). Mac→USB→Mega pins 1–4. Run `make venv && make wiring` → `docs/wiring/day01.svg` and `.png` exist. Look at the PNG.
+- [ ] **Step 6:** Day 1 lesson, RED then GREEN.
+  - `test_day01.sh` expects **28 steps / 17 cmd**, and a "Draw today's loom" step whose command contains `make wiring`.
+  - Add four steps after "Talk to the Mega":
+    - explain "Wiring diagrams as text"
+    - cmd "Graphviz": `command -v dot >/dev/null && echo "Graphviz already installed: $(dot -V 2>&1)" || brew install graphviz`
+    - cmd "WireViz": `[ -x .venv/bin/wireviz ] && echo "WireViz already installed: $(.venv/bin/wireviz --version)" || make venv`
+    - cmd "Draw today's loom": `make wiring && open docs/wiring/day01.svg`
+- [ ] **Step 7:** Docs.
+  - `day01/README.md` *Building it* embeds `../docs/wiring/day01.svg`, and *The theory* gets a WireViz paragraph.
+  - `README.md` gets a "Wiring diagrams" section.
+  - `pin-map.md` links the diagrams.
+- [ ] **Step 8:** `make test && make lint`, then commit (`Refs #20`).
+
+---
+
 ## After this plan
 
 - The owner runs `./day01/teach.sh`. Their notes from the day feed the Day 01 blog draft (`blog/`), which is written *after* the day so that *Things that tripped me up* is true.
