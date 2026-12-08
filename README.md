@@ -1,0 +1,70 @@
+# mc-loom-sim: a motorcycle wiring loom on the desk
+
+I've wanted to properly understand bike electrics for a while. Not "follow the colours on the diagram" understand, but know why the indicators sit on a permanent feed, what the ignition relay is really switching, and where to start when something stops working. The grown-up answer is a [motogadget mo.unit](https://manuals.motogadget.com/mo-unit/en/): a little box that replaces a custom bike's fuses, relays and flasher, runs the whole loom from push buttons, and costs more than I'd like to spend on something I'm going to poke at on the kitchen table.
+
+So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LEDs stand in for the bulbs, a buzzer is the horn, and a little motor is the starter. I'm building it a day at a time, the same way I did the [Pi Hut advent calendar](https://github.com/abuxton/pihut-advent), with a do-nothing script for each day that explains every step and runs nothing unless I say so. The end goal is a rig I can break on purpose and practise fault finding on.
+
+> **This is a teaching model.** Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice. Where it follows UK lighting rules, that's so the model behaves like a real bike, not a promise that it's right for yours.
+
+## The hardware
+
+| Part | What it plays |
+|---|---|
+| ELEGOO Mega 2560 R3 "Most Complete Ultimate Starter Kit" | The Mega is the mo.unit. From the kit: buttons for the handlebar switches, LEDs for bulbs, the buzzer for the horn, a DC motor for the starter, an LCD for the dash, and the breadboard power module for the "battery" |
+| GeeekPi Mega 2560 terminal-block breakout | Screw terminals on every pin, standing in for the mo.unit's terminal blocks |
+| Gebildet 12mm key switch | The ignition lock |
+| ELEGOO 8-channel 5V relay module | The eight switched circuits: ignition, starter, low beam, high beam, left and right indicators, brake, horn |
+| Aideepen PN532 NFC/RFID module (×2) | An RFID key, swapped in for the key switch later on |
+| Jumper wires and pre-wired LEDs | The loom itself |
+
+Every pin is listed in the [pin map](docs/wiring/pin-map.md).
+
+## The days
+
+| Day | Topic |
+|---|---|
+| [1](day01/README.md) | Setup: from a box of bits to a blinking Mega |
+| 2 | Bench, power and earth |
+| 3 | Controller skeleton, ignition lock, relays |
+| 4 | Handlebar controls |
+| 5 | Indicators and hazards |
+| 6 | Lights |
+| 7 | Brake and horn |
+| 8 | Starter, stand and kill |
+| 9 | LCD dashboard |
+| 10 | Fuses and lamp-out detection |
+| 11 | Fault-finding practice |
+| 12 | RFID key |
+| 13 | Alarm (optional) |
+| 14 | Horn-button setup menu (optional) |
+
+The order after Day 4 may shuffle a bit, depending on what the bench teaches me. The plan for each day is tracked in the [issues](https://github.com/abuxton/mc-loom-sim/issues).
+
+## How to follow along
+
+Each day's folder has a `README.md` and a `teach.sh` lesson. The lesson is a do-nothing script: every step explains itself and shows the exact command, and **nothing runs unless you choose it**.
+
+```bash
+./day01/teach.sh --help       # what the lesson covers, modes, keys
+./day01/teach.sh --list       # the steps, in order
+./day01/teach.sh --dry-run    # read it all, run nothing
+./day01/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
+./day01/teach.sh --from 5     # resume at step 5
+```
+
+The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), borrowed from pihut-advent. It runs on macOS's built-in bash 3.2. The Arduino helpers (finding the board, compiling, uploading) are in [`lib/loom.sh`](lib/loom.sh). The shell scripts have tests:
+
+```bash
+make test    # the shell tests
+make lint    # shellcheck
+```
+
+## References
+
+- [motogadget mo.unit blue / basic manual](https://manuals.motogadget.com/mo-unit/en/): the real thing this models
+- [arduino-cli docs](https://arduino.github.io/arduino-cli/)
+- [Dan Slimmon: Do-nothing scripting](https://blog.danslimmon.com/2019/07/15/do-nothing-scripting-the-key-to-gradual-automation/)
+- [abuxton/pihut-advent](https://github.com/abuxton/pihut-advent): where the lesson format came from
+- [Design](docs/superpowers/specs/2026-12-08-mc-loom-sim-design.md): how it should behave, and why
+
+> 🤖 **AI co-author:** [Claude Code](https://claude.com/claude-code)
