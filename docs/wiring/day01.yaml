@@ -1,6 +1,16 @@
-# Day 1 – the Mega on USB. Each dayNN.yaml holds only that day's additions;
-# `make wiring` stacks days 1..N into docs/wiring/dayNN.svg/.png and
-# highlights what's new that day.
+# Day 1 – the Mega on USB.
+#
+# How the dayNN.yaml files work (see tools/wiring.py):
+# - Each file holds only that day's additions. `make wiring` stacks days 1..N
+#   into docs/wiring/dayNN.svg/.png and highlights the parts new that day.
+# - To wire to a part from an earlier day, name it again with just the new
+#   pins, giving both `pins` (the real pin: 22 for D22, A0 for A0) and
+#   `pinlabels`, e.g.  Mega: {pins: [22], pinlabels: [D22]}
+#   and connect to that pin by the same name: `- Mega: [22]`.
+# - Re-using a pin with a different label, changing a part's settings,
+#   defining a cable twice or using an unsupported key is an error, so a
+#   mistake never draws quietly wrong.
+# - YAML anchors (&name / *name) only work inside one file.
 metadata:
   title: mc-loom-sim wiring
 
@@ -12,6 +22,7 @@ connectors:
   Mega:
     type: Arduino Mega 2560
     subtype: USB-B
+    pins: [USB1, USB2, USB3, USB4]      # the USB socket; header pins come later by number
     pinlabels: [VBUS, D+, D-, GND]
 
 cables:
@@ -24,4 +35,4 @@ cables:
 connections:
   - - Mac: [1-4]
     - USB: [1-4]
-    - Mega: [1-4]
+    - Mega: [USB1, USB2, USB3, USB4]

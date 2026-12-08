@@ -49,32 +49,32 @@
 <text xml:space="preserve" text-anchor="start" x="341.75" y="-173.25" font-family="arial" font-size="14.00">USB A&#45;B (+ USB&#45;C adapter)</text>
 <polygon fill="none" stroke="black" points="556,-166.25 556,-190 659.75,-190 659.75,-166.25 556,-166.25"/>
 <text xml:space="preserve" text-anchor="start" x="600.75" y="-173.25" font-family="arial" font-size="14.00">4x</text>
-<text xml:space="preserve" text-anchor="start" x="355.83" y="-151.5" font-family="arial" font-size="14.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="318.71" y="-131.75" font-family="arial" font-size="14.00">Mac:1:VBUS</text>
-<text xml:space="preserve" text-anchor="start" x="442" y="-131.75" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;1:RD &#160;&#160;&#160;</text>
-<text xml:space="preserve" text-anchor="start" x="551.79" y="-131.75" font-family="arial" font-size="14.00">Mega:1:VBUS</text>
+<text xml:space="preserve" text-anchor="start" x="351.21" y="-151.5" font-family="arial" font-size="14.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="314.08" y="-131.75" font-family="arial" font-size="14.00">Mac:1:VBUS</text>
+<text xml:space="preserve" text-anchor="start" x="428.12" y="-131.75" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;1:RD &#160;&#160;&#160;</text>
+<text xml:space="preserve" text-anchor="start" x="528.67" y="-131.75" font-family="arial" font-size="14.00">Mega:USB1:VBUS</text>
 <polygon fill="#000000" stroke="none" points="297,-124.75 297,-126.75 659.75,-126.75 659.75,-124.75 297,-124.75"/>
 <polygon fill="#ff0000" stroke="none" points="297,-122.75 297,-124.75 659.75,-124.75 659.75,-122.75 297,-122.75"/>
 <polygon fill="#000000" stroke="none" points="297,-120.75 297,-122.75 659.75,-122.75 659.75,-120.75 297,-120.75"/>
-<text xml:space="preserve" text-anchor="start" x="328.08" y="-106" font-family="arial" font-size="14.00">Mac:2:D+</text>
-<text xml:space="preserve" text-anchor="start" x="441.25" y="-106" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;2:GN &#160;&#160;&#160;</text>
-<text xml:space="preserve" text-anchor="start" x="561.17" y="-106" font-family="arial" font-size="14.00">Mega:2:D+</text>
+<text xml:space="preserve" text-anchor="start" x="323.46" y="-106" font-family="arial" font-size="14.00">Mac:2:D+</text>
+<text xml:space="preserve" text-anchor="start" x="427.38" y="-106" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;2:GN &#160;&#160;&#160;</text>
+<text xml:space="preserve" text-anchor="start" x="538.04" y="-106" font-family="arial" font-size="14.00">Mega:USB2:D+</text>
 <polygon fill="#000000" stroke="none" points="297,-99 297,-101 659.75,-101 659.75,-99 297,-99"/>
 <polygon fill="#00ff00" stroke="none" points="297,-97 297,-99 659.75,-99 659.75,-97 297,-97"/>
 <polygon fill="#000000" stroke="none" points="297,-95 297,-97 659.75,-97 659.75,-95 297,-95"/>
-<text xml:space="preserve" text-anchor="start" x="329.96" y="-80.25" font-family="arial" font-size="14.00">Mac:3:D&#45;</text>
-<text xml:space="preserve" text-anchor="start" x="440.12" y="-80.25" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;3:WH &#160;&#160;&#160;</text>
-<text xml:space="preserve" text-anchor="start" x="563.04" y="-80.25" font-family="arial" font-size="14.00">Mega:3:D&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="325.33" y="-80.25" font-family="arial" font-size="14.00">Mac:3:D&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="426.25" y="-80.25" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;3:WH &#160;&#160;&#160;</text>
+<text xml:space="preserve" text-anchor="start" x="539.92" y="-80.25" font-family="arial" font-size="14.00">Mega:USB3:D&#45;</text>
 <polygon fill="#000000" stroke="none" points="297,-73.25 297,-75.25 659.75,-75.25 659.75,-73.25 297,-73.25"/>
 <polygon fill="#ffffff" stroke="none" points="297,-71.25 297,-73.25 659.75,-73.25 659.75,-71.25 297,-71.25"/>
 <polygon fill="#000000" stroke="none" points="297,-69.25 297,-71.25 659.75,-71.25 659.75,-69.25 297,-69.25"/>
-<text xml:space="preserve" text-anchor="start" x="321.71" y="-54.5" font-family="arial" font-size="14.00">Mac:4:GND</text>
-<text xml:space="preserve" text-anchor="start" x="442.75" y="-54.5" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;4:BK &#160;&#160;&#160;</text>
-<text xml:space="preserve" text-anchor="start" x="554.79" y="-54.5" font-family="arial" font-size="14.00">Mega:4:GND</text>
+<text xml:space="preserve" text-anchor="start" x="317.08" y="-54.5" font-family="arial" font-size="14.00">Mac:4:GND</text>
+<text xml:space="preserve" text-anchor="start" x="428.88" y="-54.5" font-family="arial" font-size="14.00"> &#160;&#160;&#160;&#160;4:BK &#160;&#160;&#160;</text>
+<text xml:space="preserve" text-anchor="start" x="531.67" y="-54.5" font-family="arial" font-size="14.00">Mega:USB4:GND</text>
 <polygon fill="#000000" stroke="none" points="297,-47.5 297,-49.5 659.75,-49.5 659.75,-47.5 297,-47.5"/>
 <polygon fill="#000000" stroke="none" points="297,-45.5 297,-47.5 659.75,-47.5 659.75,-45.5 297,-45.5"/>
 <polygon fill="#000000" stroke="none" points="297,-43.5 297,-45.5 659.75,-45.5 659.75,-43.5 297,-43.5"/>
-<text xml:space="preserve" text-anchor="start" x="355.83" y="-28.75" font-family="arial" font-size="14.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="351.21" y="-28.75" font-family="arial" font-size="14.00"> </text>
 <polygon fill="none" stroke="black" points="297,0 297,-23.75 659.75,-23.75 659.75,0 297,0"/>
 <text xml:space="preserve" text-anchor="start" x="301" y="-7" font-family="arial" font-size="14.00">Power and serial. Opening the port resets the Mega (DTR).</text>
 </g>
@@ -119,22 +119,22 @@
 <text xml:space="preserve" text-anchor="start" x="934.25" y="-139.62" font-family="arial" font-size="14.00">USB&#45;B</text>
 <polygon fill="none" stroke="black" points="979.5,-132.62 979.5,-156.38 1017.5,-156.38 1017.5,-132.62 979.5,-132.62"/>
 <text xml:space="preserve" text-anchor="start" x="983.5" y="-139.62" font-family="arial" font-size="14.00">4&#45;pin</text>
-<polygon fill="none" stroke="black" points="803.75,-108.88 803.75,-132.62 896,-132.62 896,-108.88 803.75,-108.88"/>
-<text xml:space="preserve" text-anchor="start" x="846.12" y="-115.88" font-family="arial" font-size="14.00">1</text>
-<polygon fill="none" stroke="black" points="896,-108.88 896,-132.62 1017.5,-132.62 1017.5,-108.88 896,-108.88"/>
-<text xml:space="preserve" text-anchor="start" x="938.38" y="-115.88" font-family="arial" font-size="14.00">VBUS</text>
-<polygon fill="none" stroke="black" points="803.75,-85.12 803.75,-108.88 896,-108.88 896,-85.12 803.75,-85.12"/>
-<text xml:space="preserve" text-anchor="start" x="846.12" y="-92.12" font-family="arial" font-size="14.00">2</text>
-<polygon fill="none" stroke="black" points="896,-85.12 896,-108.88 1017.5,-108.88 1017.5,-85.12 896,-85.12"/>
-<text xml:space="preserve" text-anchor="start" x="947.75" y="-92.12" font-family="arial" font-size="14.00">D+</text>
-<polygon fill="none" stroke="black" points="803.75,-61.38 803.75,-85.12 896,-85.12 896,-61.38 803.75,-61.38"/>
-<text xml:space="preserve" text-anchor="start" x="846.12" y="-68.38" font-family="arial" font-size="14.00">3</text>
-<polygon fill="none" stroke="black" points="896,-61.38 896,-85.12 1017.5,-85.12 1017.5,-61.38 896,-61.38"/>
-<text xml:space="preserve" text-anchor="start" x="949.62" y="-68.38" font-family="arial" font-size="14.00">D&#45;</text>
-<polygon fill="none" stroke="black" points="803.75,-37.62 803.75,-61.38 896,-61.38 896,-37.62 803.75,-37.62"/>
-<text xml:space="preserve" text-anchor="start" x="846.12" y="-44.62" font-family="arial" font-size="14.00">4</text>
-<polygon fill="none" stroke="black" points="896,-37.62 896,-61.38 1017.5,-61.38 1017.5,-37.62 896,-37.62"/>
-<text xml:space="preserve" text-anchor="start" x="941.38" y="-44.62" font-family="arial" font-size="14.00">GND</text>
+<polygon fill="none" stroke="black" points="803.75,-108.88 803.75,-132.62 909.88,-132.62 909.88,-108.88 803.75,-108.88"/>
+<text xml:space="preserve" text-anchor="start" x="839.19" y="-115.88" font-family="arial" font-size="14.00">USB1</text>
+<polygon fill="none" stroke="black" points="909.88,-108.88 909.88,-132.62 1017.5,-132.62 1017.5,-108.88 909.88,-108.88"/>
+<text xml:space="preserve" text-anchor="start" x="945.31" y="-115.88" font-family="arial" font-size="14.00">VBUS</text>
+<polygon fill="none" stroke="black" points="803.75,-85.12 803.75,-108.88 909.88,-108.88 909.88,-85.12 803.75,-85.12"/>
+<text xml:space="preserve" text-anchor="start" x="839.19" y="-92.12" font-family="arial" font-size="14.00">USB2</text>
+<polygon fill="none" stroke="black" points="909.88,-85.12 909.88,-108.88 1017.5,-108.88 1017.5,-85.12 909.88,-85.12"/>
+<text xml:space="preserve" text-anchor="start" x="954.69" y="-92.12" font-family="arial" font-size="14.00">D+</text>
+<polygon fill="none" stroke="black" points="803.75,-61.38 803.75,-85.12 909.88,-85.12 909.88,-61.38 803.75,-61.38"/>
+<text xml:space="preserve" text-anchor="start" x="839.19" y="-68.38" font-family="arial" font-size="14.00">USB3</text>
+<polygon fill="none" stroke="black" points="909.88,-61.38 909.88,-85.12 1017.5,-85.12 1017.5,-61.38 909.88,-61.38"/>
+<text xml:space="preserve" text-anchor="start" x="956.56" y="-68.38" font-family="arial" font-size="14.00">D&#45;</text>
+<polygon fill="none" stroke="black" points="803.75,-37.62 803.75,-61.38 909.88,-61.38 909.88,-37.62 803.75,-37.62"/>
+<text xml:space="preserve" text-anchor="start" x="839.19" y="-44.62" font-family="arial" font-size="14.00">USB4</text>
+<polygon fill="none" stroke="black" points="909.88,-37.62 909.88,-61.38 1017.5,-61.38 1017.5,-37.62 909.88,-37.62"/>
+<text xml:space="preserve" text-anchor="start" x="948.31" y="-44.62" font-family="arial" font-size="14.00">GND</text>
 </g>
 <!-- USB&#45;&#45;Mega -->
 <g id="edge2" class="edge">
