@@ -1,5 +1,11 @@
 # mc-loom-sim: a motorcycle wiring loom on the desk
 
+[![License](https://img.shields.io/github/license/abuxton/mc-loom-sim)](https://github.com/abuxton/mc-loom-sim/blob/main/LICENSE)
+[![Open Issues](https://img.shields.io/github/issues/abuxton/mc-loom-sim)](https://github.com/abuxton/mc-loom-sim/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/abuxton/mc-loom-sim)](https://github.com/abuxton/mc-loom-sim/commits/main)
+[![Board: Arduino Mega 2560](https://img.shields.io/badge/board-Arduino_Mega_2560-00979D?logo=arduino&logoColor=white)](https://docs.arduino.cc/hardware/mega-2560/)
+[![Diagrams: WireViz](https://img.shields.io/badge/diagrams-WireViz-FFFFAA)](https://github.com/wireviz/WireViz)
+
 I've wanted to properly understand bike electrics for a while. Not "follow the colours on the diagram" understand, but know why the indicators sit on a permanent feed, what the ignition relay is really switching, and where to start when something stops working. The grown-up answer is a [motogadget mo.unit](https://manuals.motogadget.com/mo-unit/en/): a little box that replaces a custom bike's fuses, relays and flasher, runs the whole loom from push buttons, and costs more than I'd like to spend on something I'm going to poke at on the kitchen table.
 
 So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LEDs stand in for the bulbs, a buzzer is the horn, and a little motor is the starter. I'm building it a day at a time, the same way I did the [Pi Hut advent calendar](https://github.com/abuxton/pihut-advent), with a do-nothing script for each day that explains every step and runs nothing unless I say so. The end goal is a rig I can break on purpose and practise fault finding on.
