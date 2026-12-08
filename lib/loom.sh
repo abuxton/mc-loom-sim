@@ -13,7 +13,7 @@
 #   LOOM_BAUD      serial speed (default 115200)
 #   LOOM_DEV_DIR   where to look for ports (default /dev; the tests change it)
 #
-# Safe to source more than once. Compatible with macOS's built-in bash 3.2.
+# Safe to source more than once. Works in macOS's built-in bash 3.2 and in zsh.
 
 LOOM_FQBN="${LOOM_FQBN:-arduino:avr:mega:cpu=atmega2560}"
 LOOM_BAUD="${LOOM_BAUD:-115200}"
@@ -27,6 +27,8 @@ loom_port() {
     return 0
   fi
   local found="" count=0 f
+  # zsh (the macOS login shell) aborts on a glob that matches nothing; make it act like bash.
+  if [ -n "${ZSH_VERSION:-}" ]; then setopt local_options null_glob; fi
   for f in "$LOOM_DEV_DIR"/cu.usbmodem* "$LOOM_DEV_DIR"/cu.usbserial* "$LOOM_DEV_DIR"/cu.wchusbserial*; do
     [ -e "$f" ] || continue   # an unmatched glob stays as literal text
     found="$found$f

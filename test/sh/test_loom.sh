@@ -67,4 +67,15 @@ setup cu.usbmodem1101
 run '. lib/loom.sh && loom_port'
 assert_eq "$rc" "0" "sourcing twice is safe"
 
+# The owner's login shell is zsh, and the lessons ask them to source loom.sh there.
+# zsh aborts on a glob that matches nothing unless loom_port guards against it.
+if command -v zsh >/dev/null 2>&1; then
+  setup cu.usbmodem1101
+  out="$(zsh -c '. lib/loom.sh && loom_port' 2>&1)"
+  assert_eq "$out" "$DEV/cu.usbmodem1101" "zsh: one usbmodem found (other globs empty)"
+  setup
+  out="$(zsh -c '. lib/loom.sh && loom_port' 2>&1)"
+  assert_contains "$out" "No board found" "zsh: no board explained"
+fi
+
 t_summary

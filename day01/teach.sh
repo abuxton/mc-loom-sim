@@ -48,7 +48,7 @@ dn_steps() {
 "arduino-cli core list | grep -q '^arduino:avr' && echo 'AVR core already installed' || arduino-cli core install arduino:avr"
 
   cmd "Rosetta 2 (Apple Silicon Macs only)" \
-"The AVR compiler in that core is built for Intel Macs. On an Apple Silicon Mac it needs Rosetta 2, Apple's translator, or every compile fails with 'bad CPU type in executable'. This checks first and only installs it if it's missing. Installing it means agreeing to Apple's Rosetta licence, which is what --agree-to-license does, so read that before you press [r]. On an Intel Mac it just says it isn't needed." \
+"The AVR compiler in that core is built for Intel Macs. On an Apple Silicon Mac it needs Rosetta 2, Apple's translator, or every compile fails with 'bad CPU type in executable'. This checks first and only installs it if it's missing. Installing it means agreeing to Apple's Rosetta licence, which is what --agree-to-license does, so read that before you press [r]. It may ask for your password. If it says it needs admin rights, use [m] and run it yourself with sudo in front. On an Intel Mac it just says it isn't needed." \
 '[ "$(uname -m)" = arm64 ] || { echo "Intel Mac: Rosetta not needed"; exit 0; }; arch -x86_64 /usr/bin/true 2>/dev/null && echo "Rosetta 2 already installed" || softwareupdate --install-rosetta --agree-to-license'
 
   # ── Part 4: meet the board ─────────────────────────────────────────
@@ -80,7 +80,7 @@ dn_steps() {
 "When something opens the Mega's serial port, the USB chip toggles a line called DTR, and the Mega restarts. That's why you get the hello banner every time you connect. Today it's harmless. From Day 3 it matters, because a restart throws away whatever state the loom was in (ignition on, engine running), so we'll keep one monitor open rather than connecting over and over."
 
   cmd "Talk to the Mega" \
-"This prints the serial-monitor command for your board. Use [m] and run it in a second terminal: Ctrl-C there leaves the monitor without stopping this lesson, where Ctrl-C here would stop both. Type something and press Enter, and the Mega should say it back." \
+"Press [r]: this only prints the serial-monitor command for your board, it doesn't open anything. Copy that command into a second terminal and run it there. Ctrl-C in that terminal leaves the monitor without stopping this lesson. Type something and press Enter, and the Mega should say it back." \
 ". lib/loom.sh && loom_monitor_cmd"
 
   # ── Part 5: put it on GitHub ───────────────────────────────────────
@@ -97,8 +97,8 @@ dn_steps() {
 "gh repo view abuxton/mc-loom-sim --json url,visibility --jq '.url + \"  (\" + .visibility + \")\"' && git remote get-url origin"
 
   cmd "Push and tag Day 1" \
-"Pushes main and tags where Day 1 ends, so there's always a 'day-01' to come back to. This publishes to the public repo, so it's your call." \
-"git tag -f day-01 && git push -u origin main && git push origin day-01"
+"Pushes main and tags where Day 1 ends, so there's always a 'day-01' to come back to. It only runs from the main branch, so commit anything you want kept (like day01/NOTES.md) and switch to main first. Re-running it moves the tag to where you are now and re-publishes it. This publishes to the public repo, so it's your call." \
+'[ "$(git branch --show-current)" = main ] || { echo "You are on $(git branch --show-current). Switch first: git switch main"; exit 1; }; git tag -f day-01 && git push -u origin main && git push -f origin day-01'
 
   explain "What's next" \
 "Day 2 is the bench: the breakout board goes on, the MB102 power module comes out, and we make a 'battery' rail and an 'earth' rail. That's also where we find out why eight relays can't all run off the Mac's USB port. Leave the Mega plugged in if you like. It'll happily flash away in the meantime."
