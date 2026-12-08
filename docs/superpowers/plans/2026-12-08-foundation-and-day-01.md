@@ -16,7 +16,7 @@
 - Nothing runs unless the owner picks `[r]`. Firmware uploads, opening serial ports, `brew install`, `gh repo create` and `git push` are always `cmd` steps.
 - Nothing on the desk goes above 5V. No step ever asks for a rail to be shorted.
 - Board FQBN: `arduino:avr:mega:cpu=atmega2560`. Serial baud: `115200`.
-- Licence: Unlicense. Repo: public `abuxton/mc-loom-sim`, created only by the owner running a Day 01 step.
+- Licence: Unlicense. Repo: public `abuxton/mc-loom-sim`, already created (2026-12-08). Work is tracked as GitHub issues, with one milestone per day.
 - Prose (READMEs, `explain`/`manual` text) is in the owner's voice: first person, British, warm and a little wry, with bold lead-ins. Sections: *What's on the bench today* / *The theory, with a brew* / *Building it* / *The code* / *Things that tripped me up* / *What's next* / *References*. End with `> 🤖 **AI co-author:** [Claude Code](https://claude.com/claude-code)`. Reference post: `abuxton/abuxton.github.io`, branch `gh-pages`, `_posts/2026-12-07-let-it-glow-pico-advent-day-4.md`.
 - The README says plainly that this is a teaching model, not a wiring guide for a real bike and not road-legal advice.
 - No motogadget branding or names in product names. Refer to "the mo.unit" only as the real-world unit being modelled.
@@ -27,7 +27,7 @@
 2. **The Mega shows up as `usbserial`/`wchusbserial` (a CH340 clone), not `usbmodem`.** It must still be found. Test in Task 2.
 3. **Ctrl-C in the serial monitor.** Run from a `[r]` step, Ctrl-C would kill teach.sh too. So the monitor step tells the owner to use `[m]` in a second terminal. Covered by the step wording in Task 4, and checked in the Task 4 dry-run.
 4. **Re-running Day 01 on a machine that's already set up**, for example with arduino-cli and the AVR core already installed. The install steps must be safe to re-run and say "already installed" rather than fail. The commands are in Task 4.
-5. **`gh` not logged in, or the repo already exists.** The create step checks `gh auth status` first, and the lesson says how to carry on if the repo exists. Covered in Task 4.
+5. **`gh` not logged in, or the clone has no `origin` remote** (e.g. a fresh machine). The lesson checks `gh auth status` and shows the repo before pushing, and says how to add `origin` if it's missing. Covered in Task 4.
 
 ---
 
@@ -238,7 +238,7 @@ Text is in the owner's voice; one idea per `explain`.
 | 18 | cmd | Talk to the Mega | `. lib/loom.sh && loom_monitor_cmd`. The why text: "This prints the monitor command. Use [m] and run it in a **second terminal**: Ctrl-C there leaves the monitor without stopping this lesson. Type something and press Enter." |
 | 19 | cmd | Where the repo stands | `git status --short && git log --oneline \| head -5` |
 | 20 | cmd | Check you're logged in to GitHub | `gh auth status` |
-| 21 | cmd | Create the public GitHub repo | `gh repo create abuxton/mc-loom-sim --public --source . --remote origin --description "A desktop motorcycle wiring-loom simulator on an Arduino Mega, built one day at a time"`. The why text says this publishes the repo, and that if it already exists you add the remote with `git remote add origin git@github.com:abuxton/mc-loom-sim.git` and carry on. |
+| 21 | cmd | Check the GitHub repo | `gh repo view abuxton/mc-loom-sim --json url,visibility --jq '.url + "  (" + .visibility + ")"' && git remote get-url origin`. The why text says the repo was created while planning, and that a clone with no `origin` adds it with `git remote add origin https://github.com/abuxton/mc-loom-sim.git`. |
 | 22 | cmd | Push and tag Day 1 | `git tag -f day-01 && git push -u origin main && git push origin day-01` |
 | 23 | explain | What's next | Day 2: the bench, the MB102 power module, the "battery" and "earth" rails, and why the relays can't run off USB |
 
