@@ -19,6 +19,19 @@ So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LED
 
 Every pin is listed in the [pin map](docs/wiring/pin-map.md).
 
+## Wiring diagrams
+
+The wiring is drawn with [WireViz](https://github.com/wireviz/WireViz) from text. Each `docs/wiring/dayNN.yaml` holds only what that day adds, and `make wiring` draws `dayNN.svg`/`.png` showing everything from Day 1 to that day, with the day's new parts highlighted. So the diagrams show the loom growing one day at a time.
+
+```bash
+make venv      # once: WireViz into .venv (needs Graphviz: brew install graphviz)
+make wiring    # redraw every day
+```
+
+| Day | Diagram |
+|---|---|
+| 1 | [Mega on USB](docs/wiring/day01.svg) |
+
 ## The days
 
 | Day | Topic |
@@ -55,7 +68,7 @@ Each day's folder has a `README.md` and a `teach.sh` lesson. The lesson is a do-
 The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), borrowed from pihut-advent. It runs on macOS's built-in bash 3.2. The Arduino helpers (finding the board, compiling, uploading) are in [`lib/loom.sh`](lib/loom.sh). The shell scripts have tests:
 
 ```bash
-make test    # the shell tests
+make test    # the shell and Python tests
 make lint    # shellcheck
 ```
 

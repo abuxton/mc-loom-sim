@@ -83,7 +83,23 @@ dn_steps() {
 "Press [r]: this only prints the serial-monitor command for your board, it doesn't open anything. Copy that command into a second terminal and run it there. Ctrl-C in that terminal leaves the monitor without stopping this lesson. Type something and press Enter, and the Mega should say it back." \
 ". lib/loom.sh && loom_monitor_cmd"
 
-  # ── Part 5: put it on GitHub ───────────────────────────────────────
+  # ── Part 5: draw the loom ──────────────────────────────────────────
+  explain "Wiring diagrams as text" \
+"Every day's wiring lives in docs/wiring/dayNN.yaml, a short text file listing only the parts and wires that day adds. WireViz, a free tool made for drawing cable harnesses, turns it into a diagram. The diagram for day N shows everything from Day 1 up to N, with that day's new parts in pale yellow, so over the series you watch the loom grow from 'Mega on USB' to the full harness. Because the source is text, git shows exactly what changed from one day to the next."
+
+  cmd "Graphviz" \
+"WireViz draws with Graphviz, which comes from Homebrew. If it's already installed this just says so." \
+'command -v dot >/dev/null && echo "Graphviz already installed: $(dot -V 2>&1)" || brew install graphviz'
+
+  cmd "Install WireViz" \
+"Installs WireViz (pinned to 0.4.1) into a .venv folder in the repo, so it doesn't touch the rest of your Python. If it's already there this just says so." \
+'[ -x .venv/bin/wireviz ] && echo "WireViz already installed: $(.venv/bin/wireviz --version | grep .)" || make venv'
+
+  cmd "Draw today's loom" \
+"Redraws every day's diagram and opens Day 1's. It's a short one today: the Mac, the USB cable and the Mega, all in yellow because it's all new." \
+"make wiring && open docs/wiring/day01.svg"
+
+  # ── Part 6: put it on GitHub ───────────────────────────────────────
   cmd "Where the repo stands" \
 "What's changed locally and the last few commits." \
 "git status --short && git log --oneline | head -5"

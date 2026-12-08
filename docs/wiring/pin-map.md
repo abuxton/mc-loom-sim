@@ -1,6 +1,6 @@
 # Pin map
 
-Every wire on the Mega, in one place. Each day's README links here, and the firmware's `pins.h` (from Day 3) must match it. Source: [design §7](../superpowers/specs/2026-12-08-mc-loom-sim-design.md).
+Every wire on the Mega, in one place. Each day's README links here, and the firmware's `pins.h` (from Day 3) must match it. Source: [design §7](../superpowers/specs/2026-12-08-mc-loom-sim-design.md). For how it's actually wired on a given day, see that day's diagram, `dayNN.svg` in this folder, drawn from `dayNN.yaml` by `make wiring`.
 
 | Function | Mega pin | Notes |
 |---|---|---|

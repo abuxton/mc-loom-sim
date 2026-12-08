@@ -353,7 +353,7 @@ Owner's request (2026-12-08): each day's wiring is a WireViz YAML file that hold
   - Add four steps after "Talk to the Mega":
     - explain "Wiring diagrams as text"
     - cmd "Graphviz": `command -v dot >/dev/null && echo "Graphviz already installed: $(dot -V 2>&1)" || brew install graphviz`
-    - cmd "WireViz": `[ -x .venv/bin/wireviz ] && echo "WireViz already installed: $(.venv/bin/wireviz --version)" || make venv`
+    - cmd "WireViz": `[ -x .venv/bin/wireviz ] && echo "WireViz already installed: $(.venv/bin/wireviz --version | grep .)" || make venv`
     - cmd "Draw today's loom": `make wiring && open docs/wiring/day01.svg`
 - [ ] **Step 7:** Docs.
   - `day01/README.md` *Building it* embeds `../docs/wiring/day01.svg`, and *The theory* gets a WireViz paragraph.

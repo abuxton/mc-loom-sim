@@ -1,0 +1,27 @@
+# Day 1 – the Mega on USB. Each dayNN.yaml holds only that day's additions;
+# `make wiring` stacks days 1..N into docs/wiring/dayNN.svg/.png and
+# highlights what's new that day.
+metadata:
+  title: mc-loom-sim wiring
+
+connectors:
+  Mac:
+    type: MacBook
+    subtype: USB-C
+    pinlabels: [VBUS, D+, D-, GND]
+  Mega:
+    type: Arduino Mega 2560
+    subtype: USB-B
+    pinlabels: [VBUS, D+, D-, GND]
+
+cables:
+  USB:
+    type: USB A-B (+ USB-C adapter)
+    wirecount: 4
+    colors: [RD, GN, WH, BK]
+    notes: Power and serial. Opening the port resets the Mega (DTR).
+
+connections:
+  - - Mac: [1-4]
+    - USB: [1-4]
+    - Mega: [1-4]

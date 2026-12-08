@@ -53,11 +53,17 @@ Nothing on that list is a showstopper. If I'm short of a switch, the firmware ca
 
 **millis(), not delay().** `delay()` stops the whole board. That's fine for a blink, but from Day 3 the Mega has a loom to keep an eye on, so even today's sketches use `millis()` and check whether it's time to do something.
 
+**Wiring diagrams are text.** Each day's wiring is a little YAML file in [`docs/wiring/`](../docs/wiring/) listing only what that day adds. [WireViz](https://github.com/wireviz/WireViz), a free tool made for drawing cable harnesses, turns it into a diagram. `make wiring` stacks Day 1 up to today and colours today's new parts pale yellow, so over the series the loom grows from "Mega on USB" to the full harness, and `git diff` shows exactly what each day changed. It needs Graphviz from Homebrew, and WireViz goes in a `.venv` with `make venv`.
+
 **Opening the serial port resets the Mega.** When the monitor connects, the USB chip toggles a line called DTR and the Mega restarts. That's why the hello banner turns up every time. From Day 3 a restart would lose the loom's state (ignition on, engine running), so the lessons keep one monitor open in a second terminal rather than reconnecting.
 
 ## Building it
 
 Nothing to build yet. Plug the Mega in with the USB A-to-B cable: the green ON LED lights, and the orange L LED may already be blinking from the factory.
+
+![Day 1 wiring: the Mac, the USB cable and the Mega](../docs/wiring/day01.svg)
+
+That's the whole loom so far. It'll get busier.
 
 ## The code
 
@@ -95,5 +101,6 @@ Day 2 is the bench. The breakout goes on, the MB102 power module comes out, and 
 - [Apple: if you need to install Rosetta on your Mac](https://support.apple.com/en-gb/102527)
 - [motogadget mo.unit manual](https://manuals.motogadget.com/mo-unit/en/)
 - [Pin map](../docs/wiring/pin-map.md)
+- [WireViz](https://github.com/wireviz/WireViz)
 
 > 🤖 **AI co-author:** [Claude Code](https://claude.com/claude-code)
