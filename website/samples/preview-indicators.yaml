@@ -1,0 +1,46 @@
+# STYLE SAMPLE ONLY – not a real day. A cut-down Day 05-ish circuit (two
+# indicator buttons and the green tell-tale, pins from docs/wiring/pin-map.md)
+# so the diagram styles can be compared with more than one cable.
+# tools/restyle.py stacks it on top of day01.yaml like a "next day".
+connectors:
+  Mega:
+    pins: [23, 24, 7, GND1]
+    pinlabels: [D23 TURN_L, D24 TURN_R, D7 tell-tale, GND]
+  BTN_L:
+    type: Push button
+    subtype: left indicator
+    pinlabels: [A, B]
+  BTN_R:
+    type: Push button
+    subtype: right indicator
+    pinlabels: [A, B]
+  TT:
+    type: Green LED + 220 Ω
+    subtype: indicator tell-tale
+    pinlabels: [+ (via 220 Ω), "−"]
+
+cables:
+  J1:
+    category: bundle
+    type: Dupont jumpers
+    colors: [YE, OG, GN, BK, BK, BK]
+
+connections:
+  - - Mega: [23]
+    - J1: [1]
+    - BTN_L: [1]
+  - - Mega: [24]
+    - J1: [2]
+    - BTN_R: [1]
+  - - Mega: [7]
+    - J1: [3]
+    - TT: [1]
+  - - Mega: [GND1]
+    - J1: [4]
+    - BTN_L: [2]
+  - - Mega: [GND1]
+    - J1: [5]
+    - BTN_R: [2]
+  - - Mega: [GND1]
+    - J1: [6]
+    - TT: [2]

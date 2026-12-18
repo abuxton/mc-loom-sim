@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "author": "mc-loom-sim",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-mega",
+      "id": "mega",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnL",
+      "top": 30,
+      "left": 470,
+      "attrs": {
+        "color": "yellow",
+        "label": "Left"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnR",
+      "top": 120,
+      "left": 470,
+      "attrs": {
+        "color": "orange",
+        "label": "Right"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -60,
+      "left": 215,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "tt",
+      "top": -110,
+      "left": 320,
+      "attrs": {
+        "color": "limegreen",
+        "label": "Tell-tale"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "mega:23",
+      "btnL:1.l",
+      "gold",
+      []
+    ],
+    [
+      "btnL:2.l",
+      "mega:GND.5",
+      "black",
+      []
+    ],
+    [
+      "mega:24",
+      "btnR:1.l",
+      "orange",
+      []
+    ],
+    [
+      "btnR:2.l",
+      "mega:GND.4",
+      "black",
+      []
+    ],
+    [
+      "mega:7",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "tt:A",
+      "green",
+      []
+    ],
+    [
+      "tt:C",
+      "mega:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

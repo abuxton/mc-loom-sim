@@ -1,0 +1,48 @@
+# Sample site for comparing loom diagram styles. Not deployed anywhere yet.
+#   pip install -r requirements-site.txt && mkdocs serve -f website/mkdocs.yml
+# Zensical (the successor to Material for MkDocs) reads this same file.
+site_name: mc-loom-sim
+site_description: A motorcycle wiring loom, modelled on an Arduino Mega, one day at a time.
+repo_url: https://github.com/abuxton/mc-loom-sim
+docs_dir: docs
+use_directory_urls: false
+
+theme:
+  name: material
+  custom_dir: overrides
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features:
+    - content.tabs.link
+    - navigation.sections
+
+plugins: []   # search left out of the sample
+
+nav:
+  - Diagram styles (Day 01): index.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - assets/loom.css
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/@wokwi/elements@1.9.2/dist/wokwi-elements.bundle.min.js
+  - assets/loom.js
