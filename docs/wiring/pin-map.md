@@ -20,4 +20,6 @@ Every wire on the Mega, in one place. Each day's README links here, and the firm
 | LCD RS, E, D4–D7 | D34, D35, D36–D39 | 4-bit mode, contrast pot |
 | Lamp sense: LOW, HIGH, TURN_L, TURN_R, BRAKE, REAR | A0–A5 | earth-side resistor nodes |
 | I2C SDA/SCL (PN532, optional MPU-6050) | D20, D21 | |
+| Bus to Nano ESP32 (extensions, design §8a): TX2, RX2 | D16, D17 | TX via 1 kΩ/2 kΩ divider; RX direct |
+| Bus to round dash (extensions, design §8a): TX3, RX3 | D14, D15 | TX via 1 kΩ/2 kΩ divider; RX direct |
 

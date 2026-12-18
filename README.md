@@ -22,6 +22,8 @@ So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LED
 | ELEGOO 8-channel 5V relay module | The eight switched circuits: ignition, starter, low beam, high beam, left and right indicators, brake, horn |
 | Aideepen PN532 NFC/RFID module (×2) | An RFID key, swapped in for the key switch later on |
 | Jumper wires and pre-wired LEDs | The loom itself |
+| Waveshare ESP32-S3 1.28" round touch LCD *(extensions)* | A round TFT dash, and a tip-over sensor from its motion sensor |
+| Arduino Nano ESP32 *(extensions)* | A second module on the bike's "bus", and a phone proximity key |
 
 Every pin is listed in the [pin map](docs/wiring/pin-map.md).
 
@@ -58,6 +60,18 @@ make wiring    # redraw every day
 | 14 | Horn-button setup menu (optional) |
 
 The order after Day 4 may shuffle a bit, depending on what the bench teaches me. The plan for each day is tracked in the [issues](https://github.com/abuxton/mc-loom-sim/issues).
+
+### Extensions (optional, after Day 14)
+
+Two ESP32 boards join as extra modules alongside the Mega. They run at 3.3V, so every link to the 5V Mega is level-shifted. The details are in the [design, §8a](docs/superpowers/specs/2026-12-08-mc-loom-sim-design.md#8a-extensions-optional-after-day-14).
+
+| Ext | Topic |
+|---|---|
+| A | Talking between modules: 5V vs 3.3V, a serial "bus", link loss |
+| B | Round TFT dash |
+| C | Tip-over sensor |
+| D | Phone proximity key |
+| E | Wireless dash (stretch) |
 
 ## How to follow along
 
