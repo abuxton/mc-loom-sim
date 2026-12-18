@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- Generic laptop, drawn for mc-loom-sim. -->
+  <rect x="40" y="10" width="220" height="146" rx="10" fill="#3a3f46"/>
+  <rect x="52" y="22" width="196" height="122" rx="3" fill="#0f1720"/>
+  <text x="64" y="52" font-family="DejaVu Sans Mono,monospace" font-size="15" fill="#7CFC7C">$ ./teach.sh</text>
+  <text x="64" y="76" font-family="DejaVu Sans Mono,monospace" font-size="15" fill="#9fb3c8">upload… ok</text>
+  <path d="M10 164 H290 L276 186 Q272 192 264 192 H36 Q28 192 24 186 Z" fill="#b9bec6"/>
+  <rect x="122" y="164" width="56" height="7" rx="3" fill="#8d939b"/>
+  <rect x="2" y="170" width="16" height="9" rx="2" fill="#8d939b"/>
+</svg>

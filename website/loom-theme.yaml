@@ -1,0 +1,21 @@
+# Restyled WireViz theme for the website (tools/restyle.py).
+# The day files in docs/wiring/ stay unchanged; this is layered on at render time.
+options:                     # WireViz `options` block
+  fontname: Inter
+  bgcolor: "#FFFFFF"         # page behind the diagram
+  bgcolor_node: "#FFFFFF"
+  bgcolor_connector: "#FFFFFF"
+  bgcolor_cable: "#F6F7F9"
+  bgcolor_bundle: "#F6F7F9"
+  color_mode: full           # "red" instead of "RD"
+
+new_title: "#FFD84A"         # title bar of parts new on this day (was: whole part pale yellow)
+title: "#DDE3EA"             # title bar of parts from earlier days
+
+parts:                       # per-part look, by the name used in the day files
+  Mac:
+    bgcolor: "#F2F4F7"
+    image: {src: docs/assets/icons/laptop.png, height: 90}
+  Mega:
+    bgcolor: "#E3F3F4"
+    image: {src: docs/assets/icons/mega.png, height: 120, caption: "Arduino Mega 2560"}

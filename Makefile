@@ -1,4 +1,4 @@
-.PHONY: test lint venv wiring
+.PHONY: test lint venv wiring site-diagrams site-serve
 
 # Shell tests run with macOS's built-in bash 3.2, the bash the lessons use.
 # Python tests use only the standard library, so they need no .venv.
@@ -17,3 +17,15 @@ venv:
 wiring:
 	@[ -x .venv/bin/wireviz ] || { echo "WireViz is not installed: run make venv"; exit 1; }
 	.venv/bin/python tools/wiring.py
+
+# Sample website (website/): restyled diagrams with hoverable wires, then a local preview.
+# Not deployed yet. Needs `make venv` plus: .venv/bin/pip install -r requirements-site.txt
+site-diagrams:
+	@[ -x .venv/bin/wireviz ] || { echo "WireViz is not installed: run make venv"; exit 1; }
+	.venv/bin/python tools/restyle.py --day 1
+	.venv/bin/python tools/restyle.py --day 1 --extra website/samples/preview-indicators.yaml --name preview
+	.venv/bin/python tools/restyle.py --day 1 --extra website/samples/preview-indicators.yaml --name preview --plain
+	cp docs/wiring/day01.svg website/docs/assets/diagrams/day01-current.svg
+
+site-serve:
+	.venv/bin/mkdocs serve -f website/mkdocs.yml

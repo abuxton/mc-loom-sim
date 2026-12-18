@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "author": "mc-loom-sim",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-mega",
+      "id": "mega",
+      "top": 0,
+      "left": 30,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "bb1",
+      "top": 250,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "btnL",
+      "top": 331.8,
+      "left": 119.6,
+      "attrs": {
+        "color": "yellow",
+        "label": "Left"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "btnR",
+      "top": 331.8,
+      "left": 196.4,
+      "attrs": {
+        "color": "orange",
+        "label": "Right"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 318.75,
+      "left": 292.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "tt",
+      "top": 263.2,
+      "left": 325.4,
+      "attrs": {
+        "color": "limegreen",
+        "label": "Tell-tale"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "mega:23",
+      "bb1:12t.a",
+      "gold",
+      []
+    ],
+    [
+      "mega:24",
+      "bb1:20t.a",
+      "orange",
+      []
+    ],
+    [
+      "mega:7",
+      "bb1:30t.a",
+      "green",
+      []
+    ],
+    [
+      "mega:GND.1",
+      "bb1:tn.1",
+      "black",
+      []
+    ],
+    [
+      "mega:GND.2",
+      "bb1:bn.1",
+      "black",
+      []
+    ],
+    [
+      "bb1:12b.j",
+      "bb1:bn.10",
+      "black",
+      []
+    ],
+    [
+      "bb1:20b.j",
+      "bb1:bn.16",
+      "black",
+      []
+    ],
+    [
+      "bb1:35t.a",
+      "bb1:tn.29",
+      "black",
+      []
+    ],
+    [
+      "btnL:1.l",
+      "bb1:12t.e",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnL:1.r",
+      "bb1:15t.e",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnL:2.l",
+      "bb1:12b.f",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnL:2.r",
+      "bb1:15b.f",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnR:1.l",
+      "bb1:20t.e",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnR:1.r",
+      "bb1:23t.e",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnR:2.l",
+      "bb1:20b.f",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "btnR:2.r",
+      "bb1:23b.f",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "r1:1",
+      "bb1:30t.d",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "r1:2",
+      "bb1:36t.d",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "tt:C",
+      "bb1:35t.b",
+      "",
+      [
+        "$bb"
+      ]
+    ],
+    [
+      "tt:A",
+      "bb1:36t.b",
+      "",
+      [
+        "$bb"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}
