@@ -34,7 +34,8 @@ indicator circuit as well, to show how each style copes with more wires.
     with Wokwi's own parts. Load that file and
     [`sketch.ino`](wokwi/day01/sketch.ino) into a new Mega project on
     [wokwi.com](https://wokwi.com) to run the real sketch in the simulator.
-    Wokwi can't draw the laptop or the USB cable, so Day 01 is just the board.
+    Wokwi can't draw the laptop or the USB cable, so Day 01 is the board and the
+    empty breadboard that every later day builds on.
 
 ## With more wires: an indicator sample
 
@@ -57,6 +58,9 @@ indicator circuit as well, to show how each style copes with more wires.
     <div class="loom-wokwi" data-src="wokwi/preview-indicators/diagram.json" data-demo="indicators"></div>
     <p class="wokwi-note">Press Left or Right.</p>
 
+    Everything sits in a full-size breadboard, as on the bench: the buttons
+    straddle the centre channel, the resistor and LED plug into the top half,
+    and ground runs along the blue rails.
     The buttons work here: press one to start the tell-tale flashing and again to
     cancel it. On wokwi.com, [`sketch.ino`](wokwi/preview-indicators/sketch.ino)
     does the same on the simulated Mega.

@@ -7,6 +7,13 @@
       "type": "wokwi-arduino-mega",
       "id": "mega",
       "top": 0,
+      "left": 30,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "bb1",
+      "top": 250,
       "left": 0,
       "attrs": {}
     }

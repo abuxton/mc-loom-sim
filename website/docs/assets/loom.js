@@ -50,9 +50,9 @@
     box.append(stage);
     const parts = {};
     for (const p of diagram.parts) {
-      const el = document.createElement(p.type);
+      const el = p.type.startsWith("wokwi-breadboard") ? breadboard(p.type) : document.createElement(p.type);
       for (const [k, v] of Object.entries(p.attrs || {})) el.setAttribute(k, v);
-      el.style.cssText = `position:absolute;left:${p.left}px;top:${p.top}px`;
+      Object.assign(el.style, { position: "absolute", left: p.left + "px", top: p.top + "px" });
       stage.append(el);
       parts[p.id] = { el, p };
     }
@@ -82,9 +82,16 @@
     const wires = document.createElementNS(ns, "svg");
     wires.setAttribute("class", "wokwi-wires");
     wires.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
-    for (const [a, b, colour] of diagram.connections) {
-      if (a.startsWith("$") || b.startsWith("$")) continue;
+    for (const [a, b, colour, route = []] of diagram.connections) {
+      if (a.startsWith("$") || b.startsWith("$") || route.includes("$bb")) continue;  // $bb: joined by sitting in the breadboard
       const [x1, y1] = pin(a), [x2, y2] = pin(b);
+      if (parts[a.split(":")[0]].el.isBreadboard && parts[b.split(":")[0]].el.isBreadboard) {
+        const jumper = document.createElementNS(ns, "path");     // short jumper on the board: straight
+        jumper.setAttribute("d", `M${x1},${y1} L${x2},${y2}`);
+        jumper.setAttribute("stroke", colour || "#2e7d32");
+        wires.append(jumper);
+        continue;
+      }
       const bend = Math.max(30, Math.abs(x2 - x1) / 2);
       const path = document.createElementNS(ns, "path");
       path.setAttribute("d", `M${x1},${y1} C${x1 + (x2 >= x1 ? bend : -bend) / 2},${y1 - 25} ${x2 - (x2 >= x1 ? bend : -bend) / 2},${y2 - 25} ${x2},${y2}`);
@@ -103,6 +110,35 @@
 
     const demo = DEMOS[box.dataset.demo];
     if (demo) demo(Object.fromEntries(Object.entries(parts).map(([id, { el }]) => [id, el])), box);
+  }
+
+  // Wokwi's breadboard isn't in @wokwi/elements, so draw one. Full size: 63 columns,
+  // rows a-e and f-j either side of the channel, two power rails top and bottom
+  // (tn/tp, bp/bn, 50 holes each in groups of 5). Pin names as on wokwi.com:
+  // "12t.a" (column 12, top half, row a), "20b.j", "tn.1", "bp.50".
+  function breadboard(type) {
+    const half = type === "wokwi-breadboard-half", cols = half ? 30 : 63, rail = half ? 25 : 50, P = 9.6;
+    const X = (c) => 14 + (c - 1) * P;
+    const Y = { tn: 12, tp: 21.6, bp: 165.6, bn: 175.2 };
+    "abcde".split("").forEach((r, i) => (Y[r] = 45.6 + i * P));
+    "fghij".split("").forEach((r, i) => (Y[r] = 103.2 + i * P));
+    const w = X(cols) + 14, h = 188, pins = [];
+    for (let c = 1; c <= cols; c++) for (const r of "abcdefghij") pins.push({ name: `${c}${r < "f" ? "t" : "b"}.${r}`, x: X(c), y: Y[r] });
+    for (let n = 1; n <= rail; n++) for (const r of ["tn", "tp", "bp", "bn"]) pins.push({ name: `${r}.${n}`, x: X(n + Math.floor((n - 1) / 5) + 1), y: Y[r] });
+    const hole = ({ x, y }) => `<rect x="${x - 2.2}" y="${y - 2.2}" width="4.4" height="4.4" rx=".8"/>`;
+    const line = (y, c) => `<line x1="8" x2="${w - 8}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1"/>`;
+    const el = document.createElement("div");
+    el.isBreadboard = true;
+    el.pinInfo = pins;
+    el.updateComplete = Promise.resolve();
+    el.style.width = w + "px";
+    el.style.height = h + "px";
+    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">
+      <rect width="${w}" height="${h}" rx="6" fill="#f3f3f0" stroke="#d6d6d0"/>
+      <rect x="4" y="${(Y.e + Y.f) / 2 - 3}" width="${w - 8}" height="6" fill="#e2e2dc"/>
+      ${line(Y.tn - 7, "#2f6fd1")}${line(Y.tp + 7, "#d33")}${line(Y.bp - 7, "#d33")}${line(Y.bn + 7, "#2f6fd1")}
+      <g fill="#3b3b3b">${pins.map(hole).join("")}</g></svg>`;
+    return el;
   }
 
   // In-page stand-ins for the sketches, so the picture does something on the site.
