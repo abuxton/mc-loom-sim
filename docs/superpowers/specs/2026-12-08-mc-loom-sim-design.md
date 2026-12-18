@@ -42,7 +42,7 @@ Reference behaviour comes from the *mo.unit blue / basic Instruction Manual V3.1
 
 ### Non-goals (for this project)
 - **No 12V side.** Everything runs at 5V. A real 12V side, with a 12V supply, fuse block and real bulbs switched by the relays, is a possible future project. It is not designed here.
-- No Bluetooth/phone app, keyless-go by phone, odometer, speed sensor, distance-based indicator cancelling or ride logging.
+- No Bluetooth/phone app, keyless-go by phone, odometer, speed sensor, distance-based indicator cancelling or ride logging **in the core days (01–14)**. A phone proximity key comes back as an optional extension (§8a, Ext D).
 - No LIN bus or mo.button single-wire handlebar bus.
 - No dimming of headlamps (parking light by dimming low beam, indicators as position lights, mo.wave). Relays can't dim. These may be added later on directly driven LEDs, but they're out of scope.
 - Copying motogadget's look, branding or exact menu UI is out of scope. This is an original teaching model of how such a unit behaves.
@@ -63,6 +63,8 @@ Reference behaviour comes from the *mo.unit blue / basic Instruction Manual V3.1
 | ELEGOO 8-channel 5V relay module (optocoupler) | The eight switched power circuits (see the pin map). |
 | Aideepen PN532 NFC/RFID module V3 (×2) | RFID/NFC key, replacing the key switch on the RFID day (I2C mode). |
 | Jumper wires (M-M, M-F, F-F), pre-wired LEDs | Loom wiring and lamps. |
+| Waveshare ESP32-S3-Touch-LCD-1.28 (round touch LCD, QMI8658 IMU, CNC metal case) | Extensions only (§8a): round TFT dash and tip-over sensor. **3.3V logic.** |
+| Arduino Nano ESP32 (ABX00083) | Extensions only (§8a): first bus node, phone proximity key, wireless dash bridge. **3.3V logic.** |
 
 ### 3a. Parts the design assumes (checked on Day 1)
 - About 10 momentary push buttons: TURN_L, TURN_R, LIGHT, START, HORN, KILL, BRAKE front, BRAKE rear, STAND, AUX2.
@@ -209,6 +211,8 @@ Drawn from the Road Vehicles Lighting Regulations 1989, the Construction & Use R
 | LCD RS, E, D4–D7 | D34, D35, D36–D39 | 4-bit mode, contrast pot |
 | Lamp sense: LOW, HIGH, TURN_L, TURN_R, BRAKE, REAR | A0–A5 | earth-side resistor nodes |
 | I2C SDA/SCL (PN532, optional MPU-6050) | D20, D21 | |
+| Bus to Nano ESP32 (extensions, §8a): TX2, RX2 | D16, D17 | TX via 1 kΩ/2 kΩ divider; RX direct |
+| Bus to round dash (extensions, §8a): TX3, RX3 | D14, D15 | TX via 1 kΩ/2 kΩ divider; RX direct |
 
 ## 8. Day plan
 
@@ -233,6 +237,42 @@ Every day folder has `README.md` (parts, wiring table, what you learn), `teach.s
 
 The order can change on the day. The days that depend on each other are 03 → 04 → (05, 06, 07, 08 in any order) → 09 → 10 → 11.
 
+## 8a. Extensions (optional, after Day 14)
+
+Two ESP32 boards join the model as extra *modules* on the bike, alongside the Mega (the mo.unit). They are optional and come after the core days. **The core days don't change** and don't depend on any extension.
+
+### Rules for the extensions
+- **Loosely coupled and swappable.** This is a learning project, so features may be swapped in and out to try things. Each extension is one module on the Mega side (`bus`, `tipover`, `proxkey`) that can be compiled out, plus its own sketch for the ESP32 board. If an extension's board is missing or unplugged, the Mega behaves exactly as it did after Day 14.
+- **The Mega stays in charge.** The ESP32 boards report events and display state. Only the Mega switches relays, and it decides what to do with a report (for example, a "tipped" message is a request that the ignition logic acts on).
+- **No wired 5V signal ever reaches an ESP32 pin.** Both boards use 3.3V logic and are not 5V tolerant (see "Level shifting" below).
+- **Separate toolchains.** The Nano ESP32 uses the `arduino:esp32` core and the Waveshare board uses the `esp32:esp32` core. Ext A's setup step adds them to `arduino-cli`. ESP32 sketches live in `ext/<name>/` and don't share the Mega's `firmware/` build.
+
+### Level shifting
+- No level shifter is in the kit or the parts list. Links between boards are **UART only**, so a resistor divider is enough:
+  - **Mega TX → ESP32 RX:** a divider of 1 kΩ (top) and 2 kΩ (bottom) from the kit takes 5V down to about 3.3V.
+  - **ESP32 TX → Mega RX:** wired directly. The Mega reads anything above 0.6 × VCC = 3.0V as HIGH, so 3.3V works but with a small margin. That margin is a teaching point.
+  - The grounds are joined.
+- **Optional purchase:** a pack of 4-channel BSS138 bidirectional level shifters. It's needed only for I2C or other two-way lines between boards, which the extensions avoid.
+- **Waveshare connector:** its spare GPIOs (15, 16, 17, 18, 21, 33) are only on a 6-pin **SH1.0 (1.0 mm JST-SH)** connector, so a pigtail cable is needed. Check that the CNC case leaves it reachable. Any two of those GPIOs can be the UART.
+
+### The bus
+- The Mega sends a text frame on a spare hardware serial port (Serial2 for the Nano, Serial3 for the dash) about 10 times a second. Each frame is one line holding the state (ignition, engine, lights, indicators, neutral, simulated revs, faults), a sequence number and a checksum, for example `S,seq=42,ign=1,eng=1,turn=L,hi=0,n=1,rpm=1200,flt=0*5C`.
+- Nodes send event lines back, for example `E,tip=1*..` or `E,key=near*..`.
+- A node that hears nothing valid for about 1 s treats the link as lost (the dash shows "NO DATA"). The Mega does the same for each node's heartbeat. This is how real CAN dashes and modules behave.
+- The exact frame format is fixed in Ext A's plan. The rule is that it stays plain text, so it can be read on a serial monitor.
+
+### Extensions
+
+| Ext | Topic | Board | Teaches | Needs |
+|---|---|---|---|---|
+| A | Talking between modules | Nano ESP32 | 5V vs 3.3V logic, divider maths, UART, the bus frame, checksum, heartbeat and link loss; adding the ESP32 cores | Day 03 console, Day 10 faults |
+| B | Round TFT dash | Waveshare | a second "gauge cluster" that listens to the bus: tell-tales, neutral, simulated revs, fault codes; touch to change page or acknowledge a fault; "NO DATA" on link loss | Ext A, Day 09 |
+| C | Tip-over sensor | Waveshare (QMI8658 IMU) | reading an IMU, angle from acceleration, a threshold with hysteresis; past about 60° the Mega cuts engine and starter until the ignition is cycled, like a bank-angle sensor | Ext B, Day 08 |
+| D | Phone proximity key | Nano ESP32 (Bluetooth LE) | a phone as a key: its signal strength becomes another *lock source* behind Day 12's lock logic; why relay attacks work on keyless systems | Day 12, Ext A |
+| E *(stretch)* | Wireless dash | Nano ESP32 + Waveshare | the Nano forwards the bus to the dash over ESP-NOW, so the dash needs no wire | Ext A, Ext B |
+
+The order can change. Each extension gets its own plan (`docs/superpowers/plans/`) and task issues when it's reached, as the days do.
+
 ## 9. Repo layout
 
 ```
@@ -246,6 +286,7 @@ firmware/loom/src/         one .h/.cpp per module (pins, inputs, ignition, indic
                            starter, display, faults, console, settings, rfid, alarm)
 test/                      host-side unit tests of the pure logic (make test, clang++)
 dayNN/README.md, dayNN/teach.sh, dayNN/bench/<sketch>/
+ext/<name>/                ESP32 sketches and lessons for the optional extensions (§8a)
 docs/wiring/               per-day wiring tables + ASCII diagrams; full pin map
 docs/superpowers/specs/    this document
 blog/                      draft posts, one per day, in the owner's voice
