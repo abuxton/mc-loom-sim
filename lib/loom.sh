@@ -20,7 +20,8 @@ LOOM_BAUD="${LOOM_BAUD:-115200}"
 LOOM_DEV_DIR="${LOOM_DEV_DIR:-/dev}"
 
 # A genuine Mega (ATmega16U2 USB chip) shows up as cu.usbmodem*; clones with a
-# CH340 chip show up as cu.usbserial* or cu.wchusbserial*.
+# CH340 chip show up as cu.usbserial* or cu.wchusbserial*. On Linux they are
+# ttyACM* and ttyUSB*.
 loom_port() {
   if [ -n "${LOOM_PORT:-}" ]; then
     echo "$LOOM_PORT"
@@ -29,20 +30,21 @@ loom_port() {
   local found="" count=0 f
   # zsh (the macOS login shell) aborts on a glob that matches nothing; make it act like bash.
   if [ -n "${ZSH_VERSION:-}" ]; then setopt local_options null_glob; fi
-  for f in "$LOOM_DEV_DIR"/cu.usbmodem* "$LOOM_DEV_DIR"/cu.usbserial* "$LOOM_DEV_DIR"/cu.wchusbserial*; do
+  for f in "$LOOM_DEV_DIR"/cu.usbmodem* "$LOOM_DEV_DIR"/cu.usbserial* "$LOOM_DEV_DIR"/cu.wchusbserial* \
+    "$LOOM_DEV_DIR"/ttyACM* "$LOOM_DEV_DIR"/ttyUSB*; do
     [ -e "$f" ] || continue   # an unmatched glob stays as literal text
     found="$found$f
 "
     count=$((count + 1))
   done
   if [ "$count" -eq 0 ]; then
-    echo "No board found. Is the Mega plugged in? (looked for cu.usbmodem*, cu.usbserial*, cu.wchusbserial* in $LOOM_DEV_DIR)" >&2
+    echo "No board found. Is the Mega plugged in? (looked for cu.usbmodem*, cu.usbserial*, cu.wchusbserial*, ttyACM*, ttyUSB* in $LOOM_DEV_DIR)" >&2
     return 1
   fi
   if [ "$count" -gt 1 ]; then
     echo "More than one board found:" >&2
     printf '%s' "$found" | sed 's/^/  /' >&2
-    echo "Pick one with: export LOOM_PORT=/dev/cu.…" >&2
+    echo "Pick one with: export LOOM_PORT=/dev/… (one of the names above)" >&2
     return 1
   fi
   printf '%s' "$found"

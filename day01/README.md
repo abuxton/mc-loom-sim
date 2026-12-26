@@ -47,7 +47,7 @@ Nothing on that list is a showstopper. If I'm short of a switch, the firmware ca
 
 **Apple Silicon needs Rosetta 2.** The AVR compiler in the Arduino core is still built for Intel Macs. On an M-series Mac every compile fails with `bad CPU type in executable` until Rosetta 2 is installed. The lesson checks for it and only installs it if it's missing.
 
-**Ports.** A genuine Mega shows up as `/dev/cu.usbmodem…`. Clones with a CH340 USB chip show up as `cu.usbserial…` or `cu.wchusbserial…`. `loom_port` looks for all three. If there are two boards plugged in, it says so rather than guessing, and `export LOOM_PORT=/dev/cu.…` picks one.
+**Ports.** A genuine Mega shows up as `/dev/cu.usbmodem…`. Clones with a CH340 USB chip show up as `cu.usbserial…` or `cu.wchusbserial…`. On Linux they're `/dev/ttyACM…` and `/dev/ttyUSB…`. `loom_port` looks for all of them. If there are two boards plugged in, it says so rather than guessing, and `export LOOM_PORT=/dev/…` picks one.
 
 **Why the blink is 90 a minute.** UK lighting rules (and the UNECE regulations behind them) want indicators flashing at 90 per minute, give or take 30. So rather than the usual one-second Blink, `flasher` runs at 90: 333 ms on, 333 ms off. Day 5's indicators will use exactly this. *I still need to check that figure against RVLR 1989 and UNECE R6 before I lean on it.*
 
