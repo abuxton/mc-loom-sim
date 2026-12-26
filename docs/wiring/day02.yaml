@@ -1,0 +1,74 @@
+# Day 2 – the bench: battery, earth, and the first button and lamp.
+# Only today's additions; see day01.yaml for how these files stack up.
+connectors:
+  PSU:
+    type: Kit mains adaptor
+    subtype: 9V DC, centre positive
+    pinlabels: [+9V, 0V]
+  MB102:
+    type: MB102 power module
+    subtype: BATT side on 5V, IGN side OFF
+    pinlabels: [DC IN +, DC IN -, 5V, GND]
+    notes: The USB socket is an output. Never power the module through it.
+  BATT:
+    type: Breadboard + rail
+    subtype: permanent live, 5V
+    pinlabels: [MB102, lamp]
+  EARTH:
+    type: Breadboard - rail
+    subtype: earth
+    pinlabels: [MB102, lamp, Mega, AUX2 button, AUX2 lamp]
+  BATT_LAMP:
+    type: LED + 220 ohm
+    subtype: battery lamp
+    pinlabels: [LED +, resistor]
+  AUX2_BUTTON:
+    type: Push button
+    pinlabels: [signal, earth]
+  AUX2_LAMP:
+    type: LED + 220 ohm
+    subtype: AUX2, "heated grips"
+    pinlabels: [LED +, resistor]
+  Mega:
+    pins: [GND1, 6, 32]
+    pinlabels: [GND, D6, D32]
+
+cables:
+  W_DC: {type: Adaptor lead, wirecount: 2, colors: [RD, BK]}
+  W_RAILS: {type: Module pins, wirecount: 2, colors: [RD, BK]}
+  W_BATT_LAMP: {type: Jumper, wirecount: 2, colors: [RD, BK]}
+  W_EARTH: {type: Jumper, wirecount: 1, colors: [BK], notes: Joins the two earths. Never join the 5Vs.}
+  W_AUX2_BUTTON: {type: Jumper, wirecount: 2, colors: [YE, BK]}
+  W_AUX2_LAMP: {type: Jumper, wirecount: 2, colors: [OG, BK]}
+
+connections:
+  - - PSU: [1, 2]
+    - W_DC: [1, 2]
+    - MB102: [1, 2]
+  - - MB102: [3]
+    - W_RAILS: [1]
+    - BATT: [1]
+  - - MB102: [4]
+    - W_RAILS: [2]
+    - EARTH: [1]
+  - - BATT: [2]
+    - W_BATT_LAMP: [1]
+    - BATT_LAMP: [1]
+  - - BATT_LAMP: [2]
+    - W_BATT_LAMP: [2]
+    - EARTH: [2]
+  - - Mega: [GND1]
+    - W_EARTH: [1]
+    - EARTH: [3]
+  - - Mega: [32]
+    - W_AUX2_BUTTON: [1]
+    - AUX2_BUTTON: [1]
+  - - AUX2_BUTTON: [2]
+    - W_AUX2_BUTTON: [2]
+    - EARTH: [4]
+  - - Mega: [6]
+    - W_AUX2_LAMP: [1]
+    - AUX2_LAMP: [1]
+  - - AUX2_LAMP: [2]
+    - W_AUX2_LAMP: [2]
+    - EARTH: [5]

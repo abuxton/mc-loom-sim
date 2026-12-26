@@ -39,13 +39,14 @@ make wiring    # redraw every day
 | Day | Diagram |
 |---|---|
 | 1 | [Mega on USB](docs/wiring/day01.svg) |
+| 2 | [Battery, earth, first button and lamp](docs/wiring/day02.svg) |
 
 ## The days
 
 | Day | Topic |
 |---|---|
 | [1](day01/README.md) | Setup: from a box of bits to a blinking Mega |
-| 2 | Bench, power and earth |
+| [2](day02/README.md) | Bench, power and earth |
 | 3 | Controller skeleton, ignition lock, relays |
 | 4 | Handlebar controls |
 | 5 | Indicators and hazards |
