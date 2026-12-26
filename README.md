@@ -94,15 +94,15 @@ make lint    # shellcheck
 
 ### On an iPad
 
-[iSH](https://ish.app) is enough for reading the lessons. It's a small Alpine Linux, so packages come from `apk`:
+Use an iPad for reading, and a computer for doing. Each day's guide, such as [Day 1](day01/README.md), and the diagrams in [`docs/wiring/`](docs/wiring/) open in Safari. To read them offline, [iSH](https://ish.app) (a small Alpine Linux) can fetch the repo:
 
 ```bash
-apk add bash git less
+apk add git less
 git clone https://github.com/abuxton/mc-loom-sim && cd mc-loom-sim
-./day01/teach.sh --dry-run | less -R
+less day01/README.md
 ```
 
-It can't see USB devices, so compiling, uploading and the serial monitor need a computer, and so does `make wiring`. The diagrams are already drawn in [`docs/wiring/`](docs/wiring/), and open in Safari.
+Don't count on the `teach.sh` scripts in iSH: they use tools its packages don't cover. It can't see USB devices either, so compiling, uploading and the serial monitor need a computer.
 
 ## References
 
