@@ -64,7 +64,8 @@ Check the adaptor's label says 9V DC with the centre positive, and that the plug
 Same rule as the bike: battery off before you touch the loom. It goes for every wiring step from here on."
 
   manual "Fit the breakout to the Mega" \
-"- Line the breakout's pins up with the Mega's sockets
+"- Look along the breakout's pins first: they should all be straight
+- Line the breakout's pins up with the Mega's sockets
 - Check the labels match at both ends before you push
 - Press it down evenly, a bit at a time, until it's seated
 - If it won't go, stop and look for a bent pin
