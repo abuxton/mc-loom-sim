@@ -12,7 +12,15 @@ cd "$LESSON/.." || exit 1
 . lib/loom.sh
 
 DN_TITLE="Day 1 – Setup: from a box of bits to a blinking Mega"
-DN_DESC="Unbox the kit and check it against the parts list, install arduino-cli and the AVR core (plus Rosetta 2 on an Apple Silicon Mac), find the Mega on USB, and upload two small sketches: a flasher that blinks at proper indicator speed, and a hello that talks back over serial. Then put the repo on GitHub and tag Day 1. No wiring yet: today is all about getting the tools to talk to the board."
+DN_DESC="No wiring yet: today is all about getting the tools to talk to the board.
+1. Unbox the kit and check it against the parts list.
+2. Install arduino-cli and the AVR core.
+3. On an Apple Silicon Mac, install Rosetta 2 too.
+4. Find the Mega on USB.
+5. Upload a flasher that blinks at proper indicator speed.
+6. Upload a hello that talks back over serial.
+7. Draw the wiring diagram.
+8. Put the repo on GitHub and tag Day 1."
 DN_DONE="🏍️  All steps finished."
 
 dn_steps() {
@@ -21,20 +29,55 @@ dn_steps() {
 
   # ── Part 1: what this is, with a brew ──────────────────────────────
   explain "What we're building" \
-"A desktop model of a motorcycle wiring loom, run by an Arduino Mega. It's a cheap stand-in for a motogadget mo.unit, the little box that replaces a custom bike's fuses, relays and flasher and lets you run the lot from push buttons. Everything here runs at 5V on the desk: LEDs for bulbs, a buzzer for the horn, a small motor for the starter. It's a teaching model, not a wiring guide for a real bike. (The README is also in day01/ if you'd rather read it offline.)"
+"A desktop model of a motorcycle wiring loom, run by an Arduino Mega. It's a cheap stand-in for a motogadget mo.unit, the little box that replaces a custom bike's fuses, relays and flasher and lets you run the lot from push buttons. Everything here runs at 5V on the desk:
+- LEDs for bulbs
+- a buzzer for the horn
+- a small motor for the starter
+It's a teaching model, not a wiring guide for a real bike. (The README is also in day01/ if you'd rather read it offline.)"
 
   explain "How these lessons work" \
-"Every step explains itself first. Commands are shown before anything runs: [r] runs it here, [m] means you type it yourself in another terminal, [s] skips it and [q] quits. Quitting tells you the --from N to come back to. --list shows every step, and --dry-run lets you read the whole lesson without running a thing."
+"Every step explains itself first. Commands are shown before anything runs, and you choose:
+- [r] runs it here
+- [m] means you type it yourself in another terminal
+- [s] skips it
+- [q] quits, and tells you the --from N to come back to
+Two ways to look ahead:
+- --list shows every step
+- --dry-run shows the whole lesson without running a thing"
 
   explain "On an iPad?" \
 "Use --dry-run there: it prints every step and runs nothing. The two kit checks that come next need no tools either. Do the command steps at a computer. This lesson was built for one, and iSH can't see USB devices and has no Homebrew, so most of them won't work there. When you're at the computer, --list shows the step numbers and --from N starts at one."
 
   # ── Part 2: check the box ──────────────────────────────────────────
   manual "Check the Mega kit" \
-"Tip the ELEGOO box out and tick these off. At least 10 push buttons. LEDs: 4 amber or yellow (indicators), 2 white (beams), 3 red (brake, rear light, fault), 1 green and 1 blue (tell-tales) and a spare for AUX2. A bag of resistors, including a 10k. A 1N4007 diode. The active buzzer (the one with a sticker on top). The small DC motor. The LCD1602 and a potentiometer. The breadboard power-supply module (MB102). The USB A-to-B cable. Anything short, jot it down in day01/NOTES.md. Nothing on that list is a showstopper: the firmware can latch a button, and any input can be faked from the console."
+"Tip the ELEGOO box out and tick these off:
+- at least 10 push buttons
+- 4 amber or yellow LEDs (indicators)
+- 2 white LEDs (beams)
+- 3 red LEDs (brake, rear light, fault)
+- 1 green LED (indicator tell-tale)
+- 1 blue LED (high-beam tell-tale)
+- 1 spare LED for AUX2
+- a bag of resistors, including a 10k
+- a 1N4007 diode
+- the active buzzer (the one with a sticker on top)
+- the small DC motor
+- the LCD1602
+- a potentiometer
+- the breadboard power-supply module (MB102)
+- the USB A-to-B cable
+Anything short, jot it down in day01/NOTES.md. Nothing on that list is a showstopper: the firmware can latch a button, and any input can be faked from the console."
 
   manual "Check the extras" \
-"The GeeekPi terminal-block breakout, the key switch (count its wires: two means a plain switch, more means it has a light in it too), the 8-channel relay board (find the JD-VCC jumper in the corner and leave it where it is for now) and the two PN532 NFC boards, one of which is a spare. Don't fit the breakout to the Mega yet. That's a Day 2 job."
+"Tick these off too:
+- the GeeekPi terminal-block breakout
+- the key switch
+- the 8-channel relay board
+- two PN532 NFC boards, one of which is a spare
+Then look closer at two of them:
+- Key switch: two wires means a plain switch, more means it has a light too.
+- Relay board: find the JD-VCC jumper in the corner. Leave it there for now.
+Don't fit the breakout to the Mega yet. That's a Day 2 job."
 
   # ── Part 3: the tools ──────────────────────────────────────────────
   cmd "Is Homebrew there?" \
@@ -62,11 +105,20 @@ dn_steps() {
 "Use the USB A-to-B cable from the kit (the square-ended one), with a USB-C adapter if your Mac needs it. The green ON LED should light. The orange L LED might already be blinking: boards often ship with Blink on them."
 
   cmd "Find the board" \
-"Lists what's on USB, then shows which port lib/loom.sh will use. A genuine Mega shows up as /dev/cu.usbmodem-something. A clone with a CH340 USB chip shows as cu.usbserial or cu.wchusbserial instead, and that's fine too. On Linux it's /dev/ttyACM or ttyUSB. If it says 'No board found', try another cable: plenty of USB cables only carry power." \
+"Lists what's on USB, then shows which port lib/loom.sh will use. Look for one of these names:
+- /dev/cu.usbmodem-something: a genuine Mega
+- cu.usbserial or cu.wchusbserial: a clone with a CH340 USB chip, also fine
+- /dev/ttyACM or ttyUSB: either kind, on Linux
+If it says 'No board found', try another cable: plenty of USB cables only carry power." \
 'arduino-cli board list; echo; . lib/loom.sh && port="$(loom_port)" && echo "lib/loom.sh will use: $port"'
 
   explain "Ports and FQBNs" \
-"arduino-cli needs two things to upload: where the board is (the port) and what it is (the FQBN, fully qualified board name). Ours is arduino:avr:mega:cpu=atmega2560: the arduino vendor, the avr core, the mega board, with the 2560 chip. lib/loom.sh remembers the FQBN and finds the port for you, so every upload in these lessons is one short line."
+"arduino-cli needs two things to upload: where the board is (the port) and what it is (the FQBN, fully qualified board name). Ours is arduino:avr:mega:cpu=atmega2560, which reads:
+- arduino: the vendor
+- avr: the core
+- mega: the board
+- cpu=atmega2560: the chip
+lib/loom.sh remembers the FQBN and finds the port for you, so every upload in these lessons is one short line."
 
   explain "Why 90 flashes a minute" \
 "The flasher sketch isn't the usual once-a-second Blink. UK and UNECE lighting rules want indicators flashing at 90 per minute, give or take 30, so the flasher runs at 90: 333 ms on, 333 ms off. Day 5's indicators will use the same timing. It also uses millis() rather than delay(), because from Day 3 the Mega has a whole loom to watch while it flashes."
@@ -79,14 +131,20 @@ dn_steps() {
 "Count the flashes for 20 seconds. Around 30 is right, which is 90 a minute. That's your first indicator, a few days early."
 
   cmd "Upload hello" \
-"Swaps the flasher for a sketch that talks: a hello banner, its uptime every 5 seconds, and it repeats back whatever you type." \
+"Swaps the flasher for a sketch that talks. It:
+- prints a hello banner
+- prints its uptime every 5 seconds
+- repeats back whatever you type" \
 ". lib/loom.sh && loom_upload day01/bench/hello"
 
   explain "Opening the serial port resets the board" \
 "When something opens the Mega's serial port, the USB chip toggles a line called DTR, and the Mega restarts. That's why you get the hello banner every time you connect. Today it's harmless. From Day 3 it matters, because a restart throws away whatever state the loom was in (ignition on, engine running), so we'll keep one monitor open rather than connecting over and over."
 
   cmd "Talk to the Mega" \
-"Press [r]: this only prints the serial-monitor command for your board, it doesn't open anything. Copy that command into a second terminal and run it there. Ctrl-C in that terminal leaves the monitor without stopping this lesson. Type something and press Enter, and the Mega should say it back." \
+"Press [r]: this only prints the serial-monitor command for your board, it doesn't open anything. Then:
+1. Copy that command into a second terminal and run it there.
+2. Type something and press Enter. The Mega should say it back.
+3. Press Ctrl-C there to leave the monitor. This lesson keeps going." \
 ". lib/loom.sh && loom_monitor_cmd"
 
   # ── Part 5: draw the loom ──────────────────────────────────────────
@@ -102,7 +160,10 @@ dn_steps() {
 '[ -x .venv/bin/wireviz ] && echo "WireViz already installed: $(.venv/bin/wireviz --version | grep .)" || make venv'
 
   cmd "Draw today's loom" \
-"Redraws every day's diagram and opens Day 1's. It's a short one today: the Mac, the USB cable and the Mega, all in yellow because it's all new." \
+"Redraws every day's diagram and opens Day 1's. It's a short one today, all in yellow because it's all new:
+- the Mac
+- the USB cable
+- the Mega" \
 "make wiring && open docs/wiring/day01.svg"
 
   # ── Part 6: put it on GitHub ───────────────────────────────────────
@@ -123,7 +184,11 @@ dn_steps() {
 '[ "$(git branch --show-current)" = main ] || { echo "You are on $(git branch --show-current). Switch first: git switch main"; exit 1; }; git tag -f day-01 && git push -u origin main && git push -f origin day-01'
 
   explain "What's next" \
-"Day 2 is the bench: the breakout board goes on, the MB102 power module comes out, and we make a 'battery' rail and an 'earth' rail. That's also where we find out why eight relays can't all run off the Mac's USB port. Leave the Mega plugged in if you like. It'll happily flash away in the meantime."
+"Day 2 is the bench:
+- the breakout board goes on
+- the MB102 power module comes out
+- we make a 'battery' rail and an 'earth' rail
+That's also where we find out why eight relays can't all run off the Mac's USB port. Leave the Mega plugged in if you like. It'll happily flash away in the meantime."
 }
 
 dn_main "$@"

@@ -1,6 +1,12 @@
 # Day 1 – Setup: from a box of bits to a blinking Mega
 
-No wiring today. Day 1 is about checking the box, getting the tools installed, and making sure the Mac and the Mega can talk to each other. By the end the Mega is flashing at proper indicator speed and repeating back whatever I type at it, and the repo has its first tag.
+No wiring today. Day 1 is about:
+
+- checking the box
+- getting the tools installed
+- making sure the Mac and the Mega can talk to each other
+
+By the end the Mega is flashing at proper indicator speed and repeating back whatever I type at it, and the repo has its first tag.
 
 ```bash
 ./day01/teach.sh --dry-run    # read it all first
@@ -11,7 +17,11 @@ No wiring today. Day 1 is about checking the box, getting the tools installed, a
 
 - The ELEGOO Mega 2560 and its USB A-to-B cable
 - The rest of the kit, out of the box and checked
-- The extras, checked but not fitted yet: the GeeekPi breakout, the key switch, the 8-channel relay board and the two PN532 boards
+- The extras, checked but not fitted yet:
+  - the GeeekPi breakout
+  - the key switch
+  - the 8-channel relay board
+  - the two PN532 boards
 
 ### The kit check
 
@@ -47,7 +57,13 @@ Nothing on that list is a showstopper. If I'm short of a switch, the firmware ca
 
 **Apple Silicon needs Rosetta 2.** The AVR compiler in the Arduino core is still built for Intel Macs. On an M-series Mac every compile fails with `bad CPU type in executable` until Rosetta 2 is installed. The lesson checks for it and only installs it if it's missing.
 
-**Ports.** A genuine Mega shows up as `/dev/cu.usbmodem…`. Clones with a CH340 USB chip show up as `cu.usbserial…` or `cu.wchusbserial…`. On Linux they're `/dev/ttyACM…` and `/dev/ttyUSB…`. `loom_port` looks for all of them. If there are two boards plugged in, it says so rather than guessing, and `export LOOM_PORT=/dev/…` picks one.
+**Ports.** The Mega's port has one of these names:
+
+- `/dev/cu.usbmodem…`: a genuine Mega
+- `cu.usbserial…` or `cu.wchusbserial…`: a clone with a CH340 USB chip
+- `/dev/ttyACM…` or `/dev/ttyUSB…`: either kind, on Linux
+
+`loom_port` looks for all of them. If there are two boards plugged in, it says so rather than guessing, and `export LOOM_PORT=/dev/…` picks one.
 
 **Why the blink is 90 a minute.** UK lighting rules (and the UNECE regulations behind them) want indicators flashing at 90 per minute, give or take 30. So rather than the usual one-second Blink, `flasher` runs at 90: 333 ms on, 333 ms off. Day 5's indicators will use exactly this. *I still need to check that figure against RVLR 1989 and UNECE R6 before I lean on it.*
 
@@ -92,7 +108,13 @@ _To fill in after doing the day._
 
 ## What's next
 
-Day 2 is the bench. The breakout goes on, the MB102 power module comes out, and we make a "battery" rail and an "earth" rail. That's also where we find out why eight relays can't all run off the Mac's USB port.
+Day 2 is the bench:
+
+- The breakout goes on.
+- The MB102 power module comes out.
+- We make a "battery" rail and an "earth" rail.
+
+That's also where we find out why eight relays can't all run off the Mac's USB port.
 
 ## References
 
