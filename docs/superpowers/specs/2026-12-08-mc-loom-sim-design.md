@@ -49,7 +49,7 @@ Reference behaviour comes from the *mo.unit blue / basic Instruction Manual V3.1
 
 ### Anti-goals (it would be a failure if…)
 - A teach script runs anything without the owner choosing `[r]`. Uploading firmware and opening serial ports are always explicit steps.
-- Any step asks the owner to short a power rail, or to put more than 5V anywhere on the desk. Short circuits are only ever simulated in software.
+- Any step asks the owner to short a power rail, or to put more than 5V on any rail or pin. (The 9V adaptor goes into the MB102's barrel socket and no further.) Short circuits are only ever simulated in software.
 - The firmware becomes too clever to follow. A learner should be able to read one module and see "this is the flasher".
 - The model claims to be road-legal or a wiring guide for a real bike. The README says plainly that it's a teaching model.
 
@@ -82,7 +82,7 @@ Reference behaviour comes from the *mo.unit blue / basic Instruction Manual V3.1
 
 ### Power (constraint)
 - The Mega runs from the Mac's USB port (500 mA).
-- The relay coils draw about 70–80 mA each, and five or more can be on at once (ignition + low beam + indicator + brake + horn). So the **relay coils must not be powered from the Mega's 5V pin.** Instead, the relay board's `JD-VCC` comes from the MB102 breadboard power module, fed by a separate USB charger. The `JD-VCC`/`VCC` jumper is removed. `VCC` (opto side) comes from the Mega's 5V, and the grounds are joined.
+- The relay coils draw about 70–80 mA each, and five or more can be on at once (ignition + low beam + indicator + brake + horn). So the **relay coils must not be powered from the Mega's 5V pin.** Instead, the relay board's `JD-VCC` comes from the MB102 breadboard power module, fed by the kit's 9V 1A adaptor through its barrel socket (6.5–9V, centre positive, 700 mA out at most). *Corrected 2026-12-26: this said a USB charger, but the module's datasheet says its USB socket is an output only.* The `JD-VCC`/`VCC` jumper is removed. `VCC` (opto side) comes from the Mega's 5V, and the grounds are joined.
 - **Two supply rails, as on a real bike:**
   - **BATT (permanent live):** the MB102's 5V rail. It feeds the relay commons for TURN_L, TURN_R and STARTER, and the IGN relay's common. Indicators sit on the permanent feed because hazards must work with the ignition off. The starter is fed straight from the battery, as through a real starter solenoid.
   - **IGN (switched live):** the IGN relay's normally-open contact. It feeds the relay commons for LOW, HIGH, BRAKE and HORN.
