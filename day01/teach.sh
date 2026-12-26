@@ -131,18 +131,21 @@ lib/loom.sh remembers the FQBN and finds the port for you, so every upload in th
 "Count the flashes for 20 seconds. Around 30 is right, which is 90 a minute. That's your first indicator, a few days early."
 
   cmd "Upload hello" \
-"Swaps the flasher for a sketch that talks. It:
+"Still just the Mega and its USB cable: no screen, nothing new to plug in. The same cable carries text both ways, so this sketch sends its words to your Mac and you read them in a terminal window. It:
 - prints a hello banner
 - prints its uptime every 5 seconds
-- repeats back whatever you type" \
+- repeats back whatever you type
+It replaces the flasher, so the L LED stops flashing. You won't see any text yet: nothing on the Mac is listening until step 20." \
 ". lib/loom.sh && loom_upload day01/bench/hello"
 
-  explain "Opening the serial port resets the board" \
-"When something opens the Mega's serial port, the USB chip toggles a line called DTR, and the Mega restarts. That's why you get the hello banner every time you connect. Today it's harmless. From Day 3 it matters, because a restart throws away whatever state the loom was in (ignition on, engine running), so we'll keep one monitor open rather than connecting over and over."
+  explain "How the Mega talks to the Mac" \
+"The text travels over a serial port: that's the /dev/ name you found in step 13. A program on the Mac that opens the port and shows the text is called a serial monitor, and you'll open one in the next step.
+
+When something opens the Mega's serial port, the USB chip toggles a line called DTR, and the Mega restarts. That's why you get the hello banner every time you connect. Today it's harmless. From Day 3 it matters, because a restart throws away whatever state the loom was in (ignition on, engine running), so we'll keep one monitor open rather than connecting over and over."
 
   cmd "Talk to the Mega" \
 "Press [r]: this only prints the serial-monitor command for your board, it doesn't open anything. Then:
-1. Copy that command into a second terminal and run it there.
+1. Copy that command into a second terminal and run it there. The hello banner should appear in that window.
 2. Type something and press Enter. The Mega should say it back.
 3. Press Ctrl-C there to leave the monitor. This lesson keeps going." \
 ". lib/loom.sh && loom_monitor_cmd"
