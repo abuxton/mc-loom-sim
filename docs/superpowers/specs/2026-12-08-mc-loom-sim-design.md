@@ -35,7 +35,7 @@ Reference behaviour comes from the *mo.unit blue / basic Instruction Manual V3.1
   - starter with interlocks, and kill
   - simulated "electronic fuses" and lamp-failure detection
 - Behaviour that respects UK road-lighting rules where they apply (§6). Anything the mo.unit offers that wouldn't be road-legal in the UK is marked as a demo feature.
-- A day-by-day path: `dayNN/README.md` plus `dayNN/teach.sh`, using `lib/do-nothing.sh` copied from pihut-advent.
+- A day-by-day path: `dayNN/README.md` plus `dayNN/teach.sh`, using `lib/do-nothing.sh` copied from do-nothing-scripting-template.
 - Fault-finding practice: faults can be injected on purpose (by software, or by pulling a wire), then diagnosed from the LCD, the relay LEDs and a serial console.
 - The keyed ignition is replaced by an RFID/NFC key on a later day. This mirrors motogadget's mo.lock feeding the mo.unit's LOCK input.
 - It stays readable for someone learning. The code is plain C++/Arduino with comments that explain the motorcycle reason, not just the code.
@@ -279,7 +279,7 @@ The order can change. Each extension gets its own plan (`docs/superpowers/plans/
 README.md                  what it is, teaching-model disclaimer, day table, how to run teach.sh
 LICENSE                    Unlicense (as pihut-advent)
 .gitignore
-lib/do-nothing.sh          copied from pihut-advent; only the closing emoji/wording changed
+lib/do-nothing.sh          copied from do-nothing-scripting-template (which grew out of pihut-advent)
 lib/loom.sh                shared helpers for teach scripts (port detection, compile/upload, send console command)
 firmware/loom/loom.ino     setup()/loop() only: wires the modules together
 firmware/loom/src/         one .h/.cpp per module (pins, inputs, ignition, indicators, lights, brake, horn,

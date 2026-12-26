@@ -85,12 +85,24 @@ Each day's folder has a `README.md` and a `teach.sh` lesson. The lesson is a do-
 ./day01/teach.sh --from 5     # resume at step 5
 ```
 
-The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), borrowed from pihut-advent. It runs on macOS's built-in bash 3.2. The Arduino helpers (finding the board, compiling, uploading) are in [`lib/loom.sh`](lib/loom.sh). The shell scripts have tests:
+The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), copied from the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template), which grew out of pihut-advent. It runs on macOS's built-in bash 3.2. The Arduino helpers (finding the board, compiling, uploading) are in [`lib/loom.sh`](lib/loom.sh). The shell scripts have tests:
 
 ```bash
 make test    # the shell and Python tests
 make lint    # shellcheck
 ```
+
+### On an iPad
+
+[iSH](https://ish.app) is enough for reading the lessons. It's a small Alpine Linux, so packages come from `apk`:
+
+```bash
+apk add bash git less
+git clone https://github.com/abuxton/mc-loom-sim && cd mc-loom-sim
+./day01/teach.sh --dry-run | less -R
+```
+
+It can't see USB devices, so compiling, uploading and the serial monitor need a computer, and so does `make wiring`. The diagrams are already drawn in [`docs/wiring/`](docs/wiring/), and open in Safari.
 
 ## References
 

@@ -4,7 +4,8 @@
 #   ./day01/teach.sh --dry-run   read the whole lesson, run nothing
 #   ./day01/teach.sh             do it, step by step
 # shellcheck disable=SC2016  # cmd strings run later via bash -c, so $(...) must not expand here
-cd "$(dirname "$0")/.." || exit 1
+LESSON="$(cd "$(dirname "$0")" && pwd)"
+cd "$LESSON/.." || exit 1
 # shellcheck source=lib/do-nothing.sh
 . lib/do-nothing.sh
 # shellcheck source=lib/loom.sh
@@ -12,9 +13,11 @@ cd "$(dirname "$0")/.." || exit 1
 
 DN_TITLE="Day 1 – Setup: from a box of bits to a blinking Mega"
 DN_DESC="Unbox the kit and check it against the parts list, install arduino-cli and the AVR core (plus Rosetta 2 on an Apple Silicon Mac), find the Mega on USB, and upload two small sketches: a flasher that blinks at proper indicator speed, and a hello that talks back over serial. Then put the repo on GitHub and tag Day 1. No wiring yet: today is all about getting the tools to talk to the board."
+DN_DONE="🏍️  All steps finished."
 
 dn_steps() {
-  guide "https://github.com/abuxton/mc-loom-sim/blob/main/day01/README.md"
+  guide "https://github.com/abuxton/mc-loom-sim/blob/main/day01/README.md" "Open today's guide" \
+"Today's README has the wiring tables and diagrams. Keep it open beside the terminal and use it alongside these steps. If nothing opens (iSH on an iPad has no browser to call), open the address yourself."
 
   # ── Part 1: what this is, with a brew ──────────────────────────────
   explain "What we're building" \
@@ -22,6 +25,9 @@ dn_steps() {
 
   explain "How these lessons work" \
 "Every step explains itself first. Commands are shown before anything runs: [r] runs it here, [m] means you type it yourself in another terminal, [s] skips it and [q] quits. Quitting tells you the --from N to come back to. --list shows every step, and --dry-run lets you read the whole lesson without running a thing."
+
+  explain "On an iPad?" \
+"You can read the whole lesson in iSH and do the two kit checks that come next. The tools, uploads and diagram steps need a computer, because iSH can't see USB devices and has no Homebrew. Press [s] at each command there, apart from 'Where the repo stands', which only needs git. Then do the rest at a computer: --list shows the step numbers and --from N starts at one."
 
   # ── Part 2: check the box ──────────────────────────────────────────
   manual "Check the Mega kit" \
@@ -32,7 +38,7 @@ dn_steps() {
 
   # ── Part 3: the tools ──────────────────────────────────────────────
   cmd "Is Homebrew there?" \
-"arduino-cli comes from Homebrew. If this prints a version you're set. If not, install Homebrew from https://brew.sh first and come back with --from 6." \
+"arduino-cli comes from Homebrew. If this prints a version you're set. If not, install Homebrew from https://brew.sh first and come back with --from 7." \
 "brew --version"
 
   cmd "Install arduino-cli" \
@@ -48,15 +54,15 @@ dn_steps() {
 "arduino-cli core list | grep -q '^arduino:avr' && echo 'AVR core already installed' || arduino-cli core install arduino:avr"
 
   cmd "Rosetta 2 (Apple Silicon Macs only)" \
-"The AVR compiler in that core is built for Intel Macs. On an Apple Silicon Mac it needs Rosetta 2, Apple's translator, or every compile fails with 'bad CPU type in executable'. This checks first and only installs it if it's missing. Installing it means agreeing to Apple's Rosetta licence, which is what --agree-to-license does, so read that before you press [r]. It may ask for your password. If it says it needs admin rights, use [m] and run it yourself with sudo in front. On an Intel Mac it just says it isn't needed." \
-'[ "$(uname -m)" = arm64 ] || { echo "Intel Mac: Rosetta not needed"; exit 0; }; arch -x86_64 /usr/bin/true 2>/dev/null && echo "Rosetta 2 already installed" || softwareupdate --install-rosetta --agree-to-license'
+"The AVR compiler in that core is built for Intel Macs. On an Apple Silicon Mac it needs Rosetta 2, Apple's translator, or every compile fails with 'bad CPU type in executable'. This checks first and only installs it if it's missing. Installing it means agreeing to Apple's Rosetta licence, which is what --agree-to-license does, so read that before you press [r]. It may ask for your password. If it says it needs admin rights, use [m] and run it yourself with sudo in front. On anything else it just says it isn't needed." \
+'[ "$(uname -s) $(uname -m)" = "Darwin arm64" ] || { echo "Not an Apple Silicon Mac: Rosetta not needed"; exit 0; }; arch -x86_64 /usr/bin/true 2>/dev/null && echo "Rosetta 2 already installed" || softwareupdate --install-rosetta --agree-to-license'
 
   # ── Part 4: meet the board ─────────────────────────────────────────
   manual "Plug in the Mega" \
 "Use the USB A-to-B cable from the kit (the square-ended one), with a USB-C adapter if your Mac needs it. The green ON LED should light. The orange L LED might already be blinking: boards often ship with Blink on them."
 
   cmd "Find the board" \
-"Lists what's on USB, then shows which port lib/loom.sh will use. A genuine Mega shows up as /dev/cu.usbmodem-something. A clone with a CH340 USB chip shows as cu.usbserial or cu.wchusbserial instead, and that's fine too. If it says 'No board found', try another cable: plenty of USB cables only carry power." \
+"Lists what's on USB, then shows which port lib/loom.sh will use. A genuine Mega shows up as /dev/cu.usbmodem-something. A clone with a CH340 USB chip shows as cu.usbserial or cu.wchusbserial instead, and that's fine too. On Linux it's /dev/ttyACM or ttyUSB. If it says 'No board found', try another cable: plenty of USB cables only carry power." \
 'arduino-cli board list; echo; . lib/loom.sh && port="$(loom_port)" && echo "lib/loom.sh will use: $port"'
 
   explain "Ports and FQBNs" \

@@ -39,6 +39,14 @@ setup cu.wchusbserial1420
 run loom_port
 assert_eq "$out" "$DEV/cu.wchusbserial1420" "CH340 clone (wchusbserial): found"
 
+setup ttyACM0
+run loom_port
+assert_eq "$out" "$DEV/ttyACM0" "Linux, genuine Mega (ttyACM): found"
+
+setup ttyUSB0
+run loom_port
+assert_eq "$out" "$DEV/ttyUSB0" "Linux, CH340 clone (ttyUSB): found"
+
 setup cu.usbmodem1101 cu.usbserial-1
 run loom_port
 assert_eq "$rc" "1" "two boards: loom_port fails"
