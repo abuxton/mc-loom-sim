@@ -46,30 +46,56 @@ That's before a single lamp, and the Mega wants some too. So the bench gets its 
 
 Everything unplugged first. Same rule as the bike: battery off before you touch the loom.
 
-**The power module.** One side's jumper on 5V, the other on **OFF**. The 5V side is the battery rail. The OFF side is the ignition rail, dead until Day 3's relay feeds it. Line up `-` with blue and `+` with red on both sides.
+The hole numbers match the pictures. Any empty columns will do, as long as the same things share a column. Each picture's drawn the way ELEGOO's datasheet shows it: column 63 on the left, the power module on the right.
 
-**The battery lamp.** No Mega involved.
+### The power module (step 9)
 
-| From | To |
-|---|---|
-| BATT `+` rail | LED long leg |
-| LED short leg | an empty row |
-| the same row | 220 Ω, then EARTH `-` rail |
+- Top jumper on **5V**: that's the battery rail, BATT.
+- Bottom jumper on **OFF**: that's the ignition rail, IGN, dead until Day 3's relay feeds it.
+- `+` lines up with red and `-` with blue, on both sides.
+- The two `-` rails are the same earth. The module joins them.
 
-**The button and the AUX2 lamp.** Everything off again, then:
+![The breadboard with the power module on its right-hand end: the top jumper on 5V, the bottom jumper on OFF](../docs/wiring/day02-step09.svg)
 
-| From | To |
-|---|---|
-| Mega GND | EARTH rail |
-| Mega D32 | button, one leg |
-| button, the leg diagonally opposite | EARTH rail |
-| Mega D6 | AUX2 LED long leg |
-| AUX2 LED short leg | an empty row |
-| the same row | 220 Ω, then EARTH rail |
+### The battery lamp (steps 10 and 11)
 
-Nothing goes to the Mega's 5V terminal.
+No Mega involved.
 
-![Day 2 wiring: the power module feeding a battery rail and an earth rail, a battery lamp between them, and the Mega joined to the earth rail with the AUX2 button on D32 and the AUX2 lamp on D6](../docs/wiring/day02.svg)
+| | From | To |
+|---|---|---|
+| 1 | BATT `+` rail | a28 (red jumper) |
+| 2 | LED long leg in e28 | LED short leg in e26 |
+| 3 | a26 | EARTH `-` rail, through 220 Ω |
+
+![The battery lamp: a red jumper from the BATT rail to a28, the LED in e28 and e26, and the resistor from a26 to the EARTH rail](../docs/wiring/day02-step10.svg)
+
+With the adaptor in and the button pressed:
+
+![The same circuit powered: the module's green light and the LED are both lit](../docs/wiring/day02-step11.svg)
+
+### The dead rail (step 12)
+
+![The red jumper moved from the BATT rail to the IGN rail at the bottom, and the LED dark](../docs/wiring/day02-step12.svg)
+
+### The button and the AUX2 lamp (step 15)
+
+Everything off again, then:
+
+| | From | To |
+|---|---|---|
+| 1 | Mega GND | EARTH `-` rail |
+| | button | across the gap: columns 52 and 50, rows e and f |
+| 2 | Mega D32 | a52, one leg of the button |
+| 3 | j50, the leg diagonally opposite | bottom EARTH `-` rail |
+| 4 | Mega D6 | a42 |
+| 5 | AUX2 LED long leg in e42 | short leg in e40 |
+| 6 | a40 | EARTH `-` rail, through 220 Ω |
+
+Nothing goes to the Mega's 5V terminal. The picture shows the bare Mega so you can see the pins. With the breakout fitted, use the screw terminal with the same label.
+
+![The whole Day 2 bench: the Mega above the breadboard, with GND, D32 and D6 wired to the earth rail, the button and the AUX2 lamp](../docs/wiring/day02-step15.svg)
+
+The same thing as a [WireViz diagram](../docs/wiring/day02.svg), if you prefer boxes and lines.
 
 D32 and D6 are the AUX2 pins from the [pin map](../docs/wiring/pin-map.md), the spare circuit I'm calling heated grips. Both stay put for the rest of the build.
 
@@ -92,9 +118,11 @@ If the count jumps by two for one press, that's the contacts bouncing. Day 4 sor
 
 | Do this | What should happen | Why |
 |---|---|---|
-| Move the battery lamp to the ignition rail | dark | nothing feeds that rail yet: that's the key out |
+| Move the red jumper to the ignition rail | dark | nothing feeds that rail yet: that's the key out |
 | Pull the battery lamp's resistor off the earth rail | dark, with 5V still on the feed | an earth fault |
 | Pull the wire between Mega GND and the earth rail | battery lamp stays lit; button and AUX2 lamp both stop | two faults, one shared earth |
+
+![The shared earth pulled out: the battery lamp is still lit, and the AUX2 lamp is dark](../docs/wiring/day02-step22.svg)
 
 The last one's the reason for the whole project, really. Two things stop working, neither of them is broken, and the answer is the wire they share.
 
@@ -112,6 +140,7 @@ Day 3 is the ignition: the key switch, the relay board, and the first proper fir
 - [Arduino: digital pins and INPUT_PULLUP](https://docs.arduino.cc/learn/microcontrollers/digital-pins/)
 - [Arduino Mega 2560 Rev3](https://docs.arduino.cc/hardware/mega-2560/)
 - [Pin map](../docs/wiring/pin-map.md)
+- [Wokwi elements](https://github.com/wokwi/wokwi-elements): the Mega in the pictures
 - [Design](../docs/superpowers/specs/2026-12-08-mc-loom-sim-design.md)
 
 > 🤖 **AI co-author:** [Claude Code](https://claude.com/claude-code)

@@ -27,10 +27,16 @@ assert_eq "$((unplug_n < fit_n))" "1" "unplug comes before fitting the breakout"
 sketch="$(cat day02/bench/button_led/button_led.ino)"
 assert_contains "$sketch" "AUX2_BUTTON = 32" "button is on D32"
 assert_contains "$sketch" "AUX2_LAMP = 6" "lamp is on D6"
-assert_contains "$flat" "D32 to one leg of the button" "lesson wires the button to D32"
-assert_contains "$flat" "D6 to the second LED's long leg" "lesson wires the lamp to D6"
+assert_contains "$flat" "D32 to a52, one leg of the button" "lesson wires the button to D32"
+assert_contains "$flat" "D6 to a42" "lesson wires the lamp to D6"
 assert_contains "$(cat docs/wiring/pin-map.md)" "| AUX1_IN, AUX2_IN | D31, D32 |" "pin map has AUX2_IN on D32"
 assert_contains "$(cat docs/wiring/pin-map.md)" "| AUX2 out | D6 |" "pin map has AUX2 out on D6"
+
+# Every picture a step points at exists.
+for pic in $(printf '%s\n' "$dry" | sed -n 's/.*Picture: open //p'); do
+  assert_file_present "$pic" "picture for the lesson: $pic"
+done
+assert_eq "$(printf '%s\n' "$dry" | grep -c 'Picture: open ')" "6" "six steps have a picture"
 
 push="$(printf '%s\n' "$dry" | grep -A8 'Push and tag Day 2')"
 assert_contains "$push" 'git branch --show-current' "push step checks the branch first"

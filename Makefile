@@ -13,10 +13,11 @@ lint:
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-wiring.txt
 
-# Redraw every docs/wiring/dayNN.svg/.png from the dayNN.yaml files.
+# Redraw every docs/wiring/dayNN.svg/.png from the dayNN.yaml files, and the breadboard pictures.
 wiring:
 	@[ -x .venv/bin/wireviz ] || { echo "WireViz is not installed: run make venv"; exit 1; }
 	.venv/bin/python tools/wiring.py
+	.venv/bin/python tools/breadboard.py
 
 # Sample website (website/): restyled diagrams with hoverable wires, then a local preview.
 # Not deployed yet. Needs `make venv` plus: .venv/bin/pip install -r requirements-site.txt

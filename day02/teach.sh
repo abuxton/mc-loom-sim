@@ -17,7 +17,7 @@ DN_DONE="🏍️  All steps finished."
 
 dn_steps() {
   guide "https://github.com/abuxton/mc-loom-sim/blob/main/day02/README.md" "Open today's guide" \
-"Today's README has the wiring tables and the diagram. Keep it open beside the terminal. If the page isn't there yet, it's in day02/README.md."
+"Today's README has the wiring tables and a picture of the breadboard for each wiring step. Keep it open beside the terminal. If the page isn't there yet, it's in day02/README.md."
 
   # ── Part 1: the theory, with a brew ────────────────────────────────
   explain "Battery and earth" \
@@ -86,15 +86,19 @@ The ignition rail stays dead until Day 3's relay feeds it."
 - Match - to the blue line, on BOTH sides
 - Match + to the red line, on BOTH sides
 - Label the rails with tape: BATT, IGN and EARTH
+- Picture: open docs/wiring/day02-step09.svg
 
 Get it backwards and every rail is the wrong way round."
 
   manual "Wire the battery lamp" \
 "Still unpowered.
 
-- LED long leg to the BATT + rail
-- LED short leg to an empty row on the breadboard
-- 220 ohm resistor from that row to the - rail on the same side
+- Red jumper from the BATT + rail to hole a28
+- LED long leg in e28, short leg in e26
+- 220 ohm resistor from a26 to the - rail on the same side
+- Picture: open docs/wiring/day02-step10.svg
+
+Any empty columns will do. These are the ones in the picture.
 
 Battery, lamp, resistor, earth. No Mega in it at all."
 
@@ -102,6 +106,7 @@ Battery, lamp, resistor, earth. No Mega in it at all."
 "- Plug the adaptor into the round socket, then the wall
 - Press the module's button
 - The module's green light and your LED should both come on
+- Picture: open docs/wiring/day02-step11.svg
 
 Nothing? Switch off, then check:
 
@@ -114,9 +119,10 @@ If anything smells or gets too hot to touch, switch off straight away."
   # ── Part 3: break it on purpose ────────────────────────────────────
   manual "Prove the ignition rail is dead" \
 "- Switch off
-- Move the LED's long leg to the + rail on the OFF side
+- Move the red jumper's rail end to the + rail on the OFF side
 - Switch on: the LED should stay dark
-- Switch off and put the LED back on BATT
+- Switch off and put the jumper back on BATT
+- Picture: open docs/wiring/day02-step12.svg
 
 Dark is what every ignition-fed circuit does with the key out. If it lights, that side's jumper isn't on OFF."
 
@@ -134,13 +140,16 @@ The battery's fine, the lamp's fine and there's still 5V on the feed. That's an 
   manual "Wire the button and the lamp" \
 "Everything off and unplugged. Use the pin labels printed on the breakout.
 
-- Any Mega GND terminal to the EARTH rail
-- The button across the middle gap of the breadboard
-- D32 to one leg of the button
-- The leg diagonally opposite to the EARTH rail
-- D6 to the second LED's long leg
-- That LED's short leg to an empty row
-- A 220 ohm resistor from that row to the EARTH rail
+- Mega GND (any GND terminal) to the EARTH - rail
+- Button across the middle gap: columns 52 and 50, rows e and f
+- D32 to a52, one leg of the button
+- j50, the leg diagonally opposite, to the bottom EARTH - rail
+- Second LED: long leg in e42, short leg in e40
+- D6 to a42
+- 220 ohm resistor from a40 to the EARTH - rail
+- Picture: open docs/wiring/day02-step15.svg
+
+The two - rails are the same earth: the power module joins them.
 
 Give every screw terminal a gentle tug."
 
@@ -173,8 +182,8 @@ Then power up:
 
 If it's not right:
 
-- Lit all the time? The button's probably turned a quarter turn,
-  so both your wires are on the same pair of legs.
+- Lit all the time? Check the button's two wires are on legs
+  diagonally opposite each other.
 - Nothing happens? Check the GND wire first."
 
   cmd "Watch it on serial" \
@@ -188,6 +197,7 @@ If it's not right:
 - The battery lamp should stay lit
 - The button and the AUX2 lamp should both stop working
 - Put the wire back: they should both recover
+- Picture: open docs/wiring/day02-step22.svg
 
 Two faults, one cause, and you haven't touched either of them. Look for what they share."
 
