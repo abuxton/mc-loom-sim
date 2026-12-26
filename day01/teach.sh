@@ -27,7 +27,7 @@ dn_steps() {
 "Every step explains itself first. Commands are shown before anything runs: [r] runs it here, [m] means you type it yourself in another terminal, [s] skips it and [q] quits. Quitting tells you the --from N to come back to. --list shows every step, and --dry-run lets you read the whole lesson without running a thing."
 
   explain "On an iPad?" \
-"Use it for reading: day01/README.md has the theory and the kit list, and the two kit checks that come next need no tools. Do the command steps at a computer. iSH can't see USB devices and has no Homebrew, so most of them won't work there. When you're at the computer, --list shows the step numbers and --from N starts at one."
+"Use --dry-run there: it prints every step and runs nothing. The two kit checks that come next need no tools either. Do the command steps at a computer. This lesson was built for one, and iSH can't see USB devices and has no Homebrew, so most of them won't work there. When you're at the computer, --list shows the step numbers and --from N starts at one."
 
   # ── Part 2: check the box ──────────────────────────────────────────
   manual "Check the Mega kit" \

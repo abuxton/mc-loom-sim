@@ -94,15 +94,15 @@ make lint    # shellcheck
 
 ### On an iPad
 
-Use an iPad for reading, and a computer for doing. Each day's guide, such as [Day 1](day01/README.md), and the diagrams in [`docs/wiring/`](docs/wiring/) open in Safari. To read them offline, [iSH](https://ish.app) (a small Alpine Linux) can fetch the repo:
+Use an iPad for reading, and a computer for doing. Each day's guide, such as [Day 1](day01/README.md), and the diagrams in [`docs/wiring/`](docs/wiring/) open in Safari. In [iSH](https://ish.app), a small Alpine Linux, you can also do a dry run of a lesson, which prints every step and runs nothing:
 
 ```bash
-apk add git less
+apk add bash git less
 git clone https://github.com/abuxton/mc-loom-sim && cd mc-loom-sim
-less day01/README.md
+./day01/teach.sh --dry-run | less -R
 ```
 
-Don't count on the `teach.sh` scripts in iSH: they use tools its packages don't cover. It can't see USB devices either, so compiling, uploading and the serial monitor need a computer.
+Stick to the dry run there. These lessons were built for a computer: they use tools iSH's packages don't cover, and it can't see USB devices. A lesson that runs for real on an iPad has to be built for one from the start.
 
 ## References
 
