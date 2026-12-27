@@ -226,6 +226,8 @@ Keeping the deciding away from the pins means the Mac can test it with no Mega p
 - The battery lamp stays lit either way
 - Picture: open docs/wiring/day03-step26.svg
 
+Clicks but no ignition LED? Check K1's COM wire is in the BATT + rail. I left mine out.
+
 That's permanent live and switched live, side by side.
 
 The AUX2 button does nothing today. This firmware doesn't know about buttons until Day 4."

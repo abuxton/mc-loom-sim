@@ -137,7 +137,9 @@ The AUX2 button does nothing today. The controller learns about buttons on Day 4
 
 ## Things that tripped me up
 
-_To fill in after doing the day._
+**K1's COM wire wasn't in the BATT rail.** I left it out at step 25, then had to go and find the bad connection, or the lack of one. It's the same fault the lesson has you make on purpose at step 28, so I got there early.
+
+It works now. So far it definitely looks like something out of the Gremlins' Christmas party.
 
 ## What's next
 
