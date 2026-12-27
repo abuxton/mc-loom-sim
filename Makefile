@@ -1,9 +1,12 @@
 .PHONY: test lint venv wiring site-diagrams site-serve
 
 # Shell tests run with macOS's built-in bash 3.2, the bash the lessons use.
+# The controller's logic is plain C++, tested on the Mac with its own compiler.
 # Python tests use only the standard library, so they need no .venv.
 test:
 	@status=0; for t in test/sh/test_*.sh; do /bin/bash "$$t" || status=1; done; \
+	mkdir -p tmp && $(CXX) -std=c++11 -Wall -Wextra -Werror -o tmp/test_loom \
+	  test/cpp/test_loom.cpp firmware/loom/src/ignition.cpp && tmp/test_loom || status=1; \
 	python3 -I -m unittest discover -s test/py -q || status=1; exit $$status
 
 lint:
