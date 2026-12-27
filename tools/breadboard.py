@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Draw a day's breadboard, hole for hole, one picture per wiring step.
 
-    python3 tools/breadboard.py      # writes docs/wiring/day02-stepNN.svg
+    python3 tools/breadboard.py      # writes docs/wiring/dayNN-stepNN.svg
 
 The Mega is Wokwi's artwork (tools/art/). The breadboard and the MB102 power
 module are drawn to match the photo in ELEGOO's datasheet: column 63 on the
 left, the module on columns 1-13 at the right, + above - on both rail pairs.
-Standard library only.
+The relay board follows the photo on ELEGOO's wiki. Standard library only.
 
 Holes: "a28".."j28" for the columns; "top+28", "top-28", "bot+28", "bot-28" for
-the rail hole in line with column 28. Mega pins: "mega:32".
+the rail hole in line with column 28. Mega pins: "mega:32". Relay board:
+"relay:IN1", "relay:COM1" and so on. Key switch: "key:1", "key:2".
 """
 import os
 import re
@@ -20,7 +21,12 @@ P = 9.6                                   # hole spacing in px: 0.1 inch, as Wok
 BX, BY = 30, 340                          # breadboard's top-left corner
 BW, BH = 28 + 62 * P, 188
 MX, MY = 60, 60                           # Mega's top-left corner
-MEGA = {"32": (361, 65.5), "6": (200, 9), "GND": (361, 171.25)}
+MEGA = {"32": (361, 65.5), "6": (200, 9), "GND": (361, 171.25),
+        "5V": (361, 7.9), "22": (361, 17.5), "40": (361, 103.9)}
+RX, RY, RW, RH = 30, 600, 506, 197        # relay board: 134 x 52 mm, below the breadboard
+KX, KY = -98, 398                         # middle of the key switch
+RELAY = {"NC1": (25, 27), "COM1": (44.5, 27), "NO1": (64, 27), "GND": (450, 181), "VCC2": (460.5, 181), "JD-VCC": (471, 181)}
+RELAY.update({n: (207.5 + i * 9.7, 181) for i, n in enumerate(["GND2", *(f"IN{i}" for i in range(1, 9)), "VCC"])})
 ROWS = {"top+": 12, "top-": 21.6, "bot+": 165.6, "bot-": 175.2}
 ROWS.update({r: 45.6 + i * P for i, r in enumerate("abcde")})
 ROWS.update({r: 103.2 + i * P for i, r in enumerate("fghij")})
@@ -39,6 +45,11 @@ def at(place):
     if place.startswith("mega:"):
         x, y = MEGA[place[5:]]
         return MX + x, MY + y
+    if place.startswith("relay:"):
+        x, y = RELAY[place[6:]]
+        return RX + x, RY + y
+    if place.startswith("key:"):
+        return KX + 30, KY + (-9.6 if place == "key:1" else 9.6)
     row, col = split(place)
     return BX + 14 + (63 - col) * P, BY + ROWS[row]
 
@@ -132,11 +143,11 @@ def led(long, short, colour, lit):
             + text(x1, y + 9.5, "long", 6.5, RED, weight="bold") + text(x2, y + 9.5, "short", 6.5, weight="bold"))
 
 
-def resistor(a, b):
+def resistor(a, b, colours):
     import math
     (x1, y1), (x2, y2) = at(a), at(b)
     ang, cx, cy = math.degrees(math.atan2(y2 - y1, x2 - x1)), (x1 + x2) / 2, (y1 + y2) / 2
-    bands = "".join(rect(-11 + i * 4.6 + (2 if i == 4 else 0), -4, 2.2, 8, c) for i, c in enumerate(("#d11", "#d11", "#000", "#000", "#7a3b10")))
+    bands = "".join(rect(-11 + i * 4.6 + (2 if i == 4 else 0), -4, 2.2, 8, c) for i, c in enumerate(colours))
     return (f'<path d="M{x1},{y1} L{x2},{y2}" stroke="#888" stroke-width="1.8"/><g transform="translate({cx},{cy}) rotate({ang:.1f})">'
             + rect(-14, -4, 28, 8, "#7fb6d6", 3, 'stroke="#456"') + bands + "</g>")
 
@@ -147,6 +158,55 @@ def button(cols):
     legs = "".join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="#ccc" stroke="#555"/>' for x in (x1, x2) for y in (y1, y2))
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
     return legs + rect(cx - 13, cy - 11, 26, 22, "#3a3a3c", 2, 'stroke="#111"') + f'<circle cx="{cx}" cy="{cy}" r="7" fill="#e8c400" stroke="#765"/>'
+
+
+def relay_board(on, powered):
+    """ELEGOO's 8-channel board: screw terminals along the top, header pins along the bottom."""
+    out = [rect(RX, RY, RW, RH, "#0b5f8f", 5, 'stroke="#083f60"')]
+    out += [f'<circle cx="{RX + x}" cy="{RY + y}" r="6" fill="#fff" stroke="#7aa"/>' for x in (10, RW - 10) for y in (10, RH - 10)]
+    for k in range(8):
+        x = RX + 17 + k * 60.2
+        live = on and k == 0
+        first = k == 0
+        out.append(rect(x - 2, RY + 14, 58, 27, "#3d7fd0", 2, 'stroke="#235a9c"'))
+        for i, name in enumerate(("NC", "COM", "NO")):
+            sx = x + 8 + i * 19.5
+            out.append(f'<circle cx="{sx:.1f}" cy="{RY + 27}" r="6" fill="#cfc48a" stroke="#665"/>')
+            if first:
+                out.append(text(sx, RY + 50, name, 7.5, "#fff", weight="bold"))
+        # The switch symbol printed on the board: the arm rests on NC until the coil pulls it over.
+        tip = x + 34 if live else x + 21
+        out.append(f'<path d="M{x + 8},{RY + 14} v-7 h12 M{x + 47},{RY + 14} v-7 h-12 M{x + 27.5},{RY + 14} L{tip},{RY + 7}" '
+                   f'fill="none" stroke="{"#ffe34d" if live else "#fff"}" stroke-width="1.3"/>')
+        out.append(rect(x, RY + 56, 54, 66, "#2f86e0", 2, 'stroke="#1b5fa8"'))
+        out.append(text(x + 27, RY + 86, f"K{k + 1}", 13, "#fff", weight="bold"))
+        if first:
+            out.append(text(x + 27, RY + 102, "IGN", 10, "#ffe34d", weight="bold"))
+            if live and powered:
+                out.append(text(x + 27, RY + 115, "click!", 8, "#fff"))
+        out.append(rect(x + 30, RY + 130, 15, 22, "#1a1a1a", 1))
+        if live:
+            out.append(f'<circle cx="{x + 14}" cy="{RY + 148}" r="9" fill="#f44" opacity=".45"/>')
+        out.append(rect(x + 9, RY + 145, 10, 6, "#ff4a3d" if live else "#e8e8e8", 1))
+    for names in (["GND2", *(f"IN{i}" for i in range(1, 9)), "VCC"], ["GND", "VCC2", "JD-VCC"]):
+        xs = [RELAY[n][0] for n in names]
+        out.append(rect(RX + xs[0] - 5, RY + 176, xs[-1] - xs[0] + 10, 10, "#111", 1))
+        out += [f'<circle cx="{RX + x}" cy="{RY + 181}" r="1.8" fill="#d8c98a"/>' for x in xs]
+    for n, dx in (("GND2", -10), ("VCC", 11)):
+        out.append(text(RX + RELAY[n][0] + dx, RY + 173, n[:3], 6.5, "#fff", weight="bold"))
+    out.append(text(RX + RELAY["IN1"][0], RY + 173, "IN1", 6.5, "#ffe34d", weight="bold"))
+    out.append(text(RX + RELAY["GND"][0] - 9, RY + 173, "GND", 6.5, "#fff", weight="bold"))
+    out.append(text(RX + RELAY["VCC2"][0], RY + 166, "VCC", 6.5, "#9cc", weight="bold"))
+    out.append(text(RX + RELAY["JD-VCC"][0] + 7, RY + 173, "JD-VCC", 6.5, "#ffe34d", "middle", "bold"))
+    return "".join(out)
+
+
+def key_switch(on):
+    slot = 0 if on else 90
+    return (f'<circle cx="{KX}" cy="{KY}" r="31" fill="#b9bcc2" stroke="#777"/><circle cx="{KX}" cy="{KY}" r="23" fill="#dfe1e5" stroke="#888"/>'
+            + f'<g transform="rotate({slot} {KX} {KY})">' + rect(KX - 13, KY - 2.5, 26, 5, "#333", 2) + "</g>"
+            + text(KX, KY - 38, "Key switch", 10, weight="bold")
+            + text(KX, KY + 46, "ON" if on else "OFF", 11, "#15803d" if on else "#777", weight="bold"))
 
 
 def wire(points, colour, dashed=False):
@@ -187,7 +247,7 @@ LAMP = [BATT_JUMPER, BATT_LED, BATT_RES]
 AUX = [GND_WIRE, D32_WIRE, BUTTON, BUTTON_EARTH, D6_WIRE, AUX_LED, AUX_RES]
 LAMP_NOTES = ["Red jumper: BATT + rail to a28", "LED: long leg e28, short leg e26", "220 ohm resistor: a26 to the EARTH − rail"]
 
-STEPS = {
+DAY2 = {
     9: {"title": "Step 9: the power module on the breadboard", "parts": [], "power": False, "lit": [],
         "notes": ["Top jumper on 5V: that's the BATT rail.   Bottom jumper on OFF: that's the IGN rail.",
                   "+ lines up with red and − with blue, on both sides. Nothing plugged in yet."]},
@@ -210,11 +270,81 @@ STEPS = {
 }
 
 
-def draw(number):
-    s = STEPS[number]
+# Day 3: the relay board and the key. Day 2's three Mega wires get new lanes to make room.
+_right = lambda pin, side, lane, to: [(side, at(pin)[1]), (side, lane), (at(to)[0], lane)]
+GND3 = dict(GND_WIRE, via=[(at("mega:GND")[0], 289), (at("top-58")[0], 289)])
+D32_3 = dict(D32_WIRE, via=_right("mega:32", 466, 300, "a52"))
+D6_3 = dict(D6_WIRE, via=[(at("mega:6")[0], 45), (510, 45), (510, 311), (at("a42")[0], 311)])
+DAY2_LEFT_IN = [*LAMP, GND3, D32_3, BUTTON, BUTTON_EARTH, D6_3, AUX_LED, AUX_RES]
+
+_under = lambda y: RY + RH + y
+COIL_FEED = {"kind": "wire", "joins": ("top+59", "relay:JD-VCC"), "colour": RED, "badge_at": (6, 480),
+             "via": [(at("top+59")[0], 322), (6, 322), (6, _under(34)), (at("relay:JD-VCC")[0], _under(34))]}
+COIL_EARTH = {"kind": "wire", "joins": ("bot-14", "relay:GND"), "colour": BLACK, "badge_at": (560, 690),
+              "via": [(at("bot-14")[0], 566), (560, 566), (560, _under(12)), (at("relay:GND")[0], _under(12))]}
+FIVE_IN = {"kind": "wire", "joins": ("mega:5V", "a63"), "colour": "#d1478c", "badge_at": (300, 267),
+           "via": _right("mega:5V", 488, 267, "a63")}
+FIVE_VCC = {"kind": "wire", "joins": ("b63", "relay:VCC"), "colour": "#d1478c", "badge_at": (-7, 530),
+            "via": [(-7, at("b63")[1]), (-7, _under(23)), (at("relay:VCC")[0], _under(23))]}
+D40_WIRE = {"kind": "wire", "joins": ("mega:40", "relay:IN1"), "colour": "#7c3aed", "badge_at": (240, 256),
+            "via": [(455, at("mega:40")[1]), (455, 256), (-20, 256), (-20, _under(12)), (at("relay:IN1")[0], _under(12))]}
+IGN_FEED = {"kind": "wire", "joins": ("top+60", "relay:COM1"), "colour": RED, "badge_at": (19, 500),
+            "via": [(at("top+60")[0], 333), (19, 333), (19, 572), (at("relay:COM1")[0], 572)]}
+IGN_OUT = {"kind": "wire", "joins": ("relay:NO1", "bot+58"), "colour": ORANGE, "badge_at": (107, 572),
+           "via": [(at("relay:NO1")[0], 560), (at("bot+58")[0], 560)]}
+IGN_JUMPER = {"kind": "wire", "joins": ("bot+34", "j34"), "colour": ORANGE, "badge_at": (at("j34")[0] - 11, 489)}
+IGN_LED = {"kind": "led", "joins": ("h34", "h32"), "colour": "#3b82f6", "badge_at": (at("h34")[0] - 14, at("h34")[1] - 22)}
+IGN_RES = {"kind": "resistor", "joins": ("j32", "bot-26"), "badge_at": (at("j32")[0] + 42, 489)}
+LOCK_WIRE = {"kind": "wire", "joins": ("mega:22", "a61"), "colour": "#0891b2", "badge_at": (360, 278),
+             "via": _right("mega:22", 477, 278, "a61")}
+KEY_LIVE = {"kind": "wire", "joins": ("key:1", "c63"), "colour": RED, "badge_at": (-42, KY - 9.6),
+            "via": [(-32, KY - 9.6), (-32, at("c63")[1])]}
+KEY_LOCK = {"kind": "wire", "joins": ("key:2", "e61"), "colour": BLACK, "badge_at": (-42, KY + 11),
+            "via": [(-32, KY + 9.6), (-32, at("e61")[1])]}
+PULL_DOWN = {"kind": "resistor", "joins": ("d61", "d57"), "bands": ("#7a3b10", "#000", "#000", "#d11", "#7a3b10"),
+             "badge_at": (at("d59")[0], at("d59")[1] + 13)}
+PULL_EARTH = {"kind": "wire", "joins": ("a57", "top-57"), "colour": BLACK, "badge_at": (at("a57")[0] + 11, at("a57")[1] - 10)}
+
+COILS = [COIL_FEED, COIL_EARTH]
+SIGNALS = [FIVE_IN, FIVE_VCC, D40_WIRE]
+FEED = [IGN_FEED, IGN_OUT, IGN_JUMPER, IGN_LED, IGN_RES]
+KEY = [LOCK_WIRE, KEY_LIVE, KEY_LOCK, PULL_DOWN, PULL_EARTH]
+_day3 = {"mega": True, "relay": True, "view": (-150, 880), "text_y": RY + RH + 62}
+
+DAY3 = {
+    10: {**_day3, "title": "Step 10: the relay board's coil side", "parts": DAY2_LEFT_IN + COILS, "fresh": COILS,
+         "numbered": ["BATT + rail to JD-VCC (the pin at the very end)", "Bottom EARTH − rail to GND, two pins along"],
+         "notes": ["The little blue jumper is off, and the VCC pin between them stays empty.",
+                   "Faded wires are already fitted. Nothing powered while you wire it."]},
+    11: {**_day3, "title": "Step 11: the relay board's signal side", "parts": DAY2_LEFT_IN + COILS + SIGNALS, "fresh": SIGNALS,
+         "numbered": ["Mega 5V to a63", "b63 to VCC, at the end of the long row of pins", "Mega D40 to IN1"],
+         "notes": ["Column 63 is the Mega's own 5V. It never touches the BATT rail."]},
+    18: {**_day3, "title": "Step 18: the ignition feed", "parts": DAY2_LEFT_IN + COILS + SIGNALS + FEED, "fresh": FEED,
+         "numbered": ["BATT + rail to K1's middle screw, COM", "K1's right-hand screw, NO, to the IGN + rail",
+                      "IGN + rail to j34", "Ignition LED: long leg h34, short leg h32", "220 ohm resistor: j32 to the bottom EARTH − rail"],
+         "notes": ["The power module's bottom jumper stays on OFF. Only the relay feeds that rail."]},
+    21: {**_day3, "title": "Step 21: the key", "parts": DAY2_LEFT_IN + COILS + SIGNALS + FEED + KEY, "fresh": KEY, "key": True,
+         "numbered": ["Mega D22 to a61", "One key wire to c63, the Mega's 5V", "The other key wire to e61",
+                      "10k resistor (brown, black, black, red, brown): d61 to d57", "a57 to the top EARTH − rail"],
+         "notes": ["Either key wire can go to either place: it's only a switch."]},
+    26: {**_day3, "title": "Step 26: key on", "parts": DAY2_LEFT_IN + COILS + SIGNALS + FEED + KEY, "key": True, "power": True,
+         "relay_on": True, "key_on": True, "lit": [BATT_LED, IGN_LED],
+         "notes": ["Key on: D22 goes HIGH, the Mega pulls IN1 LOW, relay 1 clicks and the IGN rail comes alive.",
+                   "The battery lamp's lit either way. The AUX2 button has a rest until Day 4."]},
+    28: {**_day3, "title": "Step 28: the ignition feed pulled out", "parts": DAY2_LEFT_IN + COILS + SIGNALS + FEED + KEY, "key": True,
+         "power": True, "relay_on": True, "key_on": True, "lit": [BATT_LED], "pulled": IGN_FEED, "pulled_at": (19, 552),
+         "notes": ["The relay still clicks and its red light's still on. The IGN rail is dead."]},
+}
+DAYS = {2: DAY2, 3: DAY3}
+STEPS = DAY2
+
+
+def draw(number, day=2):
+    s = {"power": False, "lit": [], **DAYS[day][number]}
     whole = s.get("mega", False)
     fresh = [p for p in s["parts"] if p not in LAMP] if whole else s["parts"]
-    fresh = [p for p in fresh if p is not BUTTON] if number != 12 else [DEAD_JUMPER]
+    fresh = [p for p in fresh if p is not BUTTON] if s["parts"][:1] != [DEAD_JUMPER] else [DEAD_JUMPER]
+    fresh = s.get("fresh", fresh)
     body = []
     if whole:
         with open(os.path.join(HERE, "art", "arduino-mega.svg"), encoding="utf-8") as f:
@@ -222,39 +352,54 @@ def draw(number):
         # Keep the licence comment at the top of the file: the picture contains Wokwi's work.
         body.append(re.sub(r"<svg ", f'<svg x="{MX}" y="{MY}" ', art, count=1))
     body += [breadboard(), module(s["power"])]
+    if s.get("relay"):
+        body.append(relay_board(s.get("relay_on", False), s["power"]))
+    if s.get("key"):
+        body.append(key_switch(s.get("key_on", False)))
     order = {"button": 0, "led": 1, "resistor": 2, "wire": 3}
     for part in sorted(s["parts"], key=lambda p: order[p["kind"]]):
         a, b = part["joins"]
+        start = len(body)
         if part["kind"] == "wire":
             body.append(wire([a, *part.get("via", []), b], part["colour"], dashed=part is s.get("pulled")))
         elif part["kind"] == "led":
             body.append(led(a, b, part["colour"], part in s["lit"]))
         elif part["kind"] == "resistor":
-            body.append(resistor(a, b))
+            body.append(resistor(a, b, part.get("bands", ("#d11", "#d11", "#000", "#000", "#7a3b10"))))
         else:
             body.append(button(part["cols"]))
+        if "fresh" in s and part not in s["fresh"]:
+            body[start:] = ['<g opacity=".3">', *body[start:], "</g>"]
     if s.get("pulled"):
-        x, y = at("top-58")[0], 300
+        x, y = s.get("pulled_at", (at("top-58")[0], 300))
         body.append(f'<path d="M{x - 9},{y - 9} l18,18 m0,-18 l-18,18" stroke="{RED}" stroke-width="4" stroke-linecap="round"/>'
                     + text(x + 14, y + 3, "pulled", 9, RED, "start", "bold"))
     elif s.get("numbered"):
         for n, part in enumerate(fresh, 1):
             x, y = at(part["joins"][0])
-            dx, dy = part["badge"]
-            body.append(badge(x + dx, y + dy, n))
+            if "badge_at" in part:
+                body.append(badge(*part["badge_at"], n))
+            else:
+                dx, dy = part["badge"]
+                body.append(badge(x + dx, y + dy, n))
     # What each rail is.
-    lx = at("a15")[0] - 24 if not whole else at("a16")[0] - 8
+    lx = at("a15")[0] - 24 if not whole else at("a18" if s.get("relay") else "a16")[0] - 8
     body += [tag(lx, BY - 9, "BATT + 5V", RED), tag(lx - 78, BY - 9, "EARTH −", "#2563c9"),
-             tag(lx, BY + BH + 13, "IGN + dead", "#777"), tag(lx - 78, BY + BH + 13, "EARTH −", "#2563c9")]
+             tag(lx, BY + BH + 13, "IGN + live" if IGN_LED in s["lit"] else "IGN + dead",
+                 "#15803d" if IGN_LED in s["lit"] else "#777"), tag(lx - 78, BY + BH + 13, "EARTH −", "#2563c9")]
     if whole:
         body += [tag(at("mega:32")[0] - 22, at("mega:32")[1] + 2, "D32", YELLOW, "#000"),
                  tag(at("mega:6")[0], at("mega:6")[1] + 17, "D6", ORANGE, "#000"),
                  tag(at("mega:GND")[0] - 22, at("mega:GND")[1] + 2, "GND", BLACK)]
+    for pin, wired in (("5V", FIVE_IN), ("22", LOCK_WIRE), ("40", D40_WIRE)):
+        if wired in s["parts"]:
+            x, y = at(f"mega:{pin}")
+            body.append(tag(x - 22, y + (-3 if pin == "5V" else 5 if pin == "22" else 2), pin if pin == "5V" else f"D{pin}", wired["colour"]))
 
-    x0, w = (10, 730) if whole else (300, 440)
+    x0, w = s.get("view", (10, 730) if whole else (300, 440))
     y0 = 4 if whole else BY - 58
     body.append(text(x0 + 12, y0 + 20, s["title"], 14, anchor="start", weight="bold"))
-    y = BY + BH + 38
+    y = s.get("text_y", BY + BH + 38)
     for n, line in enumerate(s.get("numbered", []), 1):
         body += [badge(x0 + 20, y - 3, n), text(x0 + 34, y, line, 10.5, anchor="start")]
         y += 18
@@ -269,8 +414,9 @@ def draw(number):
 
 
 if __name__ == "__main__":
-    for step in STEPS:
-        path = os.path.join(OUT, f"day02-step{step:02d}.svg")
-        with open(path, "w") as f:
-            f.write(draw(step))
-        print("drew", os.path.relpath(path))
+    for day, steps in DAYS.items():
+        for step in steps:
+            path = os.path.join(OUT, f"day{day:02d}-step{step:02d}.svg")
+            with open(path, "w") as f:
+                f.write(draw(step, day))
+            print("drew", os.path.relpath(path))

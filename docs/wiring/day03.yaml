@@ -1,0 +1,90 @@
+# Day 3 – ignition: the relay board, the key, and a live ignition rail.
+# Only today's additions; see day01.yaml for how these files stack up.
+connectors:
+  RELAY:
+    type: 8-channel relay board
+    subtype: VCC/JD-VCC jumper OFF
+    pinlabels: [JD-VCC, GND, VCC, IN1, K1 COM, K1 NO]
+    notes: Inputs are active LOW. JD-VCC feeds the coils, VCC the signal side.
+  IGN:
+    type: Breadboard + rail
+    subtype: switched live, 5V
+    pinlabels: [relay K1, lamp]
+  MEGA_5V:
+    type: Breadboard column 63
+    subtype: the Mega's own 5V
+    pinlabels: [Mega, relay VCC, key]
+  KEY:
+    type: Key switch
+    subtype: on/off
+    pinlabels: [5V, LOCK]
+  LOCK:
+    type: Breadboard column 61
+    subtype: LOCK
+    pinlabels: [key, Mega, 10k to earth]
+  IGN_LAMP:
+    type: LED + 220 ohm
+    subtype: ignition lamp
+    pinlabels: [LED +, resistor]
+  BATT:
+    pins: [3, 4]
+    pinlabels: [relay coils, relay K1]
+  EARTH:
+    pins: [6, 7, 8]
+    pinlabels: [relay board, ignition lamp, LOCK 10k]
+  Mega:
+    pins: [5V, 22, 40]
+    pinlabels: [5V, D22, D40]
+
+cables:
+  W_COILS: {type: Jumper, wirecount: 2, colors: [RD, BK]}
+  W_5V: {type: Jumper, wirecount: 1, colors: [PK], notes: Never joins the BATT rail.}
+  W_VCC: {type: Jumper, wirecount: 1, colors: [PK]}
+  W_IN1: {type: Jumper, wirecount: 1, colors: [VT]}
+  W_IGN_FEED: {type: Jumper, wirecount: 1, colors: [RD]}
+  W_IGN: {type: Jumper, wirecount: 1, colors: [OG]}
+  W_IGN_LAMP: {type: Jumper, wirecount: 2, colors: [OG, BK]}
+  W_KEY: {type: Key switch leads, wirecount: 2, colors: [RD, BK]}
+  W_LOCK: {type: Jumper, wirecount: 1, colors: [TQ]}
+  W_PULLDOWN: {type: 10k resistor + jumper, wirecount: 1, colors: [BK]}
+
+connections:
+  - - BATT: [3]
+    - W_COILS: [1]
+    - RELAY: [1]
+  - - RELAY: [2]
+    - W_COILS: [2]
+    - EARTH: [6]
+  - - Mega: [5V]
+    - W_5V: [1]
+    - MEGA_5V: [1]
+  - - MEGA_5V: [2]
+    - W_VCC: [1]
+    - RELAY: [3]
+  - - Mega: [40]
+    - W_IN1: [1]
+    - RELAY: [4]
+  - - BATT: [4]
+    - W_IGN_FEED: [1]
+    - RELAY: [5]
+  - - RELAY: [6]
+    - W_IGN: [1]
+    - IGN: [1]
+  - - IGN: [2]
+    - W_IGN_LAMP: [1]
+    - IGN_LAMP: [1]
+  - - IGN_LAMP: [2]
+    - W_IGN_LAMP: [2]
+    - EARTH: [7]
+  - - MEGA_5V: [3]
+    - W_KEY: [1]
+    - KEY: [1]
+  - - KEY: [2]
+    - W_KEY: [2]
+    - LOCK: [1]
+  - - Mega: [22]
+    - W_LOCK: [1]
+    - LOCK: [2]
+  - - LOCK: [3]
+    - W_PULLDOWN: [1]
+    - EARTH: [8]

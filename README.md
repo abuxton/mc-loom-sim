@@ -40,6 +40,7 @@ make wiring    # redraw every day
 |---|---|
 | 1 | [Mega on USB](docs/wiring/day01.svg) |
 | 2 | [Battery, earth, first button and lamp](docs/wiring/day02.svg) |
+| 3 | [Key, relay board and the ignition rail](docs/wiring/day03.svg) |
 
 ## The days
 
@@ -47,7 +48,7 @@ make wiring    # redraw every day
 |---|---|
 | [1](day01/README.md) | Setup: from a box of bits to a blinking Mega |
 | [2](day02/README.md) | Bench, power and earth |
-| 3 | Controller skeleton, ignition lock, relays |
+| [3](day03/README.md) | Controller skeleton, ignition lock, relays |
 | 4 | Handlebar controls |
 | 5 | Indicators and hazards |
 | 6 | Lights |
@@ -89,7 +90,7 @@ Each day's folder has a `README.md` and a `teach.sh` lesson. The lesson is a do-
 The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), copied from the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template), which grew out of pihut-advent. It runs on macOS's built-in bash 3.2. The Arduino helpers (finding the board, compiling, uploading) are in [`lib/loom.sh`](lib/loom.sh). The shell scripts have tests:
 
 ```bash
-make test    # the shell and Python tests
+make test    # the shell and Python tests, and the controller's logic
 make lint    # shellcheck
 ```
 
