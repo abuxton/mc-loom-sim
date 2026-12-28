@@ -168,7 +168,7 @@ Tooling (Claude's call, accepted with approach 1): **`arduino-cli`**, installed 
   - Line 2: the most recent fault or message, e.g. `F: TURN-L LAMP`, `F: BRAKE SHORT`, `NO START: STAND`.
 - **Serial console** (115200 baud, line-based, one command per line):
   - `help`, `status` (every input, output, state and fault in a fixed, readable format)
-  - `press <input>` / `release <input>` (simulate a handlebar input with no wiring)
+  - `press <input>` / `release <input>` (simulate a handlebar input with no wiring). `press <input> <ms>` lets go by itself, so a tap can be typed too
   - `set <option> <value>` and `get`, with options kept in EEPROM: `cancel`, `brake_mode`, `lights_mode`
   - `fault <circuit> open|short|clear`, `faults`, `fault clear all`
   - `version`
