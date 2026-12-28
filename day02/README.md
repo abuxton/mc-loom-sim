@@ -103,7 +103,7 @@ D32 and D6 are the AUX2 pins from the [pin map](../docs/wiring/pin-map.md), the 
 
 | Sketch | What it does | New idea |
 |---|---|---|
-| [`bench/button_led`](bench/button_led/button_led.ino) | Hold the button, the lamp lights, and serial counts the presses | `INPUT_PULLUP` |
+| [`bench/button_led`](bench/button_led/button_led.ino) | Hold the button, the lamp lights, serial counts the presses, and `status` says what the pins are doing | `INPUT_PULLUP` |
 
 ```cpp
 pinMode(AUX2_BUTTON, INPUT_PULLUP);

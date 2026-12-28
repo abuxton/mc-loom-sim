@@ -86,7 +86,7 @@ That's the whole loom so far. It'll get busier.
 | Sketch | What it does | New idea |
 |---|---|---|
 | [`bench/flasher`](bench/flasher/flasher.ino) | The L LED (D13) flashes at 90 a minute | timing with `millis()` |
-| [`bench/hello`](bench/hello/hello.ino) | A banner, uptime every 5 s, and it echoes what you type | serial at 115200, reading a line into a fixed buffer |
+| [`bench/hello`](bench/hello/hello.ino) | A banner, uptime every 5 s, it echoes what you type, and answers `status` | serial at 115200, reading a line into a fixed buffer |
 
 The flasher in one line: if it's been 333 ms since the last change, flip the LED.
 

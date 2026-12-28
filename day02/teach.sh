@@ -174,7 +174,11 @@ Then power up:
 "cat day02/bench/button_led/button_led.ino"
 
   cmd "Upload the sketch" \
-"Compiles button_led and uploads it to the Mega." \
+"Compiles button_led and uploads it to the Mega. While it's on there:
+
+- Works: the AUX2 button and its lamp
+- Works: the battery lamp, which doesn't need the Mega at all
+- Stops: Day 1's hello, with its uptime and saying things back" \
 ". lib/loom.sh && loom_upload day02/bench/button_led"
 
   manual "Press the button" \
@@ -188,8 +192,16 @@ If it's not right:
 - Nothing happens? Check the GND wire first."
 
   cmd "Watch it on serial" \
-"Press [r]: this only prints the serial-monitor command. Run that in a second terminal, then press the button a few times. Each press should count up by one. If it sometimes jumps by two or three, that's the button's contacts bouncing, and it gets fixed on Day 4. Ctrl-C there closes the monitor." \
-". lib/loom.sh && loom_monitor_cmd"
+"Press [r] and the monitor opens in a new window of its own. Then:
+
+- Press the button a few times: each press should count up by one
+- Click on the monitor window, type status and press Enter: AUX2=0 for the button and the lamp, and the count so far
+- Hold the button and type status again: both say AUX2=1
+
+If the count sometimes jumps by two or three, that's the button's contacts bouncing, and it gets fixed on Day 4. Leave the monitor open for the next step.
+
+No new window? Open a second terminal in this project's folder and type ./tools/monitor.command" \
+"open tools/monitor.command"
 
   manual "Pull the shared earth" \
 "The good one. Leave everything on.
@@ -197,6 +209,7 @@ If it's not right:
 - Pull the wire between the Mega's GND and the EARTH rail
 - The battery lamp should stay lit
 - The button and the AUX2 lamp should both stop working
+- Hold the button and type status in the monitor: AUX2=0, so the Mega can't see it
 - Put the wire back: they should both recover
 - Picture: open docs/wiring/day02-step22.svg
 

@@ -16,7 +16,7 @@ Today the bike gets a key. Turn it, a relay clicks, and the rail that's been dea
 | Key switch | 1 | the ignition lock |
 | LED, any colour | 1 | the ignition lamp |
 | 220 Ω resistor (red, red, black, black, brown) | 1 | for the LED |
-| 10 kΩ resistor (brown, black, black, red, brown) | 1 | holds the lock wire LOW with the key off |
+| 10 kΩ resistor (brown, black, black, red, brown) | 1 | holds the lock wire LOW with the key off. The strip says 10K, not 10 |
 | Female-to-male jumper wires | 4 | the relay board's pins |
 | Male-to-male jumper wires | about 6 | the rest |
 
@@ -91,6 +91,8 @@ The power module's bottom jumper stays on **OFF**. The relay's the only thing th
 | 4 | d61 | d57, through 10 kΩ |
 | 5 | a57 | top EARTH `-` rail |
 
+**Check the resistor's fourth stripe.** Red is 10 kΩ. Gold is 10 Ω, which looks nearly the same, and with the key on it'd try to pull half an amp from the Mega's 5V.
+
 ![The key switch on the left, wired to the Mega's 5V in column 63 and to D22 in column 61, with the 10k resistor from column 61 to earth](../docs/wiring/day03-step21.svg)
 
 The same thing as a [WireViz diagram](../docs/wiring/day03.svg), if you prefer boxes and lines.
@@ -138,6 +140,8 @@ The AUX2 button does nothing today. The controller learns about buttons on Day 4
 ## Things that tripped me up
 
 **K1's COM wire wasn't in the BATT rail.** I left it out at step 25, then had to go and find the bad connection, or the lack of one. It's the same fault the lesson has you make on purpose at step 28, so I got there early.
+
+**The 10 kΩ resistor was a 10 Ω.** I didn't find out until Day 4, when it smoked. The strips are marked 10K and 10, and I'd used the wrong one.
 
 It works now. So far it definitely looks like something out of the Gremlins' Christmas party.
 

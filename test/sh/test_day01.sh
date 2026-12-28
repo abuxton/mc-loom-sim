@@ -11,9 +11,9 @@ assert_eq "$(printf '%s\n' "$list" | tail -n +2 | wc -l | tr -d ' ')" "29" "Day 
 dry="$(/bin/bash "$L" --dry-run 2>&1)"; rc=$?
 assert_eq "$rc" "0" "--dry-run exits 0"
 assert_eq "$(printf '%s\n' "$dry" | grep -c '(dry-run: not executed)')" "17" "Day 1 has 17 command steps"
-talk="$(printf '%s\n' "$dry" | grep -A10 'Talk to the Mega' | tr '\n' ' ' | tr -s ' ')"
+talk="$(printf '%s\n' "$dry" | grep -A16 'Talk to the Mega' | tr '\n' ' ' | tr -s ' ')"
 assert_contains "$talk" "second terminal" "monitor step says use a second terminal"
-assert_contains "$talk" "Press [r]" "monitor step: [r] only prints the command, so it's the safe key"
+assert_contains "$talk" "Press [r] and the monitor opens" "monitor step: [r] opens it"
 assert_not_contains "$talk" "Use [m]" "monitor step doesn't send the owner to [m]"
 assert_contains "$list" "Rosetta" "Day 1 checks for Rosetta 2 before compiling"
 assert_contains "$(printf '%s\n' "$dry" | grep -A6 'Install arduino-cli')" "already installed" "arduino-cli install is safe to re-run"
