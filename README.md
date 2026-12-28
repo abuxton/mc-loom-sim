@@ -41,6 +41,7 @@ make wiring    # redraw every day
 | 1 | [Mega on USB](docs/wiring/day01.svg) |
 | 2 | [Battery, earth, first button and lamp](docs/wiring/day02.svg) |
 | 3 | [Key, relay board and the ignition rail](docs/wiring/day03.svg) |
+| 4 | [Handlebar buttons](docs/wiring/day04.svg) |
 
 ## The days
 
@@ -49,7 +50,7 @@ make wiring    # redraw every day
 | [1](day01/README.md) | Setup: from a box of bits to a blinking Mega |
 | [2](day02/README.md) | Bench, power and earth |
 | [3](day03/README.md) | Controller skeleton, ignition lock, relays |
-| 4 | Handlebar controls |
+| [4](day04/README.md) | Handlebar controls |
 | 5 | Indicators and hazards |
 | 6 | Lights |
 | 7 | Brake and horn |

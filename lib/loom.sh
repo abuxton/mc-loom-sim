@@ -3,6 +3,7 @@
 #
 # Source it (". lib/loom.sh"), then:
 #   loom_port               print the Mega's serial port, or explain why not
+#   loom_port_free PORT     fail, and say what to do, if something else has the port
 #   loom_compile DIR        compile a sketch folder for the Mega
 #   loom_upload DIR         compile, then upload to the Mega
 #   loom_monitor_cmd        print the serial-monitor command to type in a second terminal
@@ -50,6 +51,14 @@ loom_port() {
   printf '%s' "$found"
 }
 
+# Only one program can have the port. Left to find out for itself, the upload prints
+# "Resource busy" and can hang, so look first.
+loom_port_free() { # port
+  lsof "$1" >/dev/null 2>&1 || return 0
+  echo "Something's already using $1, most likely the monitor. Click on the monitor window, press Ctrl-C to stop it, then try again." >&2
+  return 1
+}
+
 loom_compile() { # sketch_dir
   arduino-cli compile --fqbn "$LOOM_FQBN" "$1"
 }
@@ -57,6 +66,7 @@ loom_compile() { # sketch_dir
 loom_upload() { # sketch_dir
   local port
   port="$(loom_port)" || return 1
+  loom_port_free "$port" || return 1
   loom_compile "$1" || return 1
   arduino-cli upload -p "$port" --fqbn "$LOOM_FQBN" "$1"
 }

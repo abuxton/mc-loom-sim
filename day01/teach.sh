@@ -124,7 +124,12 @@ lib/loom.sh remembers the FQBN and finds the port for you, so every upload in th
 "The flasher sketch isn't the usual once-a-second Blink. UK and UNECE lighting rules want indicators flashing at 90 per minute, give or take 30, so the flasher runs at 90: 333 ms on, 333 ms off. Day 5's indicators will use the same timing. It also uses millis() rather than delay(), because from Day 3 the Mega has a whole loom to watch while it flashes."
 
   cmd "Upload the flasher" \
-"Compiles day01/bench/flasher and uploads it to the Mega. The first compile takes a little while. The TX and RX LEDs flicker during the upload." \
+"Compiles day01/bench/flasher and uploads it to the Mega. The first compile takes a little while. The TX and RX LEDs flicker during the upload.
+
+The Mega holds one sketch at a time, and each upload wipes the last. So every upload step tells you what works and what stops:
+
+- Works: the L LED flashes
+- Stops: whatever sketch was on there before" \
 ". lib/loom.sh && loom_upload day01/bench/flasher"
 
   manual "Watch the L LED" \
@@ -135,7 +140,12 @@ lib/loom.sh remembers the FQBN and finds the port for you, so every upload in th
 - prints a hello banner
 - prints its uptime every 5 seconds
 - repeats back whatever you type
-It replaces the flasher, so the L LED stops flashing. You won't see any text yet: nothing on the Mac is listening until step 20." \
+- answers if you type status
+
+What works and what stops:
+
+- Works: the text, but you won't see any until step 20, because nothing on the Mac is listening yet
+- Stops: the L LED's flashing. The flasher's gone, so that's right" \
 ". lib/loom.sh && loom_upload day01/bench/hello"
 
   explain "How the Mega talks to the Mac" \
@@ -144,11 +154,14 @@ It replaces the flasher, so the L LED stops flashing. You won't see any text yet
 When something opens the Mega's serial port, the USB chip toggles a line called DTR, and the Mega restarts. That's why you get the hello banner every time you connect. Today it's harmless. From Day 3 it matters, because a restart throws away whatever state the loom was in (ignition on, engine running), so we'll keep one monitor open rather than connecting over and over."
 
   cmd "Talk to the Mega" \
-"Press [r]: this only prints the serial-monitor command for your board, it doesn't open anything. Then:
-1. Copy that command into a second terminal and run it there. The hello banner should appear in that window.
+"Press [r] and the monitor opens in a new window of its own, so this lesson stays here. In the new window:
+1. The hello banner should appear.
 2. Type something and press Enter. The Mega should say it back.
-3. Press Ctrl-C there to leave the monitor. This lesson keeps going." \
-". lib/loom.sh && loom_monitor_cmd"
+3. Type status and press Enter. It tells you how long it's been running. Every sketch with a monitor answers status, so it's the first thing to try when something's not right.
+4. Press Ctrl-C there to stop the monitor. This lesson keeps going.
+
+No new window? Open a second terminal in this project's folder and type ./tools/monitor.command" \
+"open tools/monitor.command"
 
   # ── Part 5: draw the loom ──────────────────────────────────────────
   explain "Wiring diagrams as text" \

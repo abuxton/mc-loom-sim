@@ -1,7 +1,7 @@
 // Day 1 – hello: the Mega talks back over USB serial.
 //
 // On boot it says hello, then prints its uptime every 5 seconds and repeats
-// back anything you type. From Day 3 this same serial link becomes the loom
+// back anything you type, except status, which it answers. From Day 3 this same serial link becomes the loom
 // controller's console, so it's worth getting comfortable with it now.
 //
 // Note: opening the serial monitor resets the Mega, so you'll see the banner
@@ -21,7 +21,7 @@ void setup() {
   Serial.print(F("board: ATmega2560 @ "));
   Serial.print(F_CPU / 1000000UL);
   Serial.println(F(" MHz"));
-  Serial.println(F("type something and press Enter"));
+  Serial.println(F("type something and press Enter, or try status"));
 }
 
 void loop() {
@@ -38,8 +38,14 @@ void loop() {
     if (c == '\r') continue;               // some terminals send \r\n; ignore the \r
     if (c == '\n') {
       line[lineLen] = '\0';
-      Serial.print(F("you said: "));
-      Serial.println(line);
+      if (strcmp(line, "status") == 0) {
+        Serial.print(F("status: running for "));
+        Serial.print(now / 1000UL);
+        Serial.println(F("s"));
+      } else {
+        Serial.print(F("you said: "));
+        Serial.println(line);
+      }
       lineLen = 0;
     } else if (lineLen < LINE_MAX) {
       line[lineLen++] = c;

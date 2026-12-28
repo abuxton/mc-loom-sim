@@ -58,7 +58,7 @@ It matters at power-up. If the Mega's pin starts out LOW, even for a moment, the
 - The key switch and its key
 - LED: 1, any colour
 - 220 ohm resistor: 1 (red, red, black, black, brown)
-- 10k ohm resistor: 1 (brown, black, black, red, brown)
+- 10k ohm resistor: 1 (brown, black, black, red, brown). The strip says 10K, not 10
 - Female-to-male jumper wires: 4, for the relay board's pins
 - Male-to-male jumper wires: about 6
 - A small screwdriver, for the relay's screws
@@ -132,7 +132,11 @@ Day 2's battery lamp should light. If anything smells or gets too hot to touch, 
 "cat day03/bench/relay_click/relay_click.ino"
 
   cmd "Upload the test sketch" \
-"Compiles relay_click and uploads it to the Mega." \
+"Compiles relay_click and uploads it to the Mega. While it's on there:
+
+- Works: relay 1, on and off by itself
+- Works: the battery lamp, which doesn't need the Mega
+- Stops: the AUX2 button and its lamp, until Day 4. They're still wired up, but this sketch doesn't look at them" \
 ". lib/loom.sh && loom_upload day03/bench/relay_click"
 
   manual "Listen" \
@@ -142,7 +146,7 @@ Day 2's battery lamp should light. If anything smells or gets too hot to touch, 
 If it's not right:
 
 - Light but no click? The coil side has no power: check JD-VCC, GND and that the power module's on.
-- No light? The signal side: check VCC and IN1.
+- No light? In a second terminal, type ./tools/monitor.command, then type status a few times. If IGN goes between 1 and 0, the Mega's doing its bit, so it's the signal side: check VCC and IN1. Press Ctrl-C there afterwards, or the next upload can't have the port.
 - A different relay's clicking? D40 is on the wrong pin."
 
   manual "Starve the coil" \
@@ -191,6 +195,8 @@ Key off, D22 is joined to nothing, and a pin joined to nothing drifts. It can re
 - Jumper from a57 to the top EARTH - rail
 - Picture: open docs/wiring/day03-step21.svg
 
+Check that resistor before you power up. A 10 ohm is nearly identical: its fourth stripe is gold where the 10k's is red. I fitted a 10 ohm, and it smoked. The right one stays stone cold.
+
 Either key wire can go in either hole: it's only a switch. If the ends are too floppy for the breadboard, twist each one round the pin of a jumper wire and tape it.
 
 The key goes to the Mega's 5V, not to the BATT rail."
@@ -215,7 +221,12 @@ Keeping the deciding away from the pins means the Mac can test it with no Mega p
 "cat firmware/loom/src/ignition.h firmware/loom/src/ignition.cpp firmware/loom/loom.ino"
 
   cmd "Upload the controller" \
-"Turn the key off, plug the Mega in and switch the power module on, then run this. It compiles the controller and uploads it." \
+"Turn the key off, plug the Mega in and switch the power module on, then run this. It compiles the controller and uploads it. While it's on there:
+
+- Works: the key, relay 1 and the ignition LED
+- Works: the battery lamp, as ever
+- Stops: relay 1 clicking by itself. It waits for the key now
+- Still off: the AUX2 button and its lamp, until Day 4" \
 ". lib/loom.sh && loom_upload firmware/loom"
 
   manual "Turn the key" \
@@ -233,8 +244,16 @@ That's permanent live and switched live, side by side.
 The AUX2 button does nothing today. This firmware doesn't know about buttons until Day 4."
 
   cmd "Talk to it" \
-"Press [r]: this only prints the serial-monitor command. Run that in a second terminal, then type status and press Enter. Turn the key and try it again. There's help and version too. Opening the monitor restarts the Mega, so if the key's on, the relay drops out and clicks back in." \
-". lib/loom.sh && loom_monitor_cmd"
+"Press [r] and the monitor opens in a new window of its own. Click on that window, then:
+
+- Type status and press Enter: with the key off it says LOCK=0 and IGN=0
+- Turn the key on and type status again: LOCK=1 and IGN=1
+- Try help and version too
+
+Opening the monitor restarts the Mega, so if the key's on, the relay drops out and clicks back in. Leave it open for the next two steps.
+
+No new window? Open a second terminal in this project's folder and type ./tools/monitor.command" \
+"open tools/monitor.command"
 
   # ── Part 5: break it on purpose ────────────────────────────────────
   manual "Pull the ignition feed" \
@@ -253,6 +272,7 @@ The controller's sure the ignition's on. The rail disagrees. By Day 7 there'll b
 "- Key off
 - Pull the jumper between a57 and the EARTH rail
 - Touch the insulation on the D22 wire, or wave a hand near it
+- Type status a few times: LOCK should be 0, but it might not be
 - Put the jumper back
 
 The ignition might switch itself on, flicker, or do nothing at all. That's the point: with nothing holding the pin LOW, you can't say. An intermittent fault, made to order."

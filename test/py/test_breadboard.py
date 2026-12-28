@@ -15,6 +15,9 @@ def net(place):
     """Which strip of metal a hole belongs to."""
     if place.startswith(("mega:", "relay:", "key:")):
         return "relay:GND" if place == "relay:GND2" else "relay:VCC" if place == "relay:VCC2" else place
+    if place.startswith("bar:"):                       # the handlebar board: none of its rails are joined
+        row, col = bb.split(place[4:], 30)
+        return f"bar:{row}" if len(row) > 1 else f"bar:{col}{'top' if row in 'abcde' else 'bottom'}"
     row, col = bb.split(place)
     if len(row) > 1:
         return "EARTH" if row[-1] == "-" else {"top+": "BATT", "bot+": "IGN"}[row]
@@ -163,7 +166,97 @@ class Day3Circuits(unittest.TestCase):
         with open(os.path.join(DAY02, "..", "firmware", "loom", "src", "pins.h"), encoding="utf-8") as f:
             pins = f.read()
         self.assertEqual(re.search(r"PIN_LOCK = (\d+)", pins)[1], bb.LOCK_WIRE["joins"][0][5:])
-        self.assertEqual(re.search(r"= \{(\d+),", pins)[1], bb.D40_WIRE["joins"][0][5:])
+        self.assertEqual(re.search(r"RELAY_PINS\[RELAY_COUNT\] = \{(\d+),", pins)[1], bb.D40_WIRE["joins"][0][5:])
+
+
+class Day4Circuits(unittest.TestCase):
+    """Five buttons on the handlebar board, on top of Day 3's wiring."""
+
+    def n(self, step=26, **how):
+        return nets(step, day=4, **how)
+
+    def test_each_button_joins_its_own_pin_to_the_mega_ground(self):
+        up, down = self.n(), self.n(pressed=True)
+        pins = [f"mega:{pin}" for _, pin, _, _ in bb.BARS]
+        self.assertEqual(len({up(p) for p in pins}), 5, "no two buttons share a wire")
+        for pin in pins:
+            self.assertNotEqual(up(pin), up("mega:GND"), pin)
+            self.assertEqual(down(pin), down("mega:GND"), pin)
+
+    def test_step_27_kills_all_five_but_not_aux2(self):
+        n = self.n(27, pressed=True)
+        for _, pin, _, _ in bb.BARS:
+            self.assertNotEqual(n(f"mega:{pin}"), n("EARTH"), pin)
+        self.assertEqual(n("mega:32"), n("mega:GND"))
+
+    def test_step_28_earths_left_and_only_left(self):
+        n = self.n(28)
+        self.assertEqual([pin for _, pin, _, _ in bb.BARS if n(f"mega:{pin}") == n("EARTH")], [23])
+
+    def test_every_mega_wire_has_a_terminal_on_the_breakout(self):
+        wired = {j[5:] for p in bb.ALL_DAY3 for j in p["joins"] if j.startswith("mega:")}
+        self.assertEqual({part["joins"][0][5:] for part, _ in bb.MOVED}, wired)
+        names = [name for block in bb.BREAKOUT for name in block]
+        self.assertEqual({len(block) for block in bb.BREAKOUT}, {12})
+        for pin in range(54):
+            self.assertEqual(names.count(str(pin)), 1, pin)
+        for pin in wired | {str(pin) for _, pin, _, _ in bb.BARS}:
+            block, place = bb.terminal(pin)
+            self.assertEqual(bb.BREAKOUT[block][place], pin)
+
+    def test_bench_pictures_show_the_breakout(self):
+        for step in bb.DAY4:
+            s = bb.DAY4[step]
+            if s.get("breakout"):
+                continue
+            svg = bb.draw(step, day=4)
+            self.assertNotIn("Wokwi", svg, step)
+            for part in s["parts"]:
+                if part["joins"][0].startswith("mega:"):
+                    x, y = bb.terminal_at(part["joins"][0][5:])
+                    self.assertIn(f'd="M{x:.1f},{y:.1f} L', svg, (step, part["joins"]))
+
+    def test_breakout_wires_keep_out_of_each_others_way(self):
+        lanes = {}
+        for part in bb.ALL_DAY3 + bb.BAR_SIGNALS:
+            if part["joins"][0].startswith("mega:"):
+                (_, y), (x, _), (_, turn) = bb.on_breakout(part)[:3]
+                for x2, lo, hi in lanes.values():
+                    if min(y, turn) < hi and lo < max(y, turn):
+                        self.assertGreater(abs(x - x2), 4, part["joins"])
+                lanes[part["joins"]] = (x, min(y, turn), max(y, turn))
+
+    def test_no_button_wire_is_red_or_black(self):
+        for part in bb.BAR_SIGNALS + bb.BAR_EARTHS:
+            self.assertNotIn(part["colour"], (bb.RED, bb.BLACK), part["joins"])
+
+    def test_a_jumper_can_stand_in_for_each_button(self):
+        with open(os.path.join(DAY02, "..", "day04", "teach.sh"), encoding="utf-8") as f:
+            lesson = f.read()
+        n = self.n()
+        for name, pin, _, _ in bb.BARS:
+            top, bottom = re.search(rf"- {name}: (b\d+) to (i\d+)\n", lesson).groups()
+            self.assertEqual(n(f"bar:{top}"), n(f"mega:{pin}"), name)
+            self.assertEqual(n(f"bar:{bottom}"), n("EARTH"), name)
+
+    def test_nothing_new_touches_a_supply(self):
+        for step in bb.DAY4:
+            n = self.n(step, pressed=True, relay=True, key=True)
+            self.assertEqual(len({n("BATT"), n("mega:5V"), n("EARTH")}), 3, step)
+            for _, pin, _, _ in bb.BARS:
+                self.assertNotIn(n(f"mega:{pin}"), (n("BATT"), n("mega:5V")), (step, pin))
+
+    def test_no_two_ends_share_a_hole(self):
+        for step, s in bb.DAY4.items():
+            ends = [j for p in s["parts"] for j in p["joins"]]
+            self.assertEqual(len(ends), len(set(ends)), step)
+
+    def test_pins_match_the_firmware(self):
+        with open(os.path.join(DAY02, "..", "firmware", "loom", "src", "pins.h"), encoding="utf-8") as f:
+            pins = f.read()
+        inputs = re.search(r"INPUT_PINS\[INPUT_COUNT\] = \{(.*)\}", pins)[1].split(", ")
+        self.assertEqual(inputs, [*(str(pin) for _, pin, _, _ in bb.BARS), bb.D32_WIRE["joins"][0][5:]])
+        self.assertEqual(re.search(r"PIN_AUX2_OUT = (\d+)", pins)[1], bb.D6_WIRE["joins"][0][5:])
 
 
 if __name__ == "__main__":

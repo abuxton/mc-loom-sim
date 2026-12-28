@@ -1,0 +1,78 @@
+# Day 4 – handlebar controls: five buttons on a board of their own, sharing one earth.
+# Only today's additions; see day01.yaml for how these files stack up.
+connectors:
+  BARS_EARTH:
+    type: Handlebar board, bottom − rail
+    subtype: shared earth
+    pinlabels: [main board, LEFT, RIGHT, LIGHT, START, HORN]
+    notes: One wire is the way home for all five buttons.
+  LEFT:
+    type: Push button
+    subtype: LEFT
+    pinlabels: [signal, earth]
+  RIGHT:
+    type: Push button
+    subtype: RIGHT
+    pinlabels: [signal, earth]
+  LIGHT:
+    type: Push button
+    subtype: LIGHT
+    pinlabels: [signal, earth]
+  START:
+    type: Push button
+    subtype: START
+    pinlabels: [signal, earth]
+  HORN:
+    type: Push button
+    subtype: HORN
+    pinlabels: [signal, earth]
+  EARTH:
+    pins: [9]
+    pinlabels: [handlebars]
+  Mega:
+    pins: [23, 24, 25, 26, 27]
+    pinlabels: [D23, D24, D25, D26, D27]
+
+cables:
+  W_LEFT: {type: Jumper, wirecount: 1, colors: [YE]}
+  W_RIGHT: {type: Jumper, wirecount: 1, colors: [WH]}
+  W_LIGHT: {type: Jumper, wirecount: 1, colors: [GN]}
+  W_START: {type: Jumper, wirecount: 1, colors: [GY]}
+  W_HORN: {type: Jumper, wirecount: 1, colors: [OG]}
+  W_BUTTON_EARTHS: {type: Jumper, wirecount: 5, colors: [YE, WH, GN, GY, OG]}
+  W_BARS_EARTH: {type: Jumper, wirecount: 1, colors: [BK]}
+
+connections:
+  - - Mega: [23]
+    - W_LEFT: [1]
+    - LEFT: [1]
+  - - Mega: [24]
+    - W_RIGHT: [1]
+    - RIGHT: [1]
+  - - Mega: [25]
+    - W_LIGHT: [1]
+    - LIGHT: [1]
+  - - Mega: [26]
+    - W_START: [1]
+    - START: [1]
+  - - Mega: [27]
+    - W_HORN: [1]
+    - HORN: [1]
+  - - LEFT: [2]
+    - W_BUTTON_EARTHS: [1]
+    - BARS_EARTH: [2]
+  - - RIGHT: [2]
+    - W_BUTTON_EARTHS: [2]
+    - BARS_EARTH: [3]
+  - - LIGHT: [2]
+    - W_BUTTON_EARTHS: [3]
+    - BARS_EARTH: [4]
+  - - START: [2]
+    - W_BUTTON_EARTHS: [4]
+    - BARS_EARTH: [5]
+  - - HORN: [2]
+    - W_BUTTON_EARTHS: [5]
+    - BARS_EARTH: [6]
+  - - BARS_EARTH: [1]
+    - W_BARS_EARTH: [1]
+    - EARTH: [9]

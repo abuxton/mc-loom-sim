@@ -17,7 +17,34 @@ void setup() {
   pinMode(AUX2_BUTTON, INPUT_PULLUP);
   pinMode(AUX2_LAMP, OUTPUT);
   Serial.begin(BAUD);
-  Serial.println(F("mc-loom-sim day 2: hold the AUX2 button"));
+  Serial.println(F("mc-loom-sim day 2: hold the AUX2 button, or type status"));
+}
+
+void printStatus() {
+  Serial.print(F("in     AUX2="));
+  Serial.println(digitalRead(AUX2_BUTTON) == LOW ? 1 : 0);
+  Serial.print(F("out    AUX2="));
+  Serial.println(digitalRead(AUX2_LAMP) == HIGH ? 1 : 0);
+  Serial.print(F("count  "));
+  Serial.println(presses);
+}
+
+// Type status and press Enter. Anything else gets a hint.
+void readCommands() {
+  static char line[16];
+  static uint8_t len = 0;
+  while (Serial.available() > 0) {
+    char c = (char)Serial.read();
+    if (c == '\r') continue;
+    if (c != '\n') {
+      if (len < sizeof(line) - 1) line[len++] = c;
+      continue;
+    }
+    line[len] = '\0';
+    len = 0;
+    if (strcmp(line, "status") == 0) printStatus();
+    else Serial.println(F("type status and press Enter"));
+  }
 }
 
 void loop() {
@@ -30,4 +57,6 @@ void loop() {
     Serial.println(presses);         // jumps by more than one? That's bounce: Day 4
   }
   wasPressed = pressed;
+
+  readCommands();
 }

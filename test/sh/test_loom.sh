@@ -68,8 +68,33 @@ assert_eq "$rc" "1" "upload with no board fails"
 assert_file_absent "$STUB_LOG" "upload with no board never calls arduino-cli"
 
 setup cu.usbmodem1101
+exec 9<"$DEV/cu.usbmodem1101"
+run loom_upload day01/bench/flasher
+exec 9<&-
+assert_eq "$rc" "1" "upload stops if the monitor has the port"
+assert_contains "$err" "press Ctrl-C to stop it" "and says how to free it"
+assert_file_absent "$STUB_LOG" "and never calls arduino-cli"
+
+setup cu.usbmodem1101
 run loom_monitor_cmd
 assert_eq "$out" "arduino-cli monitor -p $DEV/cu.usbmodem1101 --config baudrate=115200" "monitor command is shown"
+
+setup cu.usbmodem1101
+out="$(tools/monitor.command </dev/null 2>&1)"
+assert_eq "$(cat "$STUB_LOG")" "monitor -p $DEV/cu.usbmodem1101 --config baudrate=115200" "monitor.command opens the monitor"
+assert_contains "$out" "Ctrl-C closes it" "monitor.command says how to stop"
+
+setup cu.usbmodem1101
+exec 9<"$DEV/cu.usbmodem1101"
+out="$(tools/monitor.command </dev/null 2>&1)"; rc=$?
+exec 9<&-
+assert_eq "$rc" "1" "monitor.command stops if the port's in use"
+assert_contains "$out" "already using" "and says why"
+assert_file_absent "$STUB_LOG" "and never calls arduino-cli"
+
+setup
+out="$(tools/monitor.command </dev/null 2>&1)"
+assert_contains "$out" "No board found" "monitor.command with no board: says so"
 
 setup cu.usbmodem1101
 run '. lib/loom.sh && loom_port'
