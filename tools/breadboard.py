@@ -10,7 +10,8 @@ The relay board follows the photo on ELEGOO's wiki. Standard library only.
 
 Holes: "a28".."j28" for the columns; "top+28", "top-28", "bot+28", "bot-28" for
 the rail hole in line with column 28. Mega pins: "mega:32". Relay board:
-"relay:IN1", "relay:COM1" and so on. Key switch: "key:1", "key:2".
+"relay:IN1", "relay:COM1" and so on. Key switch: "key:1", "key:2". The handlebars'
+own half-size board, from Day 4: "bar:a29", "bar:bot-27".
 """
 import os
 import re
@@ -24,19 +25,21 @@ MX, MY = 60, 60                           # Mega's top-left corner
 MEGA = {"32": (361, 65.5), "6": (200, 9), "GND": (361, 171.25),
         "5V": (361, 7.9), "22": (361, 17.5), "40": (361, 103.9)}
 RX, RY, RW, RH = 30, 600, 506, 197        # relay board: 134 x 52 mm, below the breadboard
+HX, HY = 560, 112                         # handlebar board's top-left corner: 30 columns
+HW = 28 + 29 * P
 KX, KY = -98, 398                         # middle of the key switch
 RELAY = {"NC1": (25, 27), "COM1": (44.5, 27), "NO1": (64, 27), "GND": (450, 181), "VCC2": (460.5, 181), "JD-VCC": (471, 181)}
 RELAY.update({n: (207.5 + i * 9.7, 181) for i, n in enumerate(["GND2", *(f"IN{i}" for i in range(1, 9)), "VCC"])})
 ROWS = {"top+": 12, "top-": 21.6, "bot+": 165.6, "bot-": 175.2}
 ROWS.update({r: 45.6 + i * P for i, r in enumerate("abcde")})
 ROWS.update({r: 103.2 + i * P for i, r in enumerate("fghij")})
-RED, BLACK, YELLOW, ORANGE = "#d22", "#222", "#e0b000", "#ee7a10"
+RED, BLACK, YELLOW, ORANGE, WHITE = "#d22", "#222", "#e0b000", "#ee7a10", "#fdfdfd"
 
 
-def split(hole):
+def split(hole, columns=63):
     m = re.fullmatch(r"(top[+-]|bot[+-]|[a-j])(\d+)", hole)
     row, col = m[1], int(m[2])
-    if not 1 <= col <= 63 or (len(row) > 1 and not (2 <= col <= 60 and (col - 2) % 6 < 5)):
+    if not 1 <= col <= columns or (len(row) > 1 and not (2 <= col <= columns - columns % 30 and (col - 2) % 6 < 5)):
         raise ValueError(f"no such hole: {hole}")
     return row, col
 
@@ -50,6 +53,9 @@ def at(place):
         return RX + x, RY + y
     if place.startswith("key:"):
         return KX + 30, KY + (-9.6 if place == "key:1" else 9.6)
+    if place.startswith("bar:"):
+        row, col = split(place[4:], 30)
+        return HX + 14 + (30 - col) * P, HY + ROWS[row]
     row, col = split(place)
     return BX + 14 + (63 - col) * P, BY + ROWS[row]
 
@@ -67,26 +73,27 @@ def rect(x, y, w, h, fill, rx=0, extra=""):
 
 def tag(x, y, s, fill="#222", colour="#fff", size=8):
     w = len(s) * size * 0.58 + 8
-    return rect(x - w / 2, y - size * 0.95, w, size * 1.5, fill, 3) + text(x, y + size * 0.15, s, size, colour, weight="bold")
+    edge = 'stroke="#555" stroke-width=".8"' if fill == WHITE else ""
+    return rect(x - w / 2, y - size * 0.95, w, size * 1.5, fill, 3, edge) + text(x, y + size * 0.15, s, size, colour, weight="bold")
 
 
-def breadboard():
+def breadboard(BX=BX, BY=BY, BW=BW, columns=63, first=15, prefix=""):
     out = [rect(BX, BY, BW, BH, "#f6f6f2", 5, 'stroke="#c9c9c2"'), rect(BX + 4, BY + 90, BW - 8, 7, "#e0e0d9")]
     for row, dy, c in (("top+", -6, RED), ("top-", 6, "#2563c9"), ("bot+", -6, RED), ("bot-", 6, "#2563c9")):
         y = BY + ROWS[row] + dy
         out.append(f'<line x1="{BX + 12}" x2="{BX + BW - 8}" y1="{y}" y2="{y}" stroke="{c}" stroke-width="1.2"/>')
         out.append(text(BX + 6, BY + ROWS[row] + 3, row[-1].replace("-", "−"), 9, c, weight="bold"))
     for row in ROWS:
-        for col in range(1, 64):
+        for col in range(1, columns + 1):
             try:
-                x, y = at(f"{row}{col}")
+                x, y = at(f"{prefix}{row}{col}")
             except ValueError:
                 continue
             out.append(rect(x - 2, y - 2, 4, 4, "#444", 0.8))
         if len(row) == 1:
             out.append(text(BX + 5, BY + ROWS[row] + 2, row, 6, "#666"))
-    for col in range(15, 64, 5):
-        x = at(f"a{col}")[0]
+    for col in range(first, columns + 1, 5):
+        x = at(f"{prefix}a{col}")[0]
         out += [text(x, BY + 38, col, 6, "#666"), text(x, BY + 154, col, 6, "#666")]
     return "".join(out)
 
@@ -152,9 +159,8 @@ def resistor(a, b, colours):
             + rect(-14, -4, 28, 8, "#7fb6d6", 3, 'stroke="#456"') + bands + "</g>")
 
 
-def button(cols):
-    left, right = cols
-    (x1, y1), (x2, y2) = at(f"e{left}"), at(f"f{right}")
+def button(joins):
+    (x1, y1), (x2, y2) = at(joins[0]), at(joins[1])
     legs = "".join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="#ccc" stroke="#555"/>' for x in (x1, x2) for y in (y1, y2))
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
     return legs + rect(cx - 13, cy - 11, 26, 22, "#3a3a3c", 2, 'stroke="#111"') + f'<circle cx="{cx}" cy="{cy}" r="7" fill="#e8c400" stroke="#765"/>'
@@ -214,8 +220,10 @@ def wire(points, colour, dashed=False):
     d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     if dashed:
         return f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="2.5" stroke-dasharray="5 4" opacity=".45"/>'
-    ends = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.8" fill="{colour}"/>' for x, y in (pts[0], pts[-1]))
-    return (f'<path d="{d}" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/>'
+    # A white wire needs a dark edge to show up on a white board.
+    halo, edge = ("#555", ' stroke="#555" stroke-width=".8"') if colour == WHITE else ("#fff", "")
+    ends = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.8" fill="{colour}"{edge}/>' for x, y in (pts[0], pts[-1]))
+    return (f'<path d="{d}" fill="none" stroke="{halo}" stroke-width="{4.8 if edge else 5.5}" stroke-linejoin="round"/>'
             f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>' + ends)
 
 
@@ -236,7 +244,7 @@ GND_WIRE = {"kind": "wire", "joins": ("mega:GND", "top-58"), "colour": BLACK, "b
             "via": [(at("mega:GND")[0], 270), (at("top-58")[0], 270)]}
 D32_WIRE = {"kind": "wire", "joins": ("mega:32", "a52"), "colour": YELLOW, "badge": (-60, 159.5),
             "via": _lane("mega:32", 460, 285, "a52")}
-BUTTON = {"kind": "button", "joins": ("e52", "f50"), "cols": (52, 50)}
+BUTTON = {"kind": "button", "joins": ("e52", "f50")}
 BUTTON_EARTH = {"kind": "wire", "joins": ("j50", "bot-50"), "colour": BLACK, "badge": (10, 12)}
 D6_WIRE = {"kind": "wire", "joins": ("mega:6", "a42"), "colour": ORANGE, "badge": (60, -24),
            "via": [(at("mega:6")[0], 45), (485, 45), (485, 300), (at("a42")[0], 300)]}
@@ -335,18 +343,174 @@ DAY3 = {
          "power": True, "relay_on": True, "key_on": True, "lit": [BATT_LED], "pulled": IGN_FEED, "pulled_at": (19, 552),
          "notes": ["The relay still clicks and its red light's still on. The IGN rail is dead."]},
 }
-DAYS = {2: DAY2, 3: DAY3}
+
+# Day 4: five handlebar buttons on a board of their own, beside the Mega. Six columns apart,
+# so 6 mm and 12 mm buttons both fit. The buttons' real legs may sit in rows d and g.
+# Colours are the owner's own: each button's earth and signal wires match. Red is kept for power.
+BARS = [("LEFT", 23, 29, YELLOW), ("RIGHT", 24, 23, WHITE), ("LIGHT", 25, 17, "#159a6c"),
+        ("START", 26, 11, "#777"), ("HORN", 27, 5, ORANGE)]
+BAR_COLOURS = {YELLOW: "yellow", WHITE: "white", "#159a6c": "green", "#777": "grey", ORANGE: "orange"}
+BAR_EARTH = {"kind": "wire", "joins": ("top-16", "bar:bot-30"), "colour": BLACK, "badge_at": (HX - 12, HY + BH + 26),
+             "via": [(at("top-16")[0], 324), (at("bar:bot-30")[0], 324)]}
+BAR_BUTTONS = [{"kind": "button", "joins": (f"bar:e{c}", f"bar:f{c - 2}"), "badge_at": (at(f"bar:e{c}")[0] + 9.6, at("bar:a1")[1] + 12)}
+               for _, _, c, _ in BARS]
+BAR_EARTHS = [{"kind": "wire", "joins": (f"bar:j{c - 2}", f"bar:bot-{c - 2}"), "colour": colour} for _, _, c, colour in BARS]
+
+
+def _signal(k, to=None):
+    _, pin, col, colour = BARS[k]
+    to = to or f"bar:a{col}"
+    return {"kind": "wire", "joins": (f"mega:{pin}", to), "colour": colour, "badge_at": (at(to)[0] - 11, at("bar:a1")[1]),
+            "via": [(at(to)[0], 38 - k * 7)]}      # on_breakout() does the Mega's end
+
+
+BAR_SIGNALS = [_signal(k) for k in range(5)]
+CHAFED = _signal(0, "bar:bot-28")
+ALL_DAY3 = DAY2_LEFT_IN + COILS + SIGNALS + FEED + KEY
+_wired = ALL_DAY3 + [BAR_EARTH] + BAR_BUTTONS + BAR_EARTHS
+_day4 = {**_day3, "key": True, "bars": True, "terminals": True, "view": (-150, 1040), "top": -24}
+_running = {**_day4, "power": True, "relay_on": True, "key_on": True}
+
+# The GeeekPi terminal breakout, from the owner's photo turned to match the bench pictures: USB on
+# the left. Each block from top to bottom. Wires go in on a block's left, screws are on its right.
+BREAKOUT = [b.split() for b in (
+    "SCL SDA AREF IOREF RESET VIN A12 A8 A4 A0 GND 3V3", "13 12 11 10 9 8 A13 A9 A5 A1 GND 3V3",
+    "7 6 5 4 3 2 A14 A10 A6 A2 GND 3V3", "14 15 16 17 0 1 A15 A11 A7 A3 GND 3V3",
+    "18 19 20 21 22 23 24 25 26 27 GND 5V", "28 29 30 31 - - - - 32 33 GND 5V",
+    "34 36 38 40 42 44 46 48 50 52 GND 5V", "35 37 39 41 43 45 47 49 51 53 GND 5V")]
+MOVED = [(GND3, "the main board's EARTH − rail"), (FIVE_IN, "a63"), (LOCK_WIRE, "a61, the key"),
+         (D32_3, "a52, the AUX2 button"), (D6_3, "a42, the AUX2 lamp"), (D40_WIRE, "IN1 on the relay board")]
+
+
+def terminal(pin):
+    """Block and place of the terminal to use. GND and 5V: the ones on the block with 22 to 27."""
+    for b in (4, *range(8)):
+        if pin in BREAKOUT[b]:
+            return b, BREAKOUT[b].index(pin)
+    raise ValueError(f"no such terminal: {pin}")
+
+
+# The same breakout on the bench: where its blocks sit, how far left of its block each wire turns
+# (so they don't cross more than they must), and how many of the wire's own bends to keep.
+TX, TY, TW, TH, TPITCH, TCELL = 56, 46, 492, 204, 56, 14.5
+TURNS = {"5V": (6, 1), "GND": (12, 1), "22": (27, 1), "32": (12, 1), "6": (12, 1), "40": (12, 3),
+         **{str(pin): (5 + k * 4.4, 1) for k, (_, pin, _, _) in enumerate(BARS)}}
+
+
+def terminal_at(pin):
+    """The left edge of a terminal's block, level with the terminal: where its wire goes in."""
+    b, i = terminal(pin)
+    return TX + 36 + b * TPITCH, TY + 15 + (i + .5) * TCELL
+
+
+def on_breakout(part):
+    """A wire's path when its Mega end is in the breakout's terminal, not the Mega's own socket."""
+    pin = part["joins"][0][5:]
+    (x, y), (left, keep) = terminal_at(pin), TURNS[pin]
+    rest = part["via"][-keep:]
+    return [(x, y), (x - left, y), (x - left, rest[0][1]), *rest, part["joins"][1]]
+
+
+def breakout_board(parts):
+    """The breakout on top of the Mega, with only the Mega's sockets for USB and power showing."""
+    used = {terminal(p["joins"][0][5:]): p["colour"] for p in parts if p["joins"][0].startswith("mega:")}
+    later = {terminal(str(pin)) for _, pin, _, _ in BARS} - set(used)
+    out = [rect(TX - 26, TY + 28, 40, 40, "#b9b9bb", 2, 'stroke="#777"'), rect(TX - 16, TY + 148, 30, 34, "#0a0a0a", 3),
+           rect(TX, TY, TW, TH, "#1b1b1d", 6, 'stroke="#000"')]
+    for x0, y0, across, down in ((TX + 20, TY + 4, 34, 1), (TX + 20, TY + TH - 10, 34, 1), (TX + TW - 25, TY + 12, 2, 18)):
+        out += [rect(x0 + i * 9.6, y0 + j * 9.9, 6, 6, "#000", 1, 'stroke="#555" stroke-width=".8"') for i in range(across) for j in range(down)]
+    for b, names in enumerate(BREAKOUT):
+        for i, name in enumerate(names):
+            if name == "-":
+                continue
+            x, y = TX + 36 + b * TPITCH, TY + 15 + i * TCELL
+            colour = used.get((b, i))
+            fill, ink = (colour, "#000" if colour in (YELLOW, WHITE) else "#fff") if colour else ("#fff", "#222")
+            if not colour and name in ("GND", "3V3", "5V"):
+                fill, ink = "#333" if name == "GND" else "#c0392b", "#fff"
+            ring = 'stroke="#ffd800" stroke-width="1.4"' if (b, i) in later else ""
+            out += [rect(x, y, 29, TCELL - .7, "#2b8fd0", 1), rect(x + 1, y + 1, 19, TCELL - 2.7, fill, 1, ring),
+                    f'<circle cx="{x + 24.6:.1f}" cy="{y + 7:.1f}" r="3.2" fill="#cfc48a" stroke="#665" stroke-width=".7"/>',
+                    text(x + 10.5, y + 9.6, name, 5.2 if len(name) > 3 else 7.4, ink, weight="bold")]
+    return "".join(out)
+
+
+def breakout_map(s):
+    x0, top, pitch, cell = 40, 62, 88, 21
+    used = {terminal(part["joins"][0][5:]): (n, part["colour"]) for n, (part, _) in enumerate(MOVED, 1)}
+    later = {terminal(str(pin)) for _, pin, _, _ in BARS}
+    out = [rect(x0 - 26, top - 14, 8 * pitch + 24, 12 * cell + 28, "#1b1b1d", 6), text(x0 - 12, 26, s["title"], 14, anchor="start", weight="bold"),
+           text(x0 - 26, 43, "◀ USB end", 9.5, "#555", "start"), text(x0 + 8 * pitch - 2, 43, "double row of pins ▶", 9.5, "#555", "end")]
+    for b, names in enumerate(BREAKOUT):
+        for i, name in enumerate(names):
+            x, y = x0 + b * pitch, top + i * cell
+            if name == "-":
+                continue
+            n, colour = used.get((b, i), (0, None))
+            out.append(rect(x, y, 60, cell - 1, "#2b8fd0", 1) + rect(x + 1, y + 6, 8, 8, "#0c2c42")
+                       + f'<circle cx="{x + 53}" cy="{y + 10}" r="5" fill="#cfc48a" stroke="#665"/>')
+            ring = 'stroke="#ffd800" stroke-width="2"' if (b, i) in later else ""
+            out.append(rect(x + 11, y + 1, 35, cell - 3, colour or "#fff", 1, ring)
+                       + text(x + 28.5, y + 13.5, name, 9.5, ("#000" if colour == YELLOW else "#fff") if colour else "#222", weight="bold"))
+            if n:
+                out.append(f'<path d="M{x - 12},{y + 10} h16" stroke="{colour if colour != BLACK else "#999"}" stroke-width="4"/>' + badge(x - 13, y + 10, n))
+    y = top + 12 * cell + 36
+    lines = [f"{part['joins'][0][5:]} terminal: the wire to {where}" for part, where in MOVED]
+    for n, line in enumerate(lines, 1):
+        out += [badge(x0 - 18, y - 3, n), text(x0 - 4, y, line, 10.5, anchor="start")]
+        y += 18
+    for line in s["notes"]:
+        out.append(text(x0 - 26, y, line, 10.5, anchor="start"))
+        y += 16
+    w = 8 * pitch + 52
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {y}" width="{w * 1.6:.0f}" height="{y * 1.6:.0f}" '
+            f'font-family="Helvetica, Arial, sans-serif" role="img"><title>{". ".join([s["title"], *lines, *s["notes"]])}</title>'
+            + rect(0, 0, w, y, "#fff") + "".join(out) + "</svg>\n")
+
+
+DAY4 = {
+    6: {"title": "Step 6: the breakout's terminals", "parts": ALL_DAY3, "breakout": True,
+        "notes": ["Wires go in on the left of each block, and the screws are on the right.",
+                  "Yellow outlines: 23 to 27, for the handlebars at step 24. Leave them empty for now.",
+                  "The red 3V3 terminals look a lot like the 5V ones. Nothing here uses 3V3."]},
+    22: {**_day4, "title": "Step 22: the handlebar board", "parts": ALL_DAY3 + [BAR_EARTH], "fresh": [BAR_EARTH],
+         "numbered": ["Main board's top EARTH − rail to the handlebar board's bottom − rail"],
+         "notes": ["Turn the small board so row a is at the top and column 30 is on the left, same way round as the big one.",
+                   "One wire is the whole handlebar's way home. Nothing goes to either + rail on this board."]},
+    23: {**_day4, "title": "Step 23: the five buttons", "parts": _wired, "fresh": BAR_BUTTONS + BAR_EARTHS, "badged": BAR_BUTTONS,
+         "numbered": [f"{name}: legs in columns {c} and {c - 2}, across the middle gap. Then {BAR_COLOURS[colour]}, j{c - 2} to the bottom − rail" for name, _, c, colour in BARS],
+         "notes": ["Small buttons sit in rows e and f. Bigger ones may reach d and g: same columns, so it makes no difference."]},
+    24: {**_day4, "title": "Step 24: the five signal wires", "parts": _wired + BAR_SIGNALS, "fresh": BAR_SIGNALS,
+         "numbered": [f"Mega D{pin} to a{c}: {name}, {BAR_COLOURS[colour]}" for name, pin, c, colour in BARS],
+         "notes": ["Each button's two wires are on opposite corners: one leg to the Mega, the far one to earth."]},
+    26: {**_running, "title": "Step 26: every button works", "parts": _wired + BAR_SIGNALS, "lit": [BATT_LED, IGN_LED, AUX_LED],
+         "notes": ["Key on, AUX2 pressed once: the red heated-grips lamp stays lit until you press it again.",
+                   "The other five report to the console. They get their own jobs from Day 5."]},
+    27: {**_running, "title": "Step 27: the handlebar earth pulled out", "parts": _wired + BAR_SIGNALS, "lit": [BATT_LED, IGN_LED, AUX_LED],
+         "pulled": BAR_EARTH, "pulled_at": (at("bar:bot-30")[0], 325),
+         "notes": ["Five dead buttons, one missing wire. AUX2 still works: it's on the other board, with its own earth."]},
+    28: {**_running, "title": "Step 28: a chafed wire", "parts": _wired + [CHAFED] + BAR_SIGNALS[1:], "lit": [BATT_LED, IGN_LED, AUX_LED],
+         "fresh": [CHAFED], "badged": [], "numbered": [],
+         "notes": ["LEFT's wire has moved from a29 to the bottom − rail, as if it had rubbed through on the frame.",
+                   "The Mega can't tell that from a finger that never lets go."]},
+}
+DAYS = {2: DAY2, 3: DAY3, 4: DAY4}
 STEPS = DAY2
 
 
 def draw(number, day=2):
     s = {"power": False, "lit": [], **DAYS[day][number]}
+    if s.get("breakout"):
+        return breakout_map(s)
     whole = s.get("mega", False)
     fresh = [p for p in s["parts"] if p not in LAMP] if whole else s["parts"]
     fresh = [p for p in fresh if p is not BUTTON] if s["parts"][:1] != [DEAD_JUMPER] else [DEAD_JUMPER]
     fresh = s.get("fresh", fresh)
     body = []
-    if whole:
+    terminals = s.get("terminals", False)
+    if terminals:
+        body.append(breakout_board(s["parts"]))
+    elif whole:
         with open(os.path.join(HERE, "art", "arduino-mega.svg"), encoding="utf-8") as f:
             art = f.read()
         # Keep the licence comment at the top of the file: the picture contains Wokwi's work.
@@ -354,6 +518,8 @@ def draw(number, day=2):
     body += [breadboard(), module(s["power"])]
     if s.get("relay"):
         body.append(relay_board(s.get("relay_on", False), s["power"]))
+    if s.get("bars"):
+        body.append(breadboard(HX, HY, HW, 30, 5, "bar:"))
     if s.get("key"):
         body.append(key_switch(s.get("key_on", False)))
     order = {"button": 0, "led": 1, "resistor": 2, "wire": 3}
@@ -361,13 +527,14 @@ def draw(number, day=2):
         a, b = part["joins"]
         start = len(body)
         if part["kind"] == "wire":
-            body.append(wire([a, *part.get("via", []), b], part["colour"], dashed=part is s.get("pulled")))
+            points = on_breakout(part) if terminals and a.startswith("mega:") else [a, *part.get("via", []), b]
+            body.append(wire(points, part["colour"], dashed=part is s.get("pulled")))
         elif part["kind"] == "led":
             body.append(led(a, b, part["colour"], part in s["lit"]))
         elif part["kind"] == "resistor":
             body.append(resistor(a, b, part.get("bands", ("#d11", "#d11", "#000", "#000", "#7a3b10"))))
         else:
-            body.append(button(part["cols"]))
+            body.append(button(part["joins"]))
         if "fresh" in s and part not in s["fresh"]:
             body[start:] = ['<g opacity=".3">', *body[start:], "</g>"]
     if s.get("pulled"):
@@ -375,29 +542,37 @@ def draw(number, day=2):
         body.append(f'<path d="M{x - 9},{y - 9} l18,18 m0,-18 l-18,18" stroke="{RED}" stroke-width="4" stroke-linecap="round"/>'
                     + text(x + 14, y + 3, "pulled", 9, RED, "start", "bold"))
     elif s.get("numbered"):
-        for n, part in enumerate(fresh, 1):
-            x, y = at(part["joins"][0])
+        for n, part in enumerate(s.get("badged", fresh), 1):
             if "badge_at" in part:
                 body.append(badge(*part["badge_at"], n))
             else:
-                dx, dy = part["badge"]
+                (x, y), (dx, dy) = at(part["joins"][0]), part["badge"]
                 body.append(badge(x + dx, y + dy, n))
     # What each rail is.
     lx = at("a15")[0] - 24 if not whole else at("a18" if s.get("relay") else "a16")[0] - 8
     body += [tag(lx, BY - 9, "BATT + 5V", RED), tag(lx - 78, BY - 9, "EARTH −", "#2563c9"),
              tag(lx, BY + BH + 13, "IGN + live" if IGN_LED in s["lit"] else "IGN + dead",
                  "#15803d" if IGN_LED in s["lit"] else "#777"), tag(lx - 78, BY + BH + 13, "EARTH −", "#2563c9")]
-    if whole:
+    if whole and not terminals:              # the breakout has its own labels
         body += [tag(at("mega:32")[0] - 22, at("mega:32")[1] + 2, "D32", YELLOW, "#000"),
                  tag(at("mega:6")[0], at("mega:6")[1] + 17, "D6", ORANGE, "#000"),
                  tag(at("mega:GND")[0] - 22, at("mega:GND")[1] + 2, "GND", BLACK)]
     for pin, wired in (("5V", FIVE_IN), ("22", LOCK_WIRE), ("40", D40_WIRE)):
-        if wired in s["parts"]:
+        if wired in s["parts"] and not terminals:
             x, y = at(f"mega:{pin}")
             body.append(tag(x - 22, y + (-3 if pin == "5V" else 5 if pin == "22" else 2), pin if pin == "5V" else f"D{pin}", wired["colour"]))
 
+    if s.get("bars"):
+        body.append(tag(at("bar:a3")[0], HY + BH + 26, "EARTH −", "#2563c9"))
+        for (name, pin, col, colour), button_, signal in zip(BARS, BAR_BUTTONS, BAR_SIGNALS):
+            if button_ in s["parts"]:
+                body.append(tag(at(f"bar:a{col - 1}")[0], HY + BH + 10, name, "#444"))
+            if signal in s["parts"] or CHAFED in s["parts"]:
+                x = CHAFED["joins"][1] if signal not in s["parts"] else f"bar:a{col}"
+                body.append(tag(at(x)[0], HY - 9, f"D{pin}", colour, "#000" if colour == WHITE else "#fff"))
+
     x0, w = s.get("view", (10, 730) if whole else (300, 440))
-    y0 = 4 if whole else BY - 58
+    y0 = s.get("top", 4) if whole else BY - 58
     body.append(text(x0 + 12, y0 + 20, s["title"], 14, anchor="start", weight="bold"))
     y = s.get("text_y", BY + BH + 38)
     for n, line in enumerate(s.get("numbered", []), 1):
