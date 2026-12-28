@@ -71,6 +71,8 @@ Turn the small board so row a is at the top and column 30 is on the left.
 
 Each one goes across the middle gap. I've given every button a colour, and its earth and signal wires both match it. Red's kept for power, 5V or 3.3V, and black's for earth, so no button gets a red one. Use whatever other colours you've got, but count the columns twice.
 
+The caps on mine are yellow for LEFT, blue for RIGHT, black for LIGHT, green for START and red for HORN. They came in a box of mixed ones, so they don't match the wires.
+
 | | Button | Legs in columns | Earth wire |
 |---|---|---|---|
 | 1 | LEFT | 29 and 27 | yellow, j27 to the bottom `-` rail |
@@ -146,7 +148,7 @@ The buttons are `left`, `right`, `light`, `start`, `horn` and `aux2`.
 
 ## Somewhere to put it all
 
-The whole bench now sits on a really useful box lid: Mega, breadboards, relay board and key. It all moves in one go, and the lip stops bits rolling off. Any lid with a lip and a flat middle would do.
+I started on a really useful box lid, with the Mega, breadboards, relay board and key all on it, so the lot moves in one go. It's since gone onto a repair mat with compartments for the parts. Anything flat with a lip would do.
 
 ## Things that tripped me up
 
@@ -160,7 +162,7 @@ The whole bench now sits on a really useful box lid: Mega, breadboards, relay bo
 
 **Both of a button's wires in one column.** With the handlebar board wired up and no buttons on it yet, a photo showed HORN's signal and earth both in column 1. A real button there would've been pressed for good.
 
-**The buttons still hadn't come.** So I did the handlebar half with a jumper wire, touched across where each button goes. The real ones get their turn when the post does.
+**The buttons still hadn't come.** So I did the handlebar half with a jumper wire, touched across where each button goes. Then they turned up, a whole box of them with coloured caps, and went in where the jumper had been. All five work. The AUX2 button's been swapped for one as well.
 
 ## What's next
 

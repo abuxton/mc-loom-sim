@@ -17,3 +17,8 @@
 - Photos in tmp: all wired in, no handlebar buttons yet (863D16BA), and the whole bench on the lid (598CDD1A). Desk in the background, so crop for the blog.
 - It looks more and more like something a Gremlin made to catch Gizmo.
 - No buttons yet, so finished the lesson with a jumper instead. To run again with real buttons when they arrive, and take a final photo.
+- The buttons came: a box of four-legged ones with coloured caps. LEFT yellow, RIGHT blue, LIGHT black, START green, HORN red.
+- The AUX2 button borrowed from the advent calendar has been swapped for one of the new ones, green.
+- The bench has moved from the box lid to a repair mat with parts compartments.
+- Photos in tmp, all small (360 x 480): the five buttons (5A9C1487), the new AUX2 button (2F656E9A), the whole bench with the box of buttons (54A6798D).
+- Tested with the real buttons on 28 December: all OK. A clean run from the start is planned for the 29th.

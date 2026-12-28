@@ -159,11 +159,11 @@ def resistor(a, b, colours):
             + rect(-14, -4, 28, 8, "#7fb6d6", 3, 'stroke="#456"') + bands + "</g>")
 
 
-def button(joins):
+def button(joins, cap="#e8c400"):
     (x1, y1), (x2, y2) = at(joins[0]), at(joins[1])
     legs = "".join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="#ccc" stroke="#555"/>' for x in (x1, x2) for y in (y1, y2))
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-    return legs + rect(cx - 13, cy - 11, 26, 22, "#3a3a3c", 2, 'stroke="#111"') + f'<circle cx="{cx}" cy="{cy}" r="7" fill="#e8c400" stroke="#765"/>'
+    return legs + rect(cx - 13, cy - 11, 26, 22, "#3a3a3c", 2, 'stroke="#111"') + f'<circle cx="{cx}" cy="{cy}" r="{7 if cap == "#e8c400" else 9}" fill="{cap}" stroke="#765"/>'
 
 
 def relay_board(on, powered):
@@ -244,7 +244,7 @@ GND_WIRE = {"kind": "wire", "joins": ("mega:GND", "top-58"), "colour": BLACK, "b
             "via": [(at("mega:GND")[0], 270), (at("top-58")[0], 270)]}
 D32_WIRE = {"kind": "wire", "joins": ("mega:32", "a52"), "colour": YELLOW, "badge": (-60, 159.5),
             "via": _lane("mega:32", 460, 285, "a52")}
-BUTTON = {"kind": "button", "joins": ("e52", "f50")}
+BUTTON = {"kind": "button", "joins": ("e52", "f50"), "cap": "#1f9d4d"}     # the cap shows from Day 4
 BUTTON_EARTH = {"kind": "wire", "joins": ("j50", "bot-50"), "colour": BLACK, "badge": (10, 12)}
 D6_WIRE = {"kind": "wire", "joins": ("mega:6", "a42"), "colour": ORANGE, "badge": (60, -24),
            "via": [(at("mega:6")[0], 45), (485, 45), (485, 300), (at("a42")[0], 300)]}
@@ -349,11 +349,12 @@ DAY3 = {
 # Colours are the owner's own: each button's earth and signal wires match. Red is kept for power.
 BARS = [("LEFT", 23, 29, YELLOW), ("RIGHT", 24, 23, WHITE), ("LIGHT", 25, 17, "#159a6c"),
         ("START", 26, 11, "#777"), ("HORN", 27, 5, ORANGE)]
+BAR_CAPS = ["#f2c500", "#2467c9", "#222", "#1f9d4d", "#d22"]       # yellow, blue, black, green, red
 BAR_COLOURS = {YELLOW: "yellow", WHITE: "white", "#159a6c": "green", "#777": "grey", ORANGE: "orange"}
 BAR_EARTH = {"kind": "wire", "joins": ("top-16", "bar:bot-30"), "colour": BLACK, "badge_at": (HX - 12, HY + BH + 26),
              "via": [(at("top-16")[0], 324), (at("bar:bot-30")[0], 324)]}
-BAR_BUTTONS = [{"kind": "button", "joins": (f"bar:e{c}", f"bar:f{c - 2}"), "badge_at": (at(f"bar:e{c}")[0] + 9.6, at("bar:a1")[1] + 12)}
-               for _, _, c, _ in BARS]
+BAR_BUTTONS = [{"kind": "button", "cap": cap, "joins": (f"bar:e{c}", f"bar:f{c - 2}"), "badge_at": (at(f"bar:e{c}")[0] + 9.6, at("bar:a1")[1] + 12)}
+               for (_, _, c, _), cap in zip(BARS, BAR_CAPS)]
 BAR_EARTHS = [{"kind": "wire", "joins": (f"bar:j{c - 2}", f"bar:bot-{c - 2}"), "colour": colour} for _, _, c, colour in BARS]
 
 
@@ -534,7 +535,7 @@ def draw(number, day=2):
         elif part["kind"] == "resistor":
             body.append(resistor(a, b, part.get("bands", ("#d11", "#d11", "#000", "#000", "#7a3b10"))))
         else:
-            body.append(button(part["joins"]))
+            body.append(button(part["joins"], part["cap"]) if terminals else button(part["joins"]))
         if "fresh" in s and part not in s["fresh"]:
             body[start:] = ['<g opacity=".3">', *body[start:], "</g>"]
     if s.get("pulled"):
