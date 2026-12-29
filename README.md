@@ -25,7 +25,7 @@ So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LED
 | Waveshare ESP32-S3 1.28" round touch LCD *(extensions)* | A round TFT dash, and a tip-over sensor from its motion sensor |
 | Arduino Nano ESP32 *(extensions)* | A second module on the bike's "bus", and a phone proximity key |
 
-Every pin is listed in the [pin map](docs/wiring/pin-map.md).
+There's a picture of every part, and which day needs it, in the [parts list](docs/parts.md). Every pin is listed in the [pin map](docs/wiring/pin-map.md).
 
 ## Wiring diagrams
 
