@@ -1,0 +1,94 @@
+# Day 5 – indicators and hazards: a tell-tale, relays 5 and 6, and four lamps on their own board.
+# Only today's additions; see day01.yaml for how these files stack up.
+connectors:
+  TELL_TALE:
+    type: LED + 220 ohm
+    subtype: indicator tell-tale, green
+    pinlabels: [LED +, resistor]
+  LAMPS_EARTH:
+    type: Lamp board, both − rails
+    subtype: shared earth
+    pinlabels: [main board, FRONT LEFT, REAR LEFT, FRONT RIGHT, REAR RIGHT]
+    notes: One wire is the way home for all four lamps.
+  FRONT_LEFT:
+    type: LED + 220 ohm
+    subtype: front left, amber
+    pinlabels: [LED +, resistor, to the rear]
+  REAR_LEFT:
+    type: LED + 220 ohm
+    subtype: rear left, amber
+    pinlabels: [LED +, resistor]
+  FRONT_RIGHT:
+    type: LED + 220 ohm
+    subtype: front right, amber
+    pinlabels: [LED +, resistor, to the rear]
+  REAR_RIGHT:
+    type: LED + 220 ohm
+    subtype: rear right, amber
+    pinlabels: [LED +, resistor]
+  RELAY:
+    pins: [7, 8, 9, 10, 11, 12]
+    pinlabels: [IN5, IN6, K5 COM, K5 NO, K6 COM, K6 NO]
+  BATT:
+    pins: [5, 6]
+    pinlabels: [relay K5, relay K6]
+  EARTH:
+    pins: [10, 11]
+    pinlabels: [tell-tale, lamp board]
+  Mega:
+    pins: [7, 44, 45]
+    pinlabels: [D7, D44, D45]
+
+cables:
+  W_TELL_TALE: {type: Jumper, wirecount: 2, colors: [GN, BK]}
+  W_IN5: {type: Jumper, wirecount: 1, colors: [YE]}
+  W_IN6: {type: Jumper, wirecount: 1, colors: [WH]}
+  W_TURN_FEEDS: {type: Jumper, wirecount: 2, colors: [RD, RD], notes: "From BATT, not IGN: hazards work with the key off."}
+  W_LEFT_LAMPS: {type: Jumper, wirecount: 2, colors: [YE, YE]}
+  W_RIGHT_LAMPS: {type: Jumper, wirecount: 2, colors: [WH, WH]}
+  W_LAMP_EARTHS: {type: Resistor legs, wirecount: 4, colors: [BK, BK, BK, BK]}
+  W_LAMPS_EARTH: {type: Jumper, wirecount: 1, colors: [BK]}
+
+connections:
+  - - Mega: [7]
+    - W_TELL_TALE: [1]
+    - TELL_TALE: [1]
+  - - TELL_TALE: [2]
+    - W_TELL_TALE: [2]
+    - EARTH: [10]
+  - - Mega: [44]
+    - W_IN5: [1]
+    - RELAY: [7]
+  - - Mega: [45]
+    - W_IN6: [1]
+    - RELAY: [8]
+  - - BATT: [5, 6]
+    - W_TURN_FEEDS: [1, 2]
+    - RELAY: [9, 11]
+  - - RELAY: [10]
+    - W_LEFT_LAMPS: [1]
+    - FRONT_LEFT: [1]
+  - - FRONT_LEFT: [3]
+    - W_LEFT_LAMPS: [2]
+    - REAR_LEFT: [1]
+  - - RELAY: [12]
+    - W_RIGHT_LAMPS: [1]
+    - FRONT_RIGHT: [1]
+  - - FRONT_RIGHT: [3]
+    - W_RIGHT_LAMPS: [2]
+    - REAR_RIGHT: [1]
+  - - FRONT_LEFT: [2]
+    - W_LAMP_EARTHS: [1]
+    - LAMPS_EARTH: [2]
+  - - REAR_LEFT: [2]
+    - W_LAMP_EARTHS: [2]
+    - LAMPS_EARTH: [3]
+  - - FRONT_RIGHT: [2]
+    - W_LAMP_EARTHS: [3]
+    - LAMPS_EARTH: [4]
+  - - REAR_RIGHT: [2]
+    - W_LAMP_EARTHS: [4]
+    - LAMPS_EARTH: [5]
+  - - LAMPS_EARTH: [1]
+    - W_LAMPS_EARTH: [1]
+    - EARTH: [11]

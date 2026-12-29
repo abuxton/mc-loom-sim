@@ -125,7 +125,7 @@ Tooling (Claude's call, accepted with approach 1): **`arduino-cli`**, installed 
   - Auto-cancel after a configurable time (off / 10 / 20 / 30 s, default 20 s). Brake on pauses the countdown, and brake off restarts it, as on the mo.unit.
   - A short press with auto-cancel on gives a lane-change: 3 flashes.
   - A green tell-tale LED flashes in step.
-- **Hazards:** hold left and right together for 2 s. They stay on with the ignition off, and both sides flash in phase.
+- **Hazards:** hold left and right together for 2 s. They stay on with the ignition off, and both sides flash in phase. The same two-second hold turns them off. *Added 2026-12-29: starting them needs the ignition on, stopping them doesn't. The mo.unit manual doesn't say how they're turned off.*
 - **Lights:**
   - `lights_mode` (EEPROM):
     - `after_start` (default, UK AHO): lights off at ignition on, low beam on when the engine reaches `RUNNING`

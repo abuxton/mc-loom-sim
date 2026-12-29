@@ -11,7 +11,8 @@ The relay board follows the photo on ELEGOO's wiki. Standard library only.
 Holes: "a28".."j28" for the columns; "top+28", "top-28", "bot+28", "bot-28" for
 the rail hole in line with column 28. Mega pins: "mega:32". Relay board:
 "relay:IN1", "relay:COM1" and so on. Key switch: "key:1", "key:2". The handlebars'
-own half-size board, from Day 4: "bar:a29", "bar:bot-27".
+own half-size board, from Day 4: "bar:a29", "bar:bot-27". The lamps' one, from Day 5:
+"lamp:a29", "lamp:bot-22".
 """
 import os
 import re
@@ -27,8 +28,11 @@ MEGA = {"32": (361, 65.5), "6": (200, 9), "GND": (361, 171.25),
 RX, RY, RW, RH = 30, 600, 506, 197        # relay board: 134 x 52 mm, below the breadboard
 HX, HY = 560, 112                         # handlebar board's top-left corner: 30 columns
 HW = 28 + 29 * P
+LX, LY = 578, 604                         # lamp board's top-left corner, the same size
 KX, KY = -98, 398                         # middle of the key switch
 RELAY = {"NC1": (25, 27), "COM1": (44.5, 27), "NO1": (64, 27), "GND": (450, 181), "VCC2": (460.5, 181), "JD-VCC": (471, 181)}
+for _k in (4, 5):                         # relays 5 and 6, from Day 5
+    RELAY.update({f"{n}{_k + 1}": (25 + _k * 60.2 + i * 19.5, 27) for i, n in enumerate(["NC", "COM", "NO"])})
 RELAY.update({n: (207.5 + i * 9.7, 181) for i, n in enumerate(["GND2", *(f"IN{i}" for i in range(1, 9)), "VCC"])})
 ROWS = {"top+": 12, "top-": 21.6, "bot+": 165.6, "bot-": 175.2}
 ROWS.update({r: 45.6 + i * P for i, r in enumerate("abcde")})
@@ -53,9 +57,10 @@ def at(place):
         return RX + x, RY + y
     if place.startswith("key:"):
         return KX + 30, KY + (-9.6 if place == "key:1" else 9.6)
-    if place.startswith("bar:"):
-        row, col = split(place[4:], 30)
-        return HX + 14 + (30 - col) * P, HY + ROWS[row]
+    for prefix, x, y in (("bar:", HX, HY), ("lamp:", LX, LY)):
+        if place.startswith(prefix):
+            row, col = split(place[len(prefix):], 30)
+            return x + 14 + (30 - col) * P, y + ROWS[row]
     row, col = split(place)
     return BX + 14 + (63 - col) * P, BY + ROWS[row]
 
@@ -166,19 +171,21 @@ def button(joins, cap="#e8c400"):
     return legs + rect(cx - 13, cy - 11, 26, 22, "#3a3a3c", 2, 'stroke="#111"') + f'<circle cx="{cx}" cy="{cy}" r="{7 if cap == "#e8c400" else 9}" fill="{cap}" stroke="#765"/>'
 
 
-def relay_board(on, powered):
-    """ELEGOO's 8-channel board: screw terminals along the top, header pins along the bottom."""
+def relay_board(on, powered, turns=(), turns_on=()):
+    """ELEGOO's 8-channel board: screw terminals along the top, header pins along the bottom.
+    turns: which relays work the indicators, as {5: "LEFT"}. turns_on: the ones that are on."""
+    turns = dict(turns)
     out = [rect(RX, RY, RW, RH, "#0b5f8f", 5, 'stroke="#083f60"')]
     out += [f'<circle cx="{RX + x}" cy="{RY + y}" r="6" fill="#fff" stroke="#7aa"/>' for x in (10, RW - 10) for y in (10, RH - 10)]
     for k in range(8):
         x = RX + 17 + k * 60.2
-        live = on and k == 0
         first = k == 0
+        live = on if first else k + 1 in turns_on
         out.append(rect(x - 2, RY + 14, 58, 27, "#3d7fd0", 2, 'stroke="#235a9c"'))
         for i, name in enumerate(("NC", "COM", "NO")):
             sx = x + 8 + i * 19.5
             out.append(f'<circle cx="{sx:.1f}" cy="{RY + 27}" r="6" fill="#cfc48a" stroke="#665"/>')
-            if first:
+            if first or k + 1 in turns:
                 out.append(text(sx, RY + 50, name, 7.5, "#fff", weight="bold"))
         # The switch symbol printed on the board: the arm rests on NC until the coil pulls it over.
         tip = x + 34 if live else x + 21
@@ -190,6 +197,9 @@ def relay_board(on, powered):
             out.append(text(x + 27, RY + 102, "IGN", 10, "#ffe34d", weight="bold"))
             if live and powered:
                 out.append(text(x + 27, RY + 115, "click!", 8, "#fff"))
+        if k + 1 in turns:
+            out.append(text(x + 27, RY + 102, turns[k + 1], 10, "#ffe34d", weight="bold"))
+            out.append(text(RX + RELAY[f"IN{k + 1}"][0], RY + 173, k + 1, 6.5, "#ffe34d", weight="bold"))
         out.append(rect(x + 30, RY + 130, 15, 22, "#1a1a1a", 1))
         if live:
             out.append(f'<circle cx="{x + 14}" cy="{RY + 148}" r="9" fill="#f44" opacity=".45"/>')
@@ -495,7 +505,94 @@ DAY4 = {
          "notes": ["LEFT's wire has moved from a29 to the bottom − rail, as if it had rubbed through on the frame.",
                    "The Mega can't tell that from a finger that never lets go."]},
 }
-DAYS = {2: DAY2, 3: DAY3, 4: DAY4}
+
+# Day 5: the indicators. A green tell-tale on the main board, relays 5 and 6, and the lamps on a
+# board of their own: front lamps in the top half, rear lamps in the bottom.
+AMBER, LEFT, RIGHT = "#ffae00", YELLOW, WHITE
+TURNS.update({"7": (16.5, 1), "44": (6, 4), "45": (8, 4)})
+TELL_WIRE = {"kind": "wire", "joins": ("mega:7", "a48"), "colour": "#159a6c", "badge_at": (at("a48")[0] - 11, 372), "via": [(at("a48")[0], 330)]}
+TELL_LED = {"kind": "led", "joins": ("e48", "e46"), "colour": "#35c435", "badge_at": (at("e48")[0] - 13, at("e48")[1] - 18)}
+TELL_RES = {"kind": "resistor", "joins": ("b46", "top-44"), "badge_at": (at("top-44")[0] + 11, at("top-44")[1] + 12)}
+TELL = [TELL_WIRE, TELL_LED, TELL_RES]
+
+
+def _to_relay(pin, relay, colour, lane, side, under, badge_x):
+    x = at(f"relay:{relay}")[0]
+    return {"kind": "wire", "joins": (f"mega:{pin}", f"relay:{relay}"), "colour": colour, "badge_at": (badge_x, _under(under)),
+            "via": [(0, lane), (side, lane), (side, _under(under)), (x, _under(under))]}
+
+
+def _battery(rail, relay, down, across, back, badge_x):
+    x = at(f"relay:{relay}")[0]
+    return {"kind": "wire", "joins": (rail, f"relay:{relay}"), "colour": RED, "badge_at": (badge_x, back),
+            "via": [(at(rail)[0], down), (across, down), (across, back), (x, back)]}
+
+
+TURN_SIGNALS = [_to_relay(44, "IN5", LEFT, 261.5, -26, 6, 60), _to_relay(45, "IN6", RIGHT, 272.5, -13.5, 17.5, 100)]
+TURN_FEEDS = [_battery("top+14", "COM5", 334, 730, 573, 660), _battery("top+15", "COM6", 329, 738, 581, 690)]
+LAMP_EARTH = {"kind": "wire", "joins": ("bot-15", "lamp:top-30"), "colour": BLACK, "badge_at": (580, 559),
+              "via": [(at("bot-15")[0], 559), (at("lamp:top-30")[0], 559)]}
+_edge = LX + HW - 9
+LAMP_RAILS = {"kind": "wire", "joins": ("lamp:top-2", "lamp:bot-2"), "colour": BLACK, "badge_at": (_edge, LY + 94),
+              "via": [(_edge, at("lamp:top-2")[1]), (_edge, at("lamp:bot-2")[1])]}
+# (name, column of the long legs, wire colour, relay)
+SIDES = [("LEFT", 29, LEFT, 5), ("RIGHT", 11, RIGHT, 6)]
+FRONT_LEDS, REAR_LEDS, FRONT_RES, REAR_RES, LINKS, LAMP_FEEDS = [], [], [], [], [], []
+for (_name, _c, _colour, _relay), _back in zip(SIDES, (589, 597)):
+    _x = at(f"lamp:a{_c}")[0]
+    FRONT_LEDS.append({"kind": "led", "joins": (f"lamp:e{_c}", f"lamp:e{_c - 2}"), "colour": AMBER, "badge_at": (_x + 28, LY + 62)})
+    REAR_LEDS.append({"kind": "led", "joins": (f"lamp:h{_c}", f"lamp:h{_c - 2}"), "colour": AMBER, "badge_at": (_x + 28, LY + 106)})
+    FRONT_RES.append({"kind": "resistor", "joins": (f"lamp:a{_c - 2}", f"lamp:top-{_c - 7}")})
+    REAR_RES.append({"kind": "resistor", "joins": (f"lamp:j{_c - 2}", f"lamp:bot-{_c - 7}")})
+    LINKS.append({"kind": "wire", "joins": (f"lamp:b{_c}", f"lamp:f{_c}"), "colour": _colour, "badge_at": (_x - 13, LY + 80),
+                  "via": [(_x - 13, at(f"lamp:b{_c}")[1]), (_x - 13, at(f"lamp:f{_c}")[1])]})
+    LAMP_FEEDS.append({"kind": "wire", "joins": (f"relay:NO{_relay}", f"lamp:a{_c}"), "colour": _colour,
+                       "badge_at": (at(f"relay:NO{_relay}")[0] + 40, _back), "via": [(at(f"relay:NO{_relay}")[0], _back), (_x, _back)]})
+LAMPS = FRONT_LEDS + REAR_LEDS + FRONT_RES + REAR_RES + LINKS
+LEFT_LAMPS, RIGHT_LAMPS = ([FRONT_LEDS[i], REAR_LEDS[i]] for i in (0, 1))
+
+ALL_DAY4 = _wired + BAR_SIGNALS
+_relays = ALL_DAY4 + TELL + TURN_SIGNALS + TURN_FEEDS
+_earths = _relays + [LAMP_EARTH, LAMP_RAILS]
+ALL_DAY5 = _earths + LAMPS + LAMP_FEEDS
+_day5 = {**_day4, "view": (-150, 1050), "tell": True, "turns": {5: "LEFT", 6: "RIGHT"}}
+_lampboard = {**_day5, "lamps": True}
+_going = {**_lampboard, "power": True, "relay_on": True, "key_on": True, "parts": ALL_DAY5}
+DAY5 = {
+    8: {**_day4, "tell": True, "title": "Step 8: the tell-tale", "parts": ALL_DAY4 + TELL, "fresh": TELL,
+        "numbered": ["Mega D7 to a48", "Green LED: long leg e48, short leg e46", "220 ohm resistor: b46 to the top EARTH − rail"],
+        "notes": ["It goes between the AUX2 button and the AUX2 lamp, on the main board."]},
+    20: {**_day5, "title": "Step 20: relays 5 and 6", "parts": _relays, "fresh": TURN_SIGNALS + TURN_FEEDS,
+         "numbered": ["Mega D44 to IN5: left, yellow", "Mega D45 to IN6: right, white",
+                      "BATT + rail to K5's middle screw, COM: red", "BATT + rail to K6's middle screw, COM: red"],
+         "notes": ["Both feeds come from BATT, the rail that's always live. Not from the IGN rail."]},
+    21: {**_lampboard, "title": "Step 21: earth the lamp board", "parts": _earths, "fresh": [LAMP_EARTH, LAMP_RAILS],
+         "numbered": ["Main board's bottom EARTH − rail to the lamp board's top − rail", "The lamp board's top − rail to its own bottom − rail"],
+         "notes": ["Same way round as the others: row a at the top, column 30 on the left. Nothing goes to either + rail."]},
+    22: {**_lampboard, "title": "Step 22: four lamps", "parts": _earths + LAMPS, "fresh": LAMPS, "badged": FRONT_LEDS + REAR_LEDS + LINKS,
+         "numbered": ["FRONT LEFT: long leg e29, short leg e27. Resistor a27 to the top − rail",
+                      "FRONT RIGHT: long leg e11, short leg e9. Resistor a9 to the top − rail",
+                      "REAR LEFT: long leg h29, short leg h27. Resistor j27 to the bottom − rail",
+                      "REAR RIGHT: long leg h11, short leg h9. Resistor j9 to the bottom − rail",
+                      "Front to rear, left: b29 to f29, yellow", "Front to rear, right: b11 to f11, white"],
+         "notes": ["All four resistors are 220 ohm: red, red, black, black, brown."]},
+    23: {**_lampboard, "title": "Step 23: feed the lamps", "parts": ALL_DAY5, "fresh": LAMP_FEEDS,
+         "numbered": ["K5's right-hand screw, NO, to a29: left, yellow", "K6's right-hand screw, NO, to a11: right, white"],
+         "notes": ["The front lamp gets it first, and the wire from step 22 carries it on to the rear."]},
+    25: {**_going, "title": "Step 25: indicating left", "turns_on": (5,), "lit": [BATT_LED, IGN_LED, TELL_LED, *LEFT_LAMPS],
+         "notes": ["Caught with the lamps lit. A third of a second later they're all dark, and relay 5's let go.",
+                   "Right is the same with relay 6. The tell-tale flashes for both."]},
+    27: {**_going, "title": "Step 27: hazards, with the key off", "turns_on": (5, 6), "relay_on": False, "key_on": False,
+         "lit": [BATT_LED, TELL_LED, *LEFT_LAMPS, *RIGHT_LAMPS],
+         "notes": ["Relay 1's off and the IGN rail is dead. Relays 5 and 6 are fed from BATT, so they don't care."]},
+    28: {**_going, "title": "Step 28: the lamp board's earth pulled out", "turns_on": (5, 6), "lit": [BATT_LED, IGN_LED, TELL_LED],
+         "pulled": LAMP_EARTH, "pulled_at": (577, 559),
+         "notes": ["Both relays click and the tell-tale flashes. Four dark lamps, one missing wire."]},
+    29: {**_going, "title": "Step 29: the wire to the rear lamp pulled out", "turns_on": (5,), "lit": [BATT_LED, IGN_LED, TELL_LED, FRONT_LEDS[0]],
+         "pulled": LINKS[0], "pulled_at": (LX + 10, LY + 80),
+         "notes": ["Front left still flashes, and so does the tell-tale. From the saddle you'd never know."]},
+}
+DAYS = {2: DAY2, 3: DAY3, 4: DAY4, 5: DAY5}
 STEPS = DAY2
 
 
@@ -518,9 +615,11 @@ def draw(number, day=2):
         body.append(re.sub(r"<svg ", f'<svg x="{MX}" y="{MY}" ', art, count=1))
     body += [breadboard(), module(s["power"])]
     if s.get("relay"):
-        body.append(relay_board(s.get("relay_on", False), s["power"]))
+        body.append(relay_board(s.get("relay_on", False), s["power"], s.get("turns", ()), s.get("turns_on", ())))
     if s.get("bars"):
         body.append(breadboard(HX, HY, HW, 30, 5, "bar:"))
+    if s.get("lamps"):
+        body.append(breadboard(LX, LY, HW, 30, 5, "lamp:"))
     if s.get("key"):
         body.append(key_switch(s.get("key_on", False)))
     order = {"button": 0, "led": 1, "resistor": 2, "wire": 3}
@@ -571,6 +670,15 @@ def draw(number, day=2):
             if signal in s["parts"] or CHAFED in s["parts"]:
                 x = CHAFED["joins"][1] if signal not in s["parts"] else f"bar:a{col}"
                 body.append(tag(at(x)[0], HY - 9, f"D{pin}", colour, "#000" if colour == WHITE else "#fff"))
+
+    if s.get("tell"):
+        body.append(tag(at("a47")[0], at("f47")[1] + 4, "TELL-TALE", "#444"))
+    if s.get("lamps"):
+        body.append(tag(at("lamp:a16")[0], LY + BH + 11, "EARTH −", "#2563c9"))
+        for (name, col, *_), front in zip(SIDES, FRONT_LEDS):
+            if front in s["parts"]:
+                x = at(f"lamp:a{col - 7}")[0]
+                body += [tag(x, LY + 76, f"FRONT {name}", "#444", size=7), tag(x, LY + 119, f"REAR {name}", "#444", size=7)]
 
     x0, w = s.get("view", (10, 730) if whole else (300, 440))
     y0 = s.get("top", 4) if whole else BY - 58
