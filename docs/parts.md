@@ -133,6 +133,19 @@ These are for after Day 14. The boards run at 3.3V and the Mega's signals are 5V
 | <img src="parts/pigtail.svg" width="180" alt="A small white six-pin plug with six coloured wires ending in bare metal"> | **SH1.0 6-pin pigtail cable** | 1 | [B](https://github.com/abuxton/mc-loom-sim/issues/22) | the round display's tiny connector |
 | <img src="parts/level-shifter.svg" width="150" alt="A small blue board with a row of pads for 3.3V and a row for 5V"> | **BSS138 4-channel level shifter** | 1, optional | [A](https://github.com/abuxton/mc-loom-sim/issues/21) | another way to join 5V and 3.3V. The resistors do the job without it |
 
+### The wish list
+
+I'm being good. For now.
+
+| Picture | Part | How many | When | What it plays |
+|---|---|---|---|---|
+| <img src="parts/head-unit.svg" width="180" alt="Toy motorcycle handlebars with two dials and a round headlight, sawn off below"> | **Cockpit off a [12V ride-on motorcycle](https://www.costway.co.uk/12v-electric-battery-powered-ride-on-motorcycle-with-training-wheels-black.html)**, preferably a broken one | 1 | after Day 8, if temptation wins | the handlebars I don't have |
+| <img src="parts/duck.svg" width="150" alt="A yellow rubber duck"> | **Rubber duck** | 1 | Day 11, fault-finding | sits on the handlebars I don't have. Senior diagnostics |
+
+- The toy runs at 12V. **None of that goes near a Mega pin.** Cut its own wiring off the switches first.
+- The duck needs no resistor and can't go in backwards.
+- Claude's my duck already, so the rubber one would only be a proxy.
+
 **Keep an eye on the 220 Ω resistors.** Eight are in use, and every new LED wants another. The kit has 120 resistors, but its packing list doesn't say how many of each, so count yours before Day 6.
 
 ## Appendix A: what I bought

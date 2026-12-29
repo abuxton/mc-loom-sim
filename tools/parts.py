@@ -152,6 +152,23 @@ def level_shifter():
     return rect(56, 14, 108, 92, "#1d5fa8", 3) + pads + names + chips + text(32, 34, "3.3V side", 9) + text(32, 94, "5V side", 9)
 
 
+def duck():
+    y, edge = "#ffd21f", 'stroke="#c99a00" stroke-width="1.6"'
+    return (f'<ellipse cx="106" cy="108" rx="62" ry="6" fill="#e6eef5"/><path d="M48,74 C40,60 42,54 50,52 C60,66 74,68 88,64 C104,60 150,58 162,78 C166,98 146,108 104,108 C66,108 50,96 48,74 Z" fill="{y}" {edge}/>'
+            + circle(138, 40, 25, y, edge) + rect(122, 56, 32, 14, y) + f'<path d="M84,78 C98,70 118,74 122,88 C108,98 90,94 84,78 Z" fill="#ffc400" {edge}/>'
+            + '<path d="M160,38 C172,34 184,38 186,43 C180,50 168,52 159,48 Z" fill="#f47b20" stroke="#b9540c" stroke-width="1.4"/>'
+            + circle(146, 33, 5, "#fff") + circle(147.5, 33, 2.8, "#111"))
+
+
+def head_unit():
+    grip = "".join(rect(x, y, 34, 12, DARK, 5, f'transform="rotate({a} {x + 17} {y + 6})"') for x, y, a in ((14, 40, 18), (172, 40, -18)))
+    saw = "".join(f"L{84 + i * 6.5:.1f},{116 if i % 2 else 109} " for i in range(9))
+    return (line("M38,50 C70,58 84,44 110,44 C136,44 150,58 182,50", "#8b9097", 6) + grip + f'<path d="M84,60 {saw}L136,60 Z" fill="#2b2f36"/>'
+            + '<path d="M66,58 C70,26 150,26 154,58 C150,86 70,86 66,58 Z" fill="#2b2f36" stroke="#111"/>' + circle(110, 62, 19, "#fff6c9", 'stroke="#999" stroke-width="3"')
+            + circle(96, 36, 8, "#fff", 'stroke="#111"') + line("M96,36 L100,31", "#d22", 1.6) + circle(124, 36, 8, "#fff", 'stroke="#111"') + line("M124,36 L120,31", "#d22", 1.6)
+            + circle(56, 66, 6, "#ffae00", 'stroke="#a56b00"') + circle(164, 66, 6, "#ffae00", 'stroke="#a56b00"') + text(178, 113, "cut here", 9, "#c22"))
+
+
 # name: (what it is, how to draw it, the part of the drawing to show)
 SMALL = (0, 0, 220, 120)
 PARTS = {
@@ -180,6 +197,8 @@ PARTS = {
     "potentiometer": ("10k potentiometer", pot, SMALL),
     "pn532": ("PN532 NFC and RFID board", pn532, SMALL),
     "imu": ("GY-521 motion sensor", imu, SMALL),
+    "head-unit": ("The front end of a toy motorcycle, sawn off", head_unit, SMALL),
+    "duck": ("Rubber duck", duck, SMALL),
     "round-dash": ("Waveshare round touch display", round_dash, SMALL),
     "pigtail": ("6-pin SH1.0 pigtail cable", pigtail, SMALL),
     "level-shifter": ("BSS138 4-channel level shifter", level_shifter, SMALL),
