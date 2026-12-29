@@ -6,7 +6,7 @@
 test:
 	@status=0; for t in test/sh/test_*.sh; do /bin/bash "$$t" || status=1; done; \
 	mkdir -p tmp && $(CXX) -std=c++11 -Wall -Wextra -Werror -o tmp/test_loom \
-	  test/cpp/test_loom.cpp $(addprefix firmware/loom/src/,ignition.cpp button.cpp input_command.cpp) && tmp/test_loom || status=1; \
+	  test/cpp/test_loom.cpp $(addprefix firmware/loom/src/,ignition.cpp button.cpp input_command.cpp indicators.cpp set_command.cpp) && tmp/test_loom || status=1; \
 	python3 -I -m unittest discover -s test/py -q || status=1; exit $$status
 
 lint:

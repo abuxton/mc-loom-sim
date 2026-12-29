@@ -5,8 +5,10 @@
 #include "../../firmware/loom/src/button.h"
 #include "../../firmware/loom/src/config.h"
 #include "../../firmware/loom/src/ignition.h"
+#include "../../firmware/loom/src/indicators.h"
 #include "../../firmware/loom/src/input_command.h"
 #include "../../firmware/loom/src/line_reader.h"
+#include "../../firmware/loom/src/set_command.h"
 
 static int passed = 0, failed = 0;
 #define CHECK(cond) \
@@ -197,6 +199,207 @@ static void everyInputHasItsOwnNameAndPin() {
   }
 }
 
+// Two real buttons working the indicators, a millisecond at a time, wired up as loom.ino does it.
+struct Bike {
+  Button left, right;
+  Indicators ind;
+  uint32_t t;
+  uint32_t cancelMs = 20000;
+  bool key = true;
+  int changes = 0;
+  bool wasLit = false;
+  int flashes = 0;                   // times the lamps have come on
+  explicit Bike(uint32_t start = 1000) : t(start) {}
+  void play(bool l, bool r, uint32_t ms) {
+    for (uint32_t i = 0; i < ms; i++, t++) {
+      Event le = left.update(l, t), re = right.update(r, t);
+      if (key) {
+        ind.button(Turn::Left, le, t, cancelMs);
+        ind.button(Turn::Right, re, t, cancelMs);
+      }
+      changes += ind.update(left.isDown(), right.isDown(), key, t);
+      bool lit = ind.leftLit(t) || ind.rightLit(t);
+      flashes += lit && !wasLit;
+      wasLit = lit;
+    }
+  }
+  void tapLeft() { play(true, false, 100); play(false, false, 100); }
+  void pressLeft() { play(true, false, 500); play(false, false, 100); }
+  void holdLeft() { play(true, false, 1200); play(false, false, 100); }
+  void bothFor(uint32_t ms) { play(true, true, ms + DEBOUNCE_MS); play(false, false, 200); }
+};
+
+static void flashesAtALegalRate() {
+  CHECK(60000 / FLASH_MS >= 60 && 60000 / FLASH_MS <= 120);
+  Bike b;
+  b.holdLeft();
+  uint32_t lit = 0;
+  for (uint32_t i = 0; i < FLASH_MS * 10; i++) { b.play(false, false, 1); lit += b.ind.leftLit(b.t); }
+  CHECK(lit == FLASH_ON_MS * 10);                    // on half the time
+  CHECK(!b.ind.rightLit(b.t));
+}
+
+static void lampComesOnTheMomentYouPress() {
+  Bike b;
+  b.play(true, false, DEBOUNCE_MS + 1);
+  CHECK(b.ind.turn() == Turn::Left);
+  CHECK(b.ind.leftLit(b.t));
+}
+
+static void tapIsThreeFlashes() {
+  Bike b;
+  b.tapLeft();
+  b.play(false, false, 10000);
+  CHECK(b.ind.turn() == Turn::Off);
+  CHECK(b.flashes == 3);
+  CHECK(b.changes == 2);                             // on, off
+}
+
+static void pressCancelsItselfAndHoldDoesNot() {
+  Bike p, h;
+  p.pressLeft();
+  uint32_t secs = 0;
+  CHECK(p.ind.secondsLeft(p.t, secs) && secs == 20);
+  p.play(false, false, 19000);
+  CHECK(p.ind.turn() == Turn::Left);
+  p.play(false, false, 1000);
+  CHECK(p.ind.turn() == Turn::Off);
+  h.holdLeft();
+  CHECK(!h.ind.secondsLeft(h.t, secs));
+  h.play(false, false, 120000);
+  CHECK(h.ind.turn() == Turn::Left);
+}
+
+static void withCancelOffATapStaysOn() {
+  Bike b;
+  b.cancelMs = 0;
+  b.tapLeft();
+  b.play(false, false, 120000);
+  CHECK(b.ind.turn() == Turn::Left);
+}
+
+static void sameSideAgainIsOff() {
+  void (Bike::*ways[])() = {&Bike::tapLeft, &Bike::pressLeft, &Bike::holdLeft};
+  for (auto way : ways) {
+    Bike b;
+    b.holdLeft();
+    b.play(false, false, 1000);
+    (b.*way)();
+    CHECK(b.ind.turn() == Turn::Off);                // however long you lean on it
+    b.play(false, false, 5000);
+    CHECK(b.ind.turn() == Turn::Off);
+  }
+}
+
+static void aQuickTapAfterSwitchingOffIsStillALaneChange() {
+  Bike b;                                            // on, off, on: the button calls the last one a double
+  b.holdLeft();
+  b.play(false, false, 1000);
+  b.tapLeft();
+  CHECK(b.ind.turn() == Turn::Off);
+  b.tapLeft();
+  CHECK(b.ind.turn() == Turn::Left);
+  b.play(false, false, 5000);
+  CHECK(b.ind.turn() == Turn::Off);
+}
+
+static void otherSideSwitchesOver() {
+  Bike b;
+  b.holdLeft();
+  b.play(false, true, 500);
+  CHECK(b.ind.turn() == Turn::Right);
+  CHECK(!b.ind.leftLit(b.t));
+  b.play(false, false, 30000);
+  CHECK(b.ind.turn() == Turn::Off);                  // the new side cancels, though the old one wouldn't
+}
+
+static void bothForTwoSecondsIsHazards() {
+  Bike b;
+  b.bothFor(HAZARD_MS - 50);
+  CHECK(b.ind.turn() == Turn::Off);                  // not long enough, and nothing left on by accident
+  b.bothFor(HAZARD_MS + 50);
+  CHECK(b.ind.turn() == Turn::Hazards);
+  b.play(false, false, 60000);
+  CHECK(b.ind.turn() == Turn::Hazards);              // no auto-cancel
+  bool apart = false;
+  for (uint32_t i = 0; i < FLASH_MS * 3; i++) { b.play(false, false, 1); apart |= b.ind.leftLit(b.t) != b.ind.rightLit(b.t); }
+  CHECK(!apart);
+  b.pressLeft();
+  CHECK(b.ind.turn() == Turn::Hazards);              // one button on its own does nothing
+  b.bothFor(5000);                                   // and it's once a go, not once every two seconds
+  CHECK(b.ind.turn() == Turn::Off);
+}
+
+static void sloppyThumbsStillGetHazards() {
+  Bike b;
+  b.play(true, false, 700);                          // left well before right
+  b.play(true, true, HAZARD_MS + 100);
+  CHECK(b.ind.turn() == Turn::Hazards);
+  b.play(false, true, 1500);                         // and let go one at a time
+  b.play(false, false, 200);
+  CHECK(b.ind.turn() == Turn::Hazards);
+  b.play(true, true, 500);
+  b.play(false, true, 300);                          // gave up, but right's still down
+  b.play(true, true, 1700);                          // left again: the two seconds start again
+  CHECK(b.ind.turn() == Turn::Hazards);
+}
+
+static void keyOffStopsIndicatorsButNotHazards() {
+  Bike b;
+  b.holdLeft();
+  b.key = false;
+  b.play(false, false, 10);
+  CHECK(b.ind.turn() == Turn::Off);
+  b.pressLeft();
+  CHECK(b.ind.turn() == Turn::Off);
+  b.bothFor(3000);
+  CHECK(b.ind.turn() == Turn::Off);                  // can't start them without the key
+  b.key = true;
+  b.bothFor(3000);
+  b.key = false;
+  b.play(false, false, 60000);
+  CHECK(b.ind.turn() == Turn::Hazards);
+  b.bothFor(3000);
+  CHECK(b.ind.turn() == Turn::Off);                  // but you can always stop them
+}
+
+static void keyTurnedOnWithAButtonHeldDoesNothing() {
+  Bike b;
+  b.key = false;
+  b.play(true, false, 500);
+  b.key = true;
+  b.play(true, false, 5000);
+  b.play(false, false, 100);
+  CHECK(b.ind.turn() == Turn::Off);
+}
+
+static void indicatorsSurviveMillisWrappingRound() {
+  Bike b(0xFFFFFFFFUL - 1000);
+  b.tapLeft();
+  b.play(false, false, 10000);
+  CHECK(b.flashes == 3 && b.ind.turn() == Turn::Off);
+  Bike h(0xFFFFFFFFUL - 1000);
+  h.bothFor(2500);
+  CHECK(h.ind.turn() == Turn::Hazards);
+}
+
+static void readsSetCancel() {
+  uint8_t s = 99;
+  CHECK(parseSetCancel("set cancel off", s) && s == 0);
+  CHECK(parseSetCancel("set cancel 10", s) && s == 10);
+  CHECK(parseSetCancel("set cancel 20", s) && s == 20);
+  CHECK(parseSetCancel("set  cancel  30", s) && s == 30);
+  const char *bad[] = {"set", "set cancel", "set cancel 15", "set cancel 0", "set cancel 100", "set cancel 10 20",
+                       "set cancel 1", "set cancels 10", "setcancel 10", "set cancel offf", "get", ""};
+  for (const char *line : bad) {
+    s = 99;
+    bool ok = parseSetCancel(line, s);
+    if (ok) printf("  accepted '%s'\n", line);
+    CHECK(!ok && s == 99);
+  }
+  CHECK(!cancelAllowed(255));                        // what a new Mega's EEPROM reads as
+}
+
 int main() {
   keyTurnsIgnitionOnAndOff();
   bouncyKeyDoesNotChatterTheRelay();
@@ -209,6 +412,20 @@ int main() {
   buttonSurvivesMillisWrappingRound();
   readsPressAndRelease();
   everyInputHasItsOwnNameAndPin();
+  flashesAtALegalRate();
+  lampComesOnTheMomentYouPress();
+  tapIsThreeFlashes();
+  pressCancelsItselfAndHoldDoesNot();
+  withCancelOffATapStaysOn();
+  sameSideAgainIsOff();
+  aQuickTapAfterSwitchingOffIsStillALaneChange();
+  otherSideSwitchesOver();
+  bothForTwoSecondsIsHazards();
+  sloppyThumbsStillGetHazards();
+  keyOffStopsIndicatorsButNotHazards();
+  keyTurnedOnWithAButtonHeldDoesNothing();
+  indicatorsSurviveMillisWrappingRound();
+  readsSetCancel();
   readsOneCommandPerLine();
   tooLongALineIsDroppedWhole();
   printf("test_loom.cpp: %d passed, %d failed\n", passed, failed);
