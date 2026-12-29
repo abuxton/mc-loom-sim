@@ -57,7 +57,6 @@ EOF
 assert_contains "$(cat day04/bench/bounce/bounce.ino)" "AUX2_BUTTON = 32" "bounce sketch watches AUX2"
 
 config="$(cat firmware/loom/src/config.h)"
-assert_contains "$config" 'LOOM_VERSION "day 4"' "firmware says day 4"
 assert_contains "$config" "TAP_MS = 250;" "tap time matches the design"
 assert_contains "$config" "HOLD_MS = 1000;" "hold time matches the design"
 assert_contains "$config" "DOUBLE_MS = 400;" "double time matches the design"

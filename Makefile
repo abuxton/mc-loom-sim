@@ -6,7 +6,7 @@
 test:
 	@status=0; for t in test/sh/test_*.sh; do /bin/bash "$$t" || status=1; done; \
 	mkdir -p tmp && $(CXX) -std=c++11 -Wall -Wextra -Werror -o tmp/test_loom \
-	  test/cpp/test_loom.cpp $(addprefix firmware/loom/src/,ignition.cpp button.cpp input_command.cpp) && tmp/test_loom || status=1; \
+	  test/cpp/test_loom.cpp $(addprefix firmware/loom/src/,ignition.cpp button.cpp input_command.cpp indicators.cpp set_command.cpp) && tmp/test_loom || status=1; \
 	python3 -I -m unittest discover -s test/py -q || status=1; exit $$status
 
 lint:
@@ -16,11 +16,12 @@ lint:
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-wiring.txt
 
-# Redraw every docs/wiring/dayNN.svg/.png from the dayNN.yaml files, and the breadboard pictures.
+# Redraw every docs/wiring/dayNN.svg/.png from the dayNN.yaml files, the breadboard pictures, and the parts.
 wiring:
 	@[ -x .venv/bin/wireviz ] || { echo "WireViz is not installed: run make venv"; exit 1; }
 	.venv/bin/python tools/wiring.py
 	.venv/bin/python tools/breadboard.py
+	.venv/bin/python tools/parts.py
 
 # Sample website (website/): restyled diagrams with hoverable wires, then a local preview.
 # Not deployed yet. Needs `make venv` plus: .venv/bin/pip install -r requirements-site.txt

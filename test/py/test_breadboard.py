@@ -15,16 +15,17 @@ def net(place):
     """Which strip of metal a hole belongs to."""
     if place.startswith(("mega:", "relay:", "key:")):
         return "relay:GND" if place == "relay:GND2" else "relay:VCC" if place == "relay:VCC2" else place
-    if place.startswith("bar:"):                       # the handlebar board: none of its rails are joined
-        row, col = bb.split(place[4:], 30)
-        return f"bar:{row}" if len(row) > 1 else f"bar:{col}{'top' if row in 'abcde' else 'bottom'}"
+    if place.startswith(("bar:", "lamp:")):            # the small boards: none of their rails are joined
+        board, hole = place.split(":")
+        row, col = bb.split(hole, 30)
+        return f"{board}:{row}" if len(row) > 1 else f"{board}:{col}{'top' if row in 'abcde' else 'bottom'}"
     row, col = bb.split(place)
     if len(row) > 1:
         return "EARTH" if row[-1] == "-" else {"top+": "BATT", "bot+": "IGN"}[row]
     return f"{col}{'top' if row in 'abcde' else 'bottom'}"
 
 
-def nets(step, pressed=False, day=2, relay=False, key=False, jumper=False):
+def nets(step, pressed=False, day=2, relay=False, key=False, jumper=False, turns=()):
     """Join nets through wires (and a pressed button). LEDs and resistors stay separate."""
     parent = {}
 
@@ -36,6 +37,7 @@ def nets(step, pressed=False, day=2, relay=False, key=False, jumper=False):
     s = bb.DAYS[day][step]
     # Inside the parts: relay 1 joins COM to NO when it's on and NC when it's off.
     inside = [("relay:COM1", "relay:NO1" if relay else "relay:NC1")]
+    inside += [(f"relay:COM{k}", f"relay:NO{k}" if k in turns else f"relay:NC{k}") for k in (5, 6)]
     inside += [("key:1", "key:2")] if key else []
     inside += [("relay:VCC", "relay:JD-VCC")] if jumper else []
     for a, b in inside if day > 2 else []:
@@ -257,6 +259,110 @@ class Day4Circuits(unittest.TestCase):
         inputs = re.search(r"INPUT_PINS\[INPUT_COUNT\] = \{(.*)\}", pins)[1].split(", ")
         self.assertEqual(inputs, [*(str(pin) for _, pin, _, _ in bb.BARS), bb.D32_WIRE["joins"][0][5:]])
         self.assertEqual(re.search(r"PIN_AUX2_OUT = (\d+)", pins)[1], bb.D6_WIRE["joins"][0][5:])
+
+
+class Day5Circuits(unittest.TestCase):
+    """The tell-tale, relays 5 and 6, and the lamp board, on top of Day 4's wiring."""
+
+    LAMPS = [*zip(bb.FRONT_LEDS, bb.FRONT_RES), *zip(bb.REAR_LEDS, bb.REAR_RES)]      # FL, FR, RL, RR
+
+    def n(self, step=25, **how):
+        return nets(step, day=5, **how)
+
+    def working(self, n):
+        """Which lamps have both a live feed from BATT and a way home?"""
+        out = []
+        for name, (led, res) in zip(("FL", "FR", "RL", "RR"), self.LAMPS):
+            long, short = led["joins"]
+            self.assertEqual(n(short), n(res["joins"][0]), name)
+            self.assertNotEqual(n(long), n(short), name)
+            if n(long) == n("BATT") and n(res["joins"][1]) == n("EARTH"):
+                out.append(name)
+        return out
+
+    def test_each_relay_lights_its_own_side(self):
+        self.assertEqual(self.working(self.n()), [])
+        self.assertEqual(self.working(self.n(turns=(5,))), ["FL", "RL"])
+        self.assertEqual(self.working(self.n(turns=(6,))), ["FR", "RR"])
+
+    def test_hazards_work_with_the_key_and_relay_1_off(self):
+        n = self.n(27, turns=(5, 6), relay=False, key=False)
+        self.assertEqual(self.working(n), ["FL", "FR", "RL", "RR"])
+        self.assertNotEqual(n("IGN"), n("BATT"))
+
+    def test_step_28_kills_every_lamp_but_not_the_relays(self):
+        n = self.n(28, turns=(5, 6))
+        self.assertEqual(self.working(n), [])
+        self.assertEqual(n("relay:JD-VCC"), n("BATT"))
+        self.assertEqual(n("relay:GND"), n("EARTH"))
+
+    def test_step_29_kills_only_the_rear_left(self):
+        self.assertEqual(self.working(self.n(29, turns=(5, 6))), ["FL", "FR", "RR"])
+
+    def test_tell_tale_runs_from_d7_to_the_mega_ground(self):
+        for step in bb.DAY5:
+            n = self.n(step)
+            long, short = bb.TELL_LED["joins"]
+            self.assertEqual(n(long), n("mega:7"), step)
+            self.assertEqual(n(short), n(bb.TELL_RES["joins"][0]), step)
+            self.assertEqual(n(bb.TELL_RES["joins"][1]), n("mega:GND"), step)
+            self.assertNotEqual(n(long), n(short), step)
+
+    def test_signals_reach_the_right_relays(self):
+        n = self.n()
+        self.assertEqual(n("relay:IN5"), n("mega:44"))
+        self.assertEqual(n("relay:IN6"), n("mega:45"))
+        self.assertEqual(n("relay:IN1"), n("mega:40"))
+
+    def test_earlier_days_still_work(self):
+        n = self.n(pressed=True, relay=True, key=True)
+        for _, pin, _, _ in bb.BARS:
+            self.assertEqual(n(f"mega:{pin}"), n("mega:GND"), pin)
+        self.assertEqual(n("IGN"), n("BATT"))
+        self.assertEqual(n("mega:22"), n("mega:5V"))
+
+    def test_nothing_shorts_a_supply_or_feeds_a_pin(self):
+        for step in bb.DAY5:
+            n = self.n(step, pressed=True, relay=True, key=True, turns=(5, 6))
+            self.assertEqual(len({n("BATT"), n("mega:5V"), n("EARTH")}), 3, step)
+            for pin in (7, 44, 45):
+                self.assertNotIn(n(f"mega:{pin}"), (n("BATT"), n("mega:5V"), n("EARTH")), (step, pin))
+
+    def test_every_led_has_its_own_220_ohm_resistor(self):
+        starts = [res["joins"][0] for _, res in self.LAMPS]
+        self.assertEqual(len({net(s) for s in starts}), 4)
+        for _, res in self.LAMPS:
+            self.assertNotIn("bands", res)             # 220 is what the picture draws unless told
+
+    def test_red_is_power_and_black_is_earth(self):
+        n = self.n()
+        for part in bb.ALL_DAY5[len(bb.ALL_DAY4):]:
+            if part["kind"] != "wire":
+                continue
+            self.assertEqual(part["colour"] == bb.RED, n(part["joins"][0]) == n("BATT"), part["joins"])
+            self.assertEqual(part["colour"] == bb.BLACK, n(part["joins"][0]) == n("EARTH"), part["joins"])
+
+    def test_breakout_wires_keep_out_of_each_others_way(self):
+        lanes = []
+        for part in bb.ALL_DAY5:
+            if part["joins"][0].startswith("mega:"):
+                (_, y), (x, _), (_, turn) = bb.on_breakout(part)[:3]
+                for x2, lo, hi in lanes:
+                    if min(y, turn) < hi and lo < max(y, turn):
+                        self.assertGreater(abs(x - x2), 4, part["joins"])
+                lanes.append((x, min(y, turn), max(y, turn)))
+
+    def test_no_two_ends_share_a_hole(self):
+        for step, s in bb.DAY5.items():
+            ends = [j for p in s["parts"] for j in p["joins"]]
+            self.assertEqual(len(ends), len(set(ends)), step)
+
+    def test_pins_match_the_firmware(self):
+        with open(os.path.join(DAY02, "..", "firmware", "loom", "src", "pins.h"), encoding="utf-8") as f:
+            pins = f.read()
+        relays = re.search(r"RELAY_PINS\[RELAY_COUNT\] = \{(.*)\}", pins)[1].split(", ")
+        self.assertEqual([relays[4], relays[5]], [w["joins"][0][5:] for w in bb.TURN_SIGNALS])
+        self.assertEqual(re.search(r"PIN_TELL_TURN = (\d+)", pins)[1], bb.TELL_WIRE["joins"][0][5:])
 
 
 if __name__ == "__main__":

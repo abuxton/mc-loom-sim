@@ -25,7 +25,7 @@ So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LED
 | Waveshare ESP32-S3 1.28" round touch LCD *(extensions)* | A round TFT dash, and a tip-over sensor from its motion sensor |
 | Arduino Nano ESP32 *(extensions)* | A second module on the bike's "bus", and a phone proximity key |
 
-Every pin is listed in the [pin map](docs/wiring/pin-map.md).
+There's a picture of every part, and which day needs it, in the [parts list](docs/parts.md). Every pin is listed in the [pin map](docs/wiring/pin-map.md).
 
 ## Wiring diagrams
 
@@ -42,6 +42,7 @@ make wiring    # redraw every day
 | 2 | [Battery, earth, first button and lamp](docs/wiring/day02.svg) |
 | 3 | [Key, relay board and the ignition rail](docs/wiring/day03.svg) |
 | 4 | [Handlebar buttons](docs/wiring/day04.svg) |
+| 5 | [Indicators, hazards and the lamp board](docs/wiring/day05.svg) |
 
 ## The days
 
@@ -51,7 +52,7 @@ make wiring    # redraw every day
 | [2](day02/README.md) | Bench, power and earth |
 | [3](day03/README.md) | Controller skeleton, ignition lock, relays |
 | [4](day04/README.md) | Handlebar controls |
-| 5 | Indicators and hazards |
+| [5](day05/README.md) | Indicators and hazards |
 | 6 | Lights |
 | 7 | Brake and horn |
 | 8 | Starter, stand and kill |

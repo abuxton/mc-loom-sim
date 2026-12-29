@@ -23,6 +23,8 @@ eggs/
 lib/
 lib64/
 parts/
+# ...but these are the pictures in the parts list
+!docs/parts/
 sdist/
 var/
 wheels/
