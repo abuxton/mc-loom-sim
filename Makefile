@@ -38,3 +38,8 @@ site-diagrams:
 
 site-serve:
 	.venv/bin/mkdocs serve -f website/mkdocs.yml
+
+# The website: index.html and a page for each day, made from the lessons. See web/README.md.
+.PHONY: site
+site:
+	python3 web/build.py

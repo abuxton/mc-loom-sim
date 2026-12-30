@@ -1,0 +1,126 @@
+/* Shared lesson stylesheet, copied from abuxton/dojo (common/teach/assets/style.css).
+   Keep it the same as the dojo: what only these pages need is in lesson.css. */
+:root {
+  --ink: #1d1d1b;
+  --muted: #6b6b66;
+  --paper: #fffdf8;
+  --rule: #e4e0d6;
+  --accent: #b3261e;
+  --accent-soft: #fbeae8;
+  --ok: #2e7d32;
+  --ok-soft: #e8f3e8;
+  --code-bg: #f4f1ea;
+  --measure: 40rem;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.55;
+}
+
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+}
+
+header.lesson { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; }
+header.lesson .kicker {
+  font: 600 0.75rem/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1 { font-size: 2rem; line-height: 1.2; margin: 0.4rem 0 0.6rem; font-weight: 600; }
+h2 { font-size: 1.3rem; margin: 2.5rem 0 0.5rem; font-weight: 600; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.4rem; }
+.lede { font-size: 1.15rem; color: var(--muted); margin-top: 0; }
+
+a { color: var(--accent); text-underline-offset: 2px; }
+sup.cite a { text-decoration: none; font-size: 0.75em; }
+
+code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.82rem; }
+:not(pre) > code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+pre {
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent);
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin: 1rem 0; }
+th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: system-ui, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+
+.note, .warn, .win, .ask {
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+  margin: 1.2rem 0;
+  font-size: 0.95rem;
+}
+.note { background: var(--code-bg); }
+.warn { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+.win  { background: var(--ok-soft); border-left: 3px solid var(--ok); }
+.ask  { border: 1px dashed var(--muted); }
+
+ol.steps li { margin-bottom: 0.6rem; }
+
+/* Quiz component (assets/quiz.js) */
+.quiz { margin: 1.5rem 0; }
+.quiz fieldset { border: 1px solid var(--rule); border-radius: 4px; margin: 0 0 1rem; padding: 0.8rem 1rem; }
+.quiz legend { font-weight: 600; padding: 0 0.3rem; }
+.quiz label { display: block; padding: 0.25rem 0; cursor: pointer; }
+.quiz .feedback { font: 0.85rem/1.4 system-ui, sans-serif; margin-top: 0.4rem; min-height: 1.2em; }
+.quiz .feedback.right { color: var(--ok); }
+.quiz .feedback.wrong { color: var(--accent); }
+
+nav.course {
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  padding-top: 1rem;
+  font: 0.85rem/1.6 system-ui, sans-serif;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Reference sheets: denser, print-first */
+body.reference main { max-width: 52rem; }
+body.reference h2 { margin-top: 1.6rem; border-bottom: 1px solid var(--rule); }
+dl.glossary dt { font-weight: 600; margin-top: 0.8rem; }
+dl.glossary dd { margin: 0.1rem 0 0 1.2rem; }
+
+@media print {
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  main { max-width: none; padding: 0; }
+  .quiz, nav.course, .ask { display: none; }
+  pre { border-left-width: 2px; white-space: pre-wrap; }
+  a { color: inherit; }
+  h2 { break-after: avoid; }
+  pre, table, dl { break-inside: avoid; }
+}
+
+/* Umbrella board (index.html, built by common/teach/build_board.py) */
+body.board main { max-width: 64rem; }
+.board-group { margin-top: 2.5rem; }
+.board-group > h2 { border-bottom: 1px solid var(--rule); padding-bottom: 0.3rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.card { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem 0.8rem; background: #fff; }
+.card h3 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+.card h3 a { text-decoration: none; }
+.card p.summary { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.92rem; }
+.card ol { margin: 0; padding-left: 1.4rem; font-size: 0.9rem; }
+.card ol li { margin: 0.15rem 0; }
+.card .meta { font: 0.75rem/1.4 system-ui, sans-serif; color: var(--muted); margin-top: 0.7rem; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.badge { font: 600 0.65rem/1 system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.35rem; border-radius: 3px; background: var(--code-bg); color: var(--muted); }
+.badge.draft { background: #fff4d6; color: #8a5a00; }
+@media print { .cards { display: block; } .card { break-inside: avoid; margin-bottom: 0.8rem; } }
