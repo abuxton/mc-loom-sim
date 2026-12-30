@@ -146,6 +146,20 @@ The buttons are `left`, `right`, `light`, `start`, `horn` and `aux2`.
 
 ![LEFT's signal wire moved from the button to the handlebar board's minus rail](../docs/wiring/day04-step28.svg)
 
+## Try it without the bench
+
+Run `make sim`, then open one of these from `tmp/sim/` in [Velxio](https://velxio.dev), a simulator that runs in the browser. [How to open it](../README.md#virtual-benches) is in the main README.
+
+| File | What's on the Mega |
+|---|---|
+| `day04-loom.zip` | the controller, as it was at the end of Day 4 |
+
+Slide the key across first, then press and hold the buttons with the mouse and watch the serial monitor. The console commands work as well.
+
+**There's no bounce.** Velxio's buttons make contact once, cleanly, so there's no file for the `bounce` sketch. That half of today needs a real button.
+
+The handlebars get a full-size breadboard, because Velxio hasn't got a half-size one. Only columns 1 to 30 are used. Both faults in the table above can be tried here.
+
 ## Somewhere to put it all
 
 I started on a really useful box lid, with the Mega, breadboards, relay board and key all on it, so the lot moves in one go. It's since gone onto a repair mat with compartments for the parts. Anything flat with a lip would do.

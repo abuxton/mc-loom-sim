@@ -273,6 +273,35 @@ Two ESP32 boards join the model as extra *modules* on the bike, alongside the Me
 
 The order can change. Each extension gets its own plan (`docs/superpowers/plans/`) and task issues when it's reached, as the days do.
 
+## 8b. Virtual benches (added 2026-12-30)
+
+Each day has a virtual version of its bench that opens in [Velxio](https://velxio.dev). Days 1 to 5 were made together. **From Day 6 on, a day's virtual bench is made with the rest of that day's material, not ahead of it.** The same goes for the extensions.
+
+### What each new day adds
+- The day's last wiring step in `WIRED`, and its sketches in `SKETCHES`, in `tools/sim.py`. The circuit comes from `tools/breadboard.py`, so new wiring is only written once.
+- A stand-in for any part Velxio hasn't got, and a line in the README saying so.
+- Tests in `test/py/test_sim.py`: the lamps that should light, and each fault in the day's "Breaking it on purpose" table.
+- A "Try it without the bench" section in the day's README.
+- A run through in Velxio before the day is finished, with the faults first.
+
+### Rules
+- **Batteries, not Velxio's power supply.** Velxio joins any part's `GND` or `VSS` pin to earth without a wire, which hides an earth fault. The supply does it, and so do the LCD and the potentiometer.
+- Velxio's code is AGPL-3.0 and this repo is public domain. Our own circuit files are fine here. Its code and artwork are not.
+
+### What's coming
+
+| Day or extension | What to plan for |
+|---|---|
+| 6, 7 | Relays 3, 4, 7 and 8 on the made-up relay board. The buzzer's there |
+| 8 | No DC motor in Velxio, so an LED plays the starter |
+| 9 | The LCD and its potentiometer both earth themselves, so keep them out of any earth-fault exercise |
+| 10, 11 | Lamp sensing needs real voltages at A0 to A5, on 4.5V batteries. The drills can be deleted wires |
+| 12 | No PN532. A custom chip, or keep the key |
+| 13 | The MPU6050's there. Check its `GND` pin against the rule above |
+| 14 | Nothing new |
+| Ext A, D, E | Two boards in one circuit. The `.zip` import only brings in the first, so the second is added by hand and the project saved in Velxio's own format. Bluetooth and ESP-NOW need checking first |
+| Ext B, C | Check whether Velxio has the round Waveshare board and its motion sensor before planning a bench |
+
 ## 9. Repo layout
 
 ```
@@ -286,6 +315,7 @@ firmware/loom/src/         one .h/.cpp per module (pins, inputs, ignition, indic
                            starter, display, faults, console, settings, rfid, alarm)
 test/                      host-side unit tests of the pure logic (make test, clang++)
 dayNN/README.md, dayNN/teach.sh, dayNN/bench/<sketch>/
+dayNN/sim/diagram.json      the day's virtual bench, made by `make sim` (§8b)
 ext/<name>/                ESP32 sketches and lessons for the optional extensions (§8a)
 docs/wiring/               per-day wiring tables + ASCII diagrams; full pin map
 docs/superpowers/specs/    this document

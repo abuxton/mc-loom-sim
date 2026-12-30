@@ -1,0 +1,1131 @@
+{
+  "version": 1,
+  "author": "mc-loom-sim",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-mega",
+      "id": "mega",
+      "top": 40,
+      "left": 200,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "main",
+      "top": 330,
+      "left": 200,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "bar",
+      "top": 60,
+      "left": 900,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "lamp",
+      "top": 890,
+      "left": 900,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-battery-aa",
+      "id": "aa1",
+      "top": 330,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-battery-aa",
+      "id": "aa2",
+      "top": 330,
+      "left": 80,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-battery-aa",
+      "id": "aa3",
+      "top": 330,
+      "left": 140,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "relays",
+      "top": 890,
+      "left": 200,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1-light",
+      "top": 1057.1,
+      "left": 247.6,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "in1-light",
+      "top": 959.2,
+      "left": 237.6,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1-base",
+      "top": 1018.8,
+      "left": 302.6,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-bjt-2n3906",
+      "id": "q1",
+      "top": 790,
+      "left": 252.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay",
+      "id": "relay1",
+      "top": 660,
+      "left": 252.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r5-light",
+      "top": 1057.1,
+      "left": 434.8,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "in5-light",
+      "top": 959.2,
+      "left": 429.6,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r5-base",
+      "top": 1018.8,
+      "left": 494.6,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-bjt-2n3906",
+      "id": "q5",
+      "top": 790,
+      "left": 444.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay",
+      "id": "relay5",
+      "top": 660,
+      "left": 444.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r6-light",
+      "top": 1057.1,
+      "left": 626.8,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "in6-light",
+      "top": 959.2,
+      "left": 621.6,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r6-base",
+      "top": 1018.8,
+      "left": 686.6,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "wokwi-bjt-2n3906",
+      "id": "q6",
+      "top": 790,
+      "left": 636.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay",
+      "id": "relay6",
+      "top": 660,
+      "left": 636.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "key",
+      "top": 390,
+      "left": 880,
+      "attrs": {
+        "value": "0"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "battery-lamp",
+      "top": 366.4,
+      "left": 444.2,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 353.2,
+      "left": 401.2,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "AUX2",
+      "top": 419.3,
+      "left": 680.6,
+      "attrs": {
+        "color": "green",
+        "label": "AUX2"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "aux2-lamp",
+      "top": 366.4,
+      "left": 578.6,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 353.2,
+      "left": 535.6,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ignition-lamp",
+      "top": 414.4,
+      "left": 501.8,
+      "attrs": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 492.4,
+      "left": 458.8,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r4",
+      "top": 401.2,
+      "left": 742.0,
+      "attrs": {
+        "value": "10000"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "LEFT",
+      "top": 149.3,
+      "left": 1159.8,
+      "attrs": {
+        "color": "yellow",
+        "label": "LEFT"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "RIGHT",
+      "top": 149.3,
+      "left": 1102.2,
+      "attrs": {
+        "color": "blue",
+        "label": "RIGHT"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "LIGHT",
+      "top": 149.3,
+      "left": 1044.6,
+      "attrs": {
+        "color": "black",
+        "label": "LIGHT"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "START",
+      "top": 149.3,
+      "left": 987.0,
+      "attrs": {
+        "color": "green",
+        "label": "START"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "HORN",
+      "top": 149.3,
+      "left": 929.4,
+      "attrs": {
+        "color": "red",
+        "label": "HORN"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "tell-tale",
+      "top": 366.4,
+      "left": 636.2,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r5",
+      "top": 358.0,
+      "left": 612.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "front-left",
+      "top": 926.4,
+      "left": 1153.8,
+      "attrs": {
+        "color": "orange"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "front-right",
+      "top": 926.4,
+      "left": 981.0,
+      "attrs": {
+        "color": "orange"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "rear-left",
+      "top": 974.4,
+      "left": 1153.8,
+      "attrs": {
+        "color": "orange"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "rear-right",
+      "top": 974.4,
+      "left": 981.0,
+      "attrs": {
+        "color": "orange"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r6",
+      "top": 913.1,
+      "left": 1115.6,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r7",
+      "top": 913.1,
+      "left": 942.8,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r8",
+      "top": 1052.3,
+      "left": 1115.6,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r9",
+      "top": 1052.3,
+      "left": 942.8,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "aa1:−",
+      "main:tn.1",
+      "#222",
+      []
+    ],
+    [
+      "aa1:+",
+      "aa2:−",
+      "#d22",
+      []
+    ],
+    [
+      "aa2:+",
+      "aa3:−",
+      "#d22",
+      []
+    ],
+    [
+      "aa3:+",
+      "main:tp.1",
+      "#d22",
+      []
+    ],
+    [
+      "main:tn.2",
+      "main:bn.2",
+      "#222",
+      []
+    ],
+    [
+      "r1-light:1",
+      "relays:bp.6",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1-light:2",
+      "relays:6b.j",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "in1-light:A",
+      "relays:6b.g",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "in1-light:C",
+      "relays:7b.g",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1-base:1",
+      "relays:7b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1-base:2",
+      "relays:8b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "q1:B",
+      "relays:8b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "q1:E",
+      "relays:tp.6",
+      "#d22",
+      []
+    ],
+    [
+      "q1:C",
+      "relay1:COIL+",
+      "#d22",
+      []
+    ],
+    [
+      "relay1:COIL-",
+      "relays:tn.6",
+      "#222",
+      []
+    ],
+    [
+      "r5-light:1",
+      "relays:bp.22",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r5-light:2",
+      "relays:26b.j",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "in5-light:A",
+      "relays:26b.g",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "in5-light:C",
+      "relays:27b.g",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r5-base:1",
+      "relays:27b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r5-base:2",
+      "relays:28b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "q5:B",
+      "relays:28b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "q5:E",
+      "relays:tp.22",
+      "#d22",
+      []
+    ],
+    [
+      "q5:C",
+      "relay5:COIL+",
+      "#d22",
+      []
+    ],
+    [
+      "relay5:COIL-",
+      "relays:tn.22",
+      "#222",
+      []
+    ],
+    [
+      "r6-light:1",
+      "relays:bp.39",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r6-light:2",
+      "relays:46b.j",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "in6-light:A",
+      "relays:46b.g",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "in6-light:C",
+      "relays:47b.g",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r6-base:1",
+      "relays:47b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r6-base:2",
+      "relays:48b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "q6:B",
+      "relays:48b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "q6:E",
+      "relays:tp.39",
+      "#d22",
+      []
+    ],
+    [
+      "q6:C",
+      "relay6:COIL+",
+      "#d22",
+      []
+    ],
+    [
+      "relay6:COIL-",
+      "relays:tn.39",
+      "#222",
+      []
+    ],
+    [
+      "main:tp.23",
+      "main:28t.a",
+      "#d22",
+      []
+    ],
+    [
+      "battery-lamp:A",
+      "main:28t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "battery-lamp:C",
+      "main:26t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1:2",
+      "main:26t.a",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1:1",
+      "main:tn.16",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "mega:GND.4",
+      "main:tn.48",
+      "#222",
+      []
+    ],
+    [
+      "mega:32",
+      "main:52t.a",
+      "#e0b000",
+      []
+    ],
+    [
+      "AUX2:1.r",
+      "main:52t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "AUX2:2.l",
+      "main:50b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "main:50b.j",
+      "main:bn.41",
+      "#222",
+      []
+    ],
+    [
+      "mega:6",
+      "main:42t.a",
+      "#ee7a10",
+      []
+    ],
+    [
+      "aux2-lamp:A",
+      "main:42t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "aux2-lamp:C",
+      "main:40t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r2:2",
+      "main:40t.a",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r2:1",
+      "main:tn.28",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "main:tp.49",
+      "relays:tp.1",
+      "#d22",
+      []
+    ],
+    [
+      "main:bn.11",
+      "relays:tn.1",
+      "#222",
+      []
+    ],
+    [
+      "mega:5V",
+      "main:63t.a",
+      "#d1478c",
+      []
+    ],
+    [
+      "main:63t.b",
+      "relays:bp.1",
+      "#d1478c",
+      []
+    ],
+    [
+      "mega:40",
+      "relays:7b.j",
+      "#7c3aed",
+      []
+    ],
+    [
+      "main:tp.50",
+      "relay1:COM",
+      "#d22",
+      []
+    ],
+    [
+      "relay1:NO",
+      "main:bp.48",
+      "#ee7a10",
+      []
+    ],
+    [
+      "main:bp.28",
+      "main:34b.j",
+      "#ee7a10",
+      []
+    ],
+    [
+      "ignition-lamp:A",
+      "main:34b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "ignition-lamp:C",
+      "main:32b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r3:2",
+      "main:32b.j",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r3:1",
+      "main:bn.21",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "mega:22",
+      "main:61t.a",
+      "#0891b2",
+      []
+    ],
+    [
+      "key:3",
+      "main:63t.c",
+      "#d22",
+      []
+    ],
+    [
+      "key:2",
+      "main:61t.e",
+      "#222",
+      []
+    ],
+    [
+      "r4:2",
+      "main:61t.d",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r4:1",
+      "main:57t.d",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "main:57t.a",
+      "main:tn.47",
+      "#222",
+      []
+    ],
+    [
+      "main:tn.13",
+      "bar:bn.25",
+      "#222",
+      []
+    ],
+    [
+      "LEFT:1.r",
+      "bar:29t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "LEFT:2.l",
+      "bar:27b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "RIGHT:1.r",
+      "bar:23t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "RIGHT:2.l",
+      "bar:21b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "LIGHT:1.r",
+      "bar:17t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "LIGHT:2.l",
+      "bar:15b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "START:1.r",
+      "bar:11t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "START:2.l",
+      "bar:9b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "HORN:1.r",
+      "bar:5t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "HORN:2.l",
+      "bar:3b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "bar:27b.j",
+      "bar:bn.22",
+      "#e0b000",
+      []
+    ],
+    [
+      "bar:21b.j",
+      "bar:bn.17",
+      "#fdfdfd",
+      []
+    ],
+    [
+      "bar:15b.j",
+      "bar:bn.12",
+      "#159a6c",
+      []
+    ],
+    [
+      "bar:9b.j",
+      "bar:bn.7",
+      "#777",
+      []
+    ],
+    [
+      "bar:3b.j",
+      "bar:bn.2",
+      "#ee7a10",
+      []
+    ],
+    [
+      "mega:23",
+      "bar:29t.a",
+      "#e0b000",
+      []
+    ],
+    [
+      "mega:24",
+      "bar:23t.a",
+      "#fdfdfd",
+      []
+    ],
+    [
+      "mega:25",
+      "bar:17t.a",
+      "#159a6c",
+      []
+    ],
+    [
+      "mega:26",
+      "bar:11t.a",
+      "#777",
+      []
+    ],
+    [
+      "mega:27",
+      "bar:5t.a",
+      "#ee7a10",
+      []
+    ],
+    [
+      "mega:7",
+      "main:48t.a",
+      "#159a6c",
+      []
+    ],
+    [
+      "tell-tale:A",
+      "main:48t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "tell-tale:C",
+      "main:46t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r5:2",
+      "main:46t.b",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r5:1",
+      "main:tn.36",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "mega:44",
+      "relays:27b.j",
+      "#e0b000",
+      []
+    ],
+    [
+      "mega:45",
+      "relays:47b.j",
+      "#fdfdfd",
+      []
+    ],
+    [
+      "main:tp.11",
+      "relay5:COM",
+      "#d22",
+      []
+    ],
+    [
+      "main:tp.12",
+      "relay6:COM",
+      "#d22",
+      []
+    ],
+    [
+      "main:bn.12",
+      "lamp:tn.25",
+      "#222",
+      []
+    ],
+    [
+      "lamp:tn.1",
+      "lamp:bn.1",
+      "#222",
+      []
+    ],
+    [
+      "front-left:A",
+      "lamp:29t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "front-left:C",
+      "lamp:27t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "front-right:A",
+      "lamp:11t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "front-right:C",
+      "lamp:9t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "rear-left:A",
+      "lamp:29b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "rear-left:C",
+      "lamp:27b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "rear-right:A",
+      "lamp:11b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "rear-right:C",
+      "lamp:9b.h",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r6:2",
+      "lamp:27t.a",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r6:1",
+      "lamp:tn.18",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r7:2",
+      "lamp:9t.a",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r7:1",
+      "lamp:tn.3",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r8:2",
+      "lamp:27b.j",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r8:1",
+      "lamp:bn.18",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r9:2",
+      "lamp:9b.j",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r9:1",
+      "lamp:bn.3",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "lamp:29t.b",
+      "lamp:29b.f",
+      "#e0b000",
+      []
+    ],
+    [
+      "lamp:11t.b",
+      "lamp:11b.f",
+      "#fdfdfd",
+      []
+    ],
+    [
+      "relay5:NO",
+      "lamp:29t.a",
+      "#e0b000",
+      []
+    ],
+    [
+      "relay6:NO",
+      "lamp:11t.a",
+      "#fdfdfd",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

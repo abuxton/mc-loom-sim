@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "author": "mc-loom-sim",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-mega",
+      "id": "mega",
+      "top": 40,
+      "left": 200,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard",
+      "id": "main",
+      "top": 330,
+      "left": 200,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-battery-aa",
+      "id": "aa1",
+      "top": 330,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-battery-aa",
+      "id": "aa2",
+      "top": 330,
+      "left": 80,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-battery-aa",
+      "id": "aa3",
+      "top": 330,
+      "left": 140,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "battery-lamp",
+      "top": 366.4,
+      "left": 444.2,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 353.2,
+      "left": 401.2,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "AUX2",
+      "top": 419.3,
+      "left": 680.6,
+      "attrs": {
+        "color": "green",
+        "label": "AUX2"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "aux2-lamp",
+      "top": 366.4,
+      "left": 578.6,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 353.2,
+      "left": 535.6,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "aa1:−",
+      "main:tn.1",
+      "#222",
+      []
+    ],
+    [
+      "aa1:+",
+      "aa2:−",
+      "#d22",
+      []
+    ],
+    [
+      "aa2:+",
+      "aa3:−",
+      "#d22",
+      []
+    ],
+    [
+      "aa3:+",
+      "main:tp.1",
+      "#d22",
+      []
+    ],
+    [
+      "main:tn.2",
+      "main:bn.2",
+      "#222",
+      []
+    ],
+    [
+      "main:tp.23",
+      "main:28t.a",
+      "#d22",
+      []
+    ],
+    [
+      "battery-lamp:A",
+      "main:28t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "battery-lamp:C",
+      "main:26t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1:2",
+      "main:26t.a",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r1:1",
+      "main:tn.16",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "mega:GND.4",
+      "main:tn.48",
+      "#222",
+      []
+    ],
+    [
+      "mega:32",
+      "main:52t.a",
+      "#e0b000",
+      []
+    ],
+    [
+      "AUX2:1.r",
+      "main:52t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "AUX2:2.l",
+      "main:50b.f",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "main:50b.j",
+      "main:bn.41",
+      "#222",
+      []
+    ],
+    [
+      "mega:6",
+      "main:42t.a",
+      "#ee7a10",
+      []
+    ],
+    [
+      "aux2-lamp:A",
+      "main:42t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "aux2-lamp:C",
+      "main:40t.e",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r2:2",
+      "main:40t.a",
+      "#8a8a8a",
+      []
+    ],
+    [
+      "r2:1",
+      "main:tn.28",
+      "#8a8a8a",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

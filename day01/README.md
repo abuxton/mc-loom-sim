@@ -102,6 +102,17 @@ Subtracting, rather than comparing with a time in the future, keeps it working w
 
 `hello` reads characters into a 64-character buffer until it sees Enter, then prints `you said: …`. Anything longer is cut short rather than running off the end of the buffer. It doesn't use Arduino's `String` class, because on a board with 8 KB of RAM a fixed buffer is the safer habit.
 
+## Try it without the bench
+
+Run `make sim`, then open one of these from `tmp/sim/` in [Velxio](https://velxio.dev), a simulator that runs in the browser. [How to open it](../README.md#virtual-benches) is in the main README.
+
+| File | What's on the Mega |
+|---|---|
+| `day01-flasher.zip` | the 90-a-minute blink |
+| `day01-hello.zip` | the one that talks back |
+
+There's only the Mega, because that's all there is today. The Mac setup can't be simulated, so the kit check, `arduino-cli` and the port are still yours to do.
+
 ## Things that tripped me up
 
 _To fill in after doing the day._
