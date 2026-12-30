@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<!-- Built by web/build.py. Do not edit by hand. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mc-loom-sim: a motorcycle wiring loom on the desk</title>
+<meta name="description" content="A motorcycle wiring loom modelled on an Arduino Mega, built and explained one day at a time.">
+<link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="web/lesson.css">
+</head>
+<body class="board">
+<main>
+<header class="lesson">
+<div class="kicker">Arduino Mega · motorcycle electrics · 5 lessons so far</div>
+<h1>A motorcycle wiring loom on the desk</h1>
+<p>I've wanted to properly understand bike electrics for a while. Not "follow the colours on the diagram" understand, but know why the indicators sit on a permanent feed, what the ignition relay is really switching, and where to start when something stops working. The grown-up answer is a <a href="https://manuals.motogadget.com/mo-unit/en/">motogadget mo.unit</a>: a little box that replaces a custom bike's fuses, relays and flasher, runs the whole loom from push buttons, and costs more than I'd like to spend on something I'm going to poke at on the kitchen table.</p>
+<p>So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LEDs stand in for the bulbs, a buzzer is the horn, and a little motor is the starter. I'm building it a day at a time, the same way I did the <a href="https://github.com/abuxton/pihut-advent">Pi Hut advent calendar</a>, with a do-nothing script for each day that explains every step and runs nothing unless I say so. The end goal is a rig I can break on purpose and practise fault finding on.</p>
+</header>
+<div class="warn">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</div>
+<section class="board-group">
+<h2>The days so far</h2>
+<div class="cards">
+<article class="card">
+<img src="docs/wiring/day01.svg" width="1026" height="222" alt="" loading="lazy">
+<h3><a href="day01/">Day 1: Setup: from a box of bits to a blinking Mega</a></h3>
+<p class="summary">No wiring yet: today is all about getting the tools to talk to the board.</p>
+</article>
+<article class="card">
+<img src="docs/wiring/day02-step15.svg" width="730" height="702" alt="" loading="lazy">
+<h3><a href="day02/">Day 2: Bench, power and earth</a></h3>
+<p class="summary">Fit the breakout to the Mega, set up the breadboard power module as the bike's battery, and make a battery rail and an earth rail. Light a lamp from the battery with no Arduino involved, break its earth on purpose, then join the Mega's earth to the bench and use a button to light an LED.</p>
+</article>
+<article class="card">
+<img src="docs/wiring/day03-step26.svg" width="880" height="887" alt="" loading="lazy">
+<h3><a href="day03/">Day 3: Ignition: the key and the first relay</a></h3>
+<p class="summary">Wire up the relay board with its own supply for the coils, hear relay 1 click, and use it to feed the dead ignition rail. Then fit the key switch, upload the first proper firmware, and turn the bike on.</p>
+</article>
+<article class="card">
+<img src="docs/wiring/day04-step26.svg" width="1040" height="915" alt="" loading="lazy">
+<h3><a href="day04/">Day 4: Handlebar controls: a tap, a press and a hold</a></h3>
+<p class="summary">Fit the breakout, watch one button bounce, teach the controller to tell a tap from a press from a hold, and switch the heated grips. Then build the handlebars: five buttons on a board of their own. Steps 1 to 19 need nothing new, so you can do those while you wait for the post.</p>
+</article>
+<article class="card">
+<img src="docs/wiring/day05-step27.svg" width="1050" height="899" alt="" loading="lazy">
+<h3><a href="day05/">Day 5: Indicators and hazards: a flasher that never stops to wait</a></h3>
+<p class="summary">Flash one lamp the wrong way and the right way, then give the left and right buttons their proper jobs: a lane change, an indicator that cancels itself, and hazards that work with the key off. Steps 1 to 18 need one LED and one wire. The rest needs four yellow LEDs and a spare half-size breadboard.</p>
+</article>
+</div>
+</section>
+<section class="board-group">
+<h2>Still to come</h2>
+<ul class="planned">
+<li><span>Day 6</span> Lights</li>
+<li><span>Day 7</span> Brake and horn</li>
+<li><span>Day 8</span> Starter, stand and kill</li>
+<li><span>Day 9</span> LCD dashboard</li>
+<li><span>Day 10</span> Fuses and lamp-out detection</li>
+<li><span>Day 11</span> Fault-finding practice</li>
+<li><span>Day 12</span> RFID key</li>
+<li><span>Day 13</span> Alarm (optional)</li>
+<li><span>Day 14</span> Horn-button setup menu (optional)</li>
+</ul>
+</section>
+<section class="board-group">
+<h2>Look things up</h2>
+<ul>
+<li><a href="https://github.com/abuxton/mc-loom-sim/blob/main/docs/parts.md">Parts list</a>: a picture of every part, and which day needs it</li>
+<li><a href="https://github.com/abuxton/mc-loom-sim/blob/main/docs/wiring/pin-map.md">Pin map</a>: every pin on the Mega</li>
+<li><a href="https://github.com/abuxton/mc-loom-sim">The repository</a>: sketches, tests and the terminal lessons</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

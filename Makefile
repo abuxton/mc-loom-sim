@@ -1,4 +1,4 @@
-.PHONY: test lint venv wiring site-diagrams site-serve
+.PHONY: test lint venv wiring site site-diagrams site-serve
 
 # Shell tests run with macOS's built-in bash 3.2, the bash the lessons use.
 # The controller's logic is plain C++, tested on the Mac with its own compiler.
@@ -22,6 +22,10 @@ wiring:
 	.venv/bin/python tools/wiring.py
 	.venv/bin/python tools/breadboard.py
 	.venv/bin/python tools/parts.py
+
+# The website: index.html and a page for each day, made from the lessons. See web/README.md.
+site:
+	python3 web/build.py
 
 # Sample website (website/): restyled diagrams with hoverable wires, then a local preview.
 # Not deployed yet. Needs `make venv` plus: .venv/bin/pip install -r requirements-site.txt

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<!-- Built by web/build.py. Do not edit by hand. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · Handlebar controls: a tap, a press and a hold</title>
+<meta name="description" content="Fit the breakout, watch one button bounce, teach the controller to tell a tap from a press from a hold, and switch the heated grips. Then build the handlebars: five buttons on a board of their own. Steps 1 to 19 need nothing new, so you can do those while you wait for the post.">
+<link rel="stylesheet" href="../web/style.css">
+<link rel="stylesheet" href="../web/lesson.css">
+</head>
+<body class="lesson">
+<main>
+<header class="lesson">
+<div class="kicker"><a href="../">mc-loom-sim</a> · Day 4</div>
+<h1>Handlebar controls: a tap, a press and a hold</h1>
+<p>Today the bike gets its handlebars: five buttons, and a controller that can tell a tap from a press from a hold. The heated grips come back too, and this time you don't have to keep your finger on them.</p>
+</header>
+<div class="warn">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" id="step-1">
+<h2><span class="n">1</span> Before you start</h2>
+<p>Read the whole lesson through first if you like: <strong>Show all</strong> puts every step on one page. <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day04/README.md">The day's guide</a> on GitHub has the wiring tables too.</p>
+<h3>What's on the bench today</h3>
+<div class="wide"><table>
+<thead><tr><th>Part</th><th>How many</th><th>What it plays</th></tr></thead>
+<tbody>
+<tr><td>Day 3's bench, still wired</td><td>1</td><td>battery, earth, ignition and the AUX2 circuit</td></tr>
+<tr><td>GeeekPi Mega 2560 terminal breakout</td><td>1</td><td>the mo.unit's terminal blocks, pins straightened and back on</td></tr>
+<tr><td>Push button with four legs, 6 mm or 12 mm</td><td>5</td><td>left, right, light, start, horn</td></tr>
+<tr><td>Half-size breadboard</td><td>1</td><td>the handlebars</td></tr>
+<tr><td>Male-to-male jumper wires</td><td>11</td><td>5 signals, 5 button earths, 1 earth for the board</td></tr>
+</tbody></table></div>
+<p>The kit's only got the one big breadboard. The Pi Hut's Let it Glow calendar came with two half-size ones, and it's already lent this project a button.</p>
+</section>
+<section class="step" id="step-2">
+<h2><span class="n">2</span> Let go is HIGH, pressed is LOW</h2>
+<p>A button joins two wires, and that's all it does. So what does the Mega's pin read when nobody's pressing it?</p>
+<p>On Day 3 a 10k resistor held the key's wire LOW. The buttons do it the other way up. INPUT_PULLUP switches on a resistor inside the Mega that holds the pin HIGH, and the button joins it to earth.</p>
+<ul>
+<li>Let go: HIGH
+</li>
+<li>Pressed: LOW
+</li></ul>
+<p>So each button needs one wire to the Mega and one to earth, and no resistor. The earth can be shared by the lot.</p>
+</section>
+<section class="step" id="step-3">
+<h2><span class="n">3</span> One press isn't one press</h2>
+<p>Inside a button, a bit of springy metal hits another bit of metal and bounces. It's over in a few thousandths of a second, so you'd never know, but the Mega looks thousands of times a second and sees every bounce as another press.</p>
+<p>On an indicator that's on, off, on, off from one push of your thumb.</p>
+<p>The cure's called debouncing: don't believe the pin until it's held still for 30 milliseconds.</p>
+</section>
+<section class="step" id="step-4">
+<h2><span class="n">4</span> Tap, press, hold, double</h2>
+<p>A mo.unit gets a lot out of a few buttons by timing your thumb. Ours will too:</p>
+<ul>
+<li>Tap: under a quarter of a second
+</li>
+<li>Press: from there up to one second
+</li>
+<li>Hold: one second or more
+</li>
+<li>Double: two taps, no more than 0.4 seconds apart
+</li></ul>
+<p>On Day 5 a tap on the indicator will be a lane change, a press will be on with auto-cancel, and a hold will be on until you say otherwise. Today we only work out which one it was.</p>
+</section>
+<section class="step" id="step-5">
+<h2><span class="n">5</span> Get Day 3's bench out</h2>
+<p>Nothing new to buy for this half. You need:</p>
+<ul>
+<li>Day 3's bench, still wired
+</li>
+<li>The AUX2 button that's been on it since Day 2
+</li>
+<li>The GeeekPi breakout, with its pins straight again
+</li>
+<li>The small screwdriver
+</li></ul>
+<p>Then:</p>
+<ul>
+<li>Key off
+</li>
+<li>Mega off USB
+</li>
+<li>Power module off, and its adaptor out of the wall
+</li></ul>
+</section>
+<section class="step" id="step-6">
+<h2><span class="n">6</span> Fit the breakout</h2>
+<p>No breakout? Leave the wires in the Mega's own sockets and go to the next step.</p>
+<p>First, look along its pins from the side and from the end. All straight, none touching. Then:</p>
+<ul>
+<li>Take the six wires out of the Mega, but leave their other ends where they are
+</li>
+<li>Line the breakout up with the Mega: the double row of pins over the double row of sockets
+</li>
+<li>Check every pin's started in its socket before you push
+</li>
+<li>Press it down evenly, a bit at a time, and stop if one side won't go
+</li></ul>
+<p>Now the six wires go in its screw terminals:</p>
+<ul>
+<li>GND: the wire to the main board's EARTH - rail
+</li>
+<li>5V: the wire to a63
+</li>
+<li>22: the wire to a61, the key
+</li>
+<li>32: the wire to a52, the AUX2 button
+</li>
+<li>6: the wire to a42, the AUX2 lamp
+</li>
+<li>40: the wire to IN1 on the relay board
+</li></ul>
+<p>Tighten each screw on the metal pin, not the plastic, then give the wire a gentle tug. There are eight GND terminals and they're all the same earth. The red 3V3 ones look a lot like the 5V ones: we don't use those.</p>
+<figure><a href="../docs/wiring/day04-step06.svg"><img src="../docs/wiring/day04-step06.svg" width="756" height="506" alt="A map of the breakout&#x27;s eight terminal blocks, with the six terminals in use coloured and numbered" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-7">
+<h2><span class="n">7</span> Prove nothing's changed</h2>
+<p>Day 3's firmware is still on there, so use it before adding anything new.</p>
+<ul>
+<li>Plug the Mega into USB
+</li>
+<li>Switch the power module on: the battery lamp lights
+</li>
+<li>Key on: relay 1 clicks, and Day 3's ignition LED lights
+</li>
+<li>Key off: click, and it goes out
+</li></ul>
+<p>The battery lamp stays lit the whole time, so don't let it fool you.</p>
+<p>If it's not right, it's the breakout or one of those six wires, because nothing else has moved:</p>
+<ul>
+<li>Mega's dead? Pull the USB out straight away and check for a bent or misplaced pin.
+</li>
+<li>No click? In a second terminal, type ./tools/monitor.command, then type status with the key on. LOCK=0 means the key isn't getting through: check 5V first, then 22. Mine was a loose screw on the 5V, which takes out the key and the relay together. LOCK=1 means the relay isn't: check 40.
+</li>
+<li>Clicks by itself, or won't stay put? The GND wire.
+</li></ul>
+<p>32 and 6 get their turn in a few steps. Key off when you're happy.</p>
+</section>
+<section class="step" id="step-8">
+<h2><span class="n">8</span> Find the board</h2>
+<p>Shows the port the upload will use.</p>
+<div class="shell"><pre>. lib/loom.sh &amp;&amp; port="$(loom_port)" &amp;&amp; echo "lib/loom.sh will use: $port"</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-9">
+<h2><span class="n">9</span> Read the bounce sketch</h2>
+<p>It watches the button's pin as fast as it can, waits for it to stop moving, then says how many times it moved.</p>
+<div class="shell"><pre>cat day04/bench/bounce/bounce.ino</pre><button type="button" class="copy" hidden>Copy</button></div>
+<details open><summary><code>day04/bench/bounce/bounce.ino</code></summary><pre class="listing">// Day 4 – bounce: how many times does one press really press?
+//
+// Uses Day 2's AUX2 button, still on D32. It watches the pin as fast as it can,
+// waits for it to settle, then says how many times the contact moved. Type
+// status for how many it's seen and the worst one so far.
+
+const uint8_t AUX2_BUTTON = 32;      // button between D32 and earth
+const unsigned long BAUD = 115200;
+const unsigned long SETTLE_US = 30000;   // 30 ms with no movement: it's finished
+
+bool settled = HIGH;                 // what the pin was before this lot started
+bool last = HIGH;
+unsigned int moves = 0;
+unsigned long firstMove = 0, lastMove = 0;
+
+unsigned int presses = 0;
+unsigned int worstMoves = 0;
+unsigned long worstUs = 0;
+
+void setup() {
+  pinMode(AUX2_BUTTON, INPUT_PULLUP);    // HIGH until the button joins it to earth
+  Serial.begin(BAUD);
+  Serial.println(F("mc-loom-sim day 4: press the AUX2 button, or type status"));
+}
+
+void printStatus() {
+  Serial.print(F("in     AUX2="));
+  Serial.println(digitalRead(AUX2_BUTTON) == LOW ? 1 : 0);
+  Serial.print(F("count  "));
+  Serial.println(presses);
+  Serial.print(F("worst  moves: "));
+  Serial.print(worstMoves);
+  Serial.print(F("  over "));
+  Serial.print(worstUs);
+  Serial.println(F(" microseconds"));
+}
+
+// Type status and press Enter. Anything else gets a hint.
+void readCommands() {
+  static char line[16];
+  static uint8_t len = 0;
+  while (Serial.available() &gt; 0) {
+    char c = (char)Serial.read();
+    if (c == '\r') continue;
+    if (c != '\n') {
+      if (len &lt; sizeof(line) - 1) line[len++] = c;
+      continue;
+    }
+    line[len] = '\0';
+    len = 0;
+    if (strcmp(line, "status") == 0) printStatus();
+    else Serial.println(F("type status and press Enter"));
+  }
+}
+
+void loop() {
+  unsigned long now = micros();
+  bool pin = digitalRead(AUX2_BUTTON);
+
+  if (pin != last) {
+    if (moves == 0) firstMove = now;
+    moves++;
+    lastMove = now;
+    last = pin;
+  }
+
+  if (moves &gt; 0 &amp;&amp; now - lastMove &gt;= SETTLE_US) {
+    if (pin == settled) Serial.print(F("a blip  "));
+    else Serial.print(pin == LOW ? F("press   ") : F("let go  "));
+    Serial.print(F("moves: "));
+    Serial.print(moves);             // a perfect button would say 1 every time
+    Serial.print(F("  over "));
+    Serial.print(lastMove - firstMove);
+    Serial.println(F(" microseconds"));
+    if (settled == HIGH &amp;&amp; pin == LOW) presses++;
+    if (moves &gt; worstMoves || (moves == worstMoves &amp;&amp; lastMove - firstMove &gt; worstUs)) {
+      worstMoves = moves;
+      worstUs = lastMove - firstMove;
+    }
+    settled = pin;
+    moves = 0;
+  }
+
+  if (moves == 0) readCommands();    // not while it's bouncing, or we'd miss some
+}
+</pre></details>
+</section>
+<section class="step" id="step-10">
+<h2><span class="n">10</span> Upload the bounce sketch</h2>
+<p>Compiles bounce and uploads it to the Mega, in place of Day 3's controller. While it's on there:</p>
+<ul>
+<li>Works: the AUX2 button, but only as words in the monitor
+</li>
+<li>Works: the battery lamp, which doesn't need the Mega
+</li>
+<li>Stops: the key. No click from relay 1 and no ignition LED, whichever way you turn it
+</li>
+<li>Stops: the AUX2 lamp
+</li></ul>
+<p>Nothing's broken. The key comes back at <a href="#step-15">step 15</a>, when the controller goes on.</p>
+<div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload day04/bench/bounce</pre><button type="button" class="copy" hidden>Copy</button></div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day04/bench/bounce">See this sketch on GitHub</a></p>
+</section>
+<section class="step" id="step-11">
+<h2><span class="n">11</span> Open the monitor</h2>
+<p>The monitor is a window that shows what the Mega says. Run this and it opens in a new window of its own, so this lesson stays here.</p>
+<ul>
+<li>It should say: mc-loom-sim day 4: press the AUX2 button, or type status
+</li>
+<li>Click on it, type status and press Enter: AUX2=0. Hold the button and do it again: AUX2=1
+</li>
+<li>Leave it open and put the two windows side by side
+</li>
+<li>Come back to this one for the next step
+</li></ul>
+<p>No new window? Open a second terminal in this project's folder and type ./tools/monitor.command</p>
+<div class="shell"><pre>open tools/monitor.command</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-12">
+<h2><span class="n">12</span> Catch it bouncing</h2>
+<p>With the monitor window open, press the AUX2 button and let go, about twenty times. Quick ones, slow ones, and a few where you barely lean on it.</p>
+<ul>
+<li>Watch the monitor, not the bench: no lamp lights with this sketch on, and the key does nothing
+</li>
+<li>Each press prints two lines: press, then let go
+</li>
+<li>A perfect button would say moves: 1 over 0 microseconds every time
+</li>
+<li>Anything more is bounce
+</li>
+<li>Type status when you've finished: it's kept the worst one for you, and how many presses it saw
+</li>
+<li>Write the worst one down: how many moves, and over how many microseconds
+</li></ul>
+<p>There are 1000 microseconds in a millisecond, so our 30 milliseconds is 30000. If yours says 1 every single time, you've got a good button. They're not all like that, and they get worse with age.</p>
+<p>Nothing printed at all? Check the button's wires: 32 on the breakout to a52, and j50 to the EARTH - rail.</p>
+<p>When you're done, click on the monitor window and press Ctrl-C to stop it, or the next upload can't have the port.</p>
+</section>
+<section class="step" id="step-13">
+<h2><span class="n">13</span> Test the logic on the Mac</h2>
+<p>Runs every test in the repo. The test_loom.cpp line has the new ones: taps, holds and doubles, right on the edges, plus a pretend button that bounces.</p>
+<div class="shell"><pre>make test</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-14">
+<h2><span class="n">14</span> Read the button module</h2>
+<p>button.cpp has never heard of a pin. It's told up or down and what time it is, and answers with what you meant. inputs.cpp is the only one that knows LOW means pressed.</p>
+<div class="shell"><pre>cat firmware/loom/src/button.h firmware/loom/src/button.cpp firmware/loom/src/inputs.cpp</pre><button type="button" class="copy" hidden>Copy</button></div>
+<details open><summary><code>firmware/loom/src/button.h</code></summary><pre class="listing">// One push button: takes out the bounce, then says what you meant by it. Plain C++,
+// no pins, so it can be tested on the Mac.
+#pragma once
+#include &lt;stdint.h&gt;
+
+enum class Event : uint8_t {
+  None,
+  Down,      // just pressed: every press starts with this
+  Tap,       // let go inside TAP_MS
+  Press,     // let go between TAP_MS and HOLD_MS
+  Hold,      // reached HOLD_MS and still down. Letting go says nothing more
+  Double     // a second tap, inside DOUBLE_MS of the first
+};
+
+class Button {
+ public:
+  // Call every loop with what the pin says right now. Returns each event once.
+  Event update(bool down, uint32_t now);
+  bool isDown() const { return down_; }              // with the bounce taken out
+
+ private:
+  bool last_ = false;                // the last raw reading, bounce and all
+  bool down_ = false;                // what we believe, once it's settled
+  bool held_ = false;                // already said Hold for this press
+  bool tapped_ = false;              // the last thing was a tap, so a double's possible
+  bool second_ = false;              // this press began soon enough after a tap
+  uint32_t movedAt_ = 0;             // when the raw reading last changed
+  uint32_t pressedAt_ = 0;
+  uint32_t releasedAt_ = 0;
+};
+</pre></details>
+<details open><summary><code>firmware/loom/src/button.cpp</code></summary><pre class="listing">#include "button.h"
+#include "config.h"
+
+Event Button::update(bool down, uint32_t now) {
+  if (down != last_) {               // moved, or still bouncing: start timing again
+    last_ = down;
+    movedAt_ = now;
+    return Event::None;
+  }
+  if (down == down_) {               // nothing new, but has it been down long enough?
+    if (down_ &amp;&amp; !held_ &amp;&amp; now - pressedAt_ &gt;= HOLD_MS) {
+      held_ = true;
+      return Event::Hold;
+    }
+    return Event::None;
+  }
+  if (now - movedAt_ &lt; DEBOUNCE_MS) return Event::None;
+
+  down_ = down;
+  if (down_) {
+    pressedAt_ = movedAt_;           // when it really moved, not when we were sure
+    second_ = tapped_ &amp;&amp; pressedAt_ - releasedAt_ &lt;= DOUBLE_MS;
+    tapped_ = held_ = false;
+    return Event::Down;
+  }
+
+  releasedAt_ = movedAt_;
+  if (held_) return Event::None;
+  uint32_t length = releasedAt_ - pressedAt_;
+  if (length &gt;= HOLD_MS) return Event::Hold;         // let go just as it got there
+  if (length &gt;= TAP_MS) return Event::Press;
+  if (second_) return Event::Double;
+  tapped_ = true;
+  return Event::Tap;
+}
+</pre></details>
+<details open><summary><code>firmware/loom/src/inputs.cpp</code></summary><pre class="listing">#include &lt;Arduino.h&gt;
+#include "inputs.h"
+
+// What the console's pretending: nothing, down until told, or down for a while.
+enum class Pretend : uint8_t { No, Down, Timed };
+
+static Button buttons[INPUT_COUNT];
+static Pretend pretend[INPUT_COUNT];
+static uint32_t since[INPUT_COUNT];
+static uint16_t lasts[INPUT_COUNT];
+
+void inputsBegin() {
+  for (uint8_t i = 0; i &lt; INPUT_COUNT; i++) pinMode(INPUT_PINS[i], INPUT_PULLUP);
+}
+
+Event inputUpdate(Input input, uint32_t now) {
+  uint8_t i = static_cast&lt;uint8_t&gt;(input);
+  if (pretend[i] == Pretend::Timed &amp;&amp; now - since[i] &gt;= lasts[i]) pretend[i] = Pretend::No;
+  bool down = digitalRead(INPUT_PINS[i]) == LOW || pretend[i] != Pretend::No;
+  return buttons[i].update(down, now);
+}
+
+bool inputIsDown(Input input) {
+  return buttons[static_cast&lt;uint8_t&gt;(input)].isDown();
+}
+
+void inputPress(Input input, uint16_t ms, uint32_t now) {
+  uint8_t i = static_cast&lt;uint8_t&gt;(input);
+  pretend[i] = ms &gt; 0 ? Pretend::Timed : Pretend::Down;
+  since[i] = now;
+  lasts[i] = ms;
+}
+
+void inputRelease(Input input) {
+  pretend[static_cast&lt;uint8_t&gt;(input)] = Pretend::No;
+}
+</pre></details>
+</section>
+<section class="step" id="step-15">
+<h2><span class="n">15</span> Upload the controller</h2>
+<p>Stop the monitor with Ctrl-C if it's still open, and turn the key off. Then run this. It compiles the controller and uploads it. While it's on there:</p>
+<ul>
+<li>Back: the key, relay 1 and the ignition LED
+</li>
+<li>Works: the AUX2 button and its lamp, but only with the key on
+</li>
+<li>Stops: counting bounces. The controller ignores them instead
+</li></ul>
+<div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload firmware/loom</pre><button type="button" class="copy" hidden>Copy</button></div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/firmware/loom">See this sketch on GitHub</a></p>
+</section>
+<section class="step" id="step-16">
+<h2><span class="n">16</span> Switch the heated grips on</h2>
+<p>The power module should still be on, with the battery lamp lit.</p>
+<ul>
+<li>Key off, press AUX2: nothing. No ignition, no grips.
+</li>
+<li>Key on, press AUX2: the AUX2 lamp comes on, and stays on
+</li>
+<li>Press it again: off
+</li>
+<li>Put it on once more, then turn the key off: the grips go off too
+</li>
+<li>Key back on: they stay off until you ask
+</li></ul>
+<p>On Day 2 you had to keep your finger on it. Now the controller remembers.</p>
+<p>If one press sometimes does nothing or flicks on and off, that's worth a note: it's what the 30 milliseconds is meant to stop.</p>
+</section>
+<section class="step" id="step-17">
+<h2><span class="n">17</span> Tap, press and hold it</h2>
+<p>Open the monitor again. In a second terminal, in this project's folder, type:</p>
+<div class="shell"><pre>./tools/monitor.command</pre><button type="button" class="copy" hidden>Copy</button></div>
+<p>This time you can talk back. Click on the monitor window, type help and press Enter: there are some new ones. Type status too: it lists every button, and AUX2 is there twice, once in for the button and once out for the lamp. Then use the button:</p>
+<ul>
+<li>Quick tap: aux2: tap
+</li>
+<li>About half a second: aux2: press
+</li>
+<li>Keep it down: aux2: hold turns up while your finger's still on it
+</li>
+<li>Two quick taps: aux2: tap, then aux2: double
+</li></ul>
+<p>The double comes after a tap because the controller can't know there's another one coming. It could wait and see, but then every tap would feel late.</p>
+</section>
+<section class="step" id="step-18">
+<h2><span class="n">18</span> Press buttons you haven't got</h2>
+<p>In the monitor window, type these one at a time, with Enter after each:</p>
+<ul>
+<li>press left 100
+</li>
+<li>press left 500
+</li>
+<li>press left 1500
+</li>
+<li>press horn
+</li>
+<li>status
+</li>
+<li>release horn
+</li></ul>
+<p>The number's how many milliseconds to hold it for. Without one, it stays down until you release it, so status should say HORN=1.</p>
+<p>The rest of the loom can't tell these from a real button. Handy when there's a part missing, and it'll be handy on Day 11 for finding out if a fault's in the button or after it.</p>
+</section>
+<section class="step" id="step-19">
+<h2><span class="n">19</span> No buttons yet? Stop here</h2>
+<p>That's everything you can do without the new buttons.</p>
+<ul>
+<li>Switch the power module off
+</li>
+<li>Unplug the Mega
+</li>
+<li>Put the kettle on
+</li></ul>
+<p>When they turn up, carry on from here:</p>
+<ul>
+<li><a href="#step-20">step 20</a>
+</li></ul>
+</section>
+<section class="step" id="step-20">
+<h2><span class="n">20</span> Get the handlebar parts out</h2>
+<p>You need:</p>
+<ul>
+<li>Push buttons: 5, the sort with four legs
+</li>
+<li>Half-size breadboard: 1. The Pi Hut's Let it Glow calendar came with two.
+</li>
+<li>Male-to-male jumper wires: 11
+<ul>
+<li>5 long ones, for the signals
+</li>
+<li>1 long black one, for the earth
+</li>
+<li>5 short ones, for the buttons' earths
+</li></ul>
+</li></ul>
+<p>Why a second board? The big one's nearly full, and Day 5 wants room for lamps. Real handlebars are on the end of their own bit of loom too.</p>
+<p>Small 6 mm buttons and big 12 mm ones both fit the same columns.</p>
+</section>
+<section class="step" id="step-21">
+<h2><span class="n">21</span> Unplug everything</h2>
+<ul>
+<li>Key off
+</li>
+<li>Mega off USB
+</li>
+<li>Power module off, and its adaptor out of the wall
+</li></ul>
+</section>
+<section class="step" id="step-22">
+<h2><span class="n">22</span> Earth the handlebars</h2>
+<p>Put the small board beside the Mega. Turn it so row a is at the top and column 30 is on the left, the same way round as the big one.</p>
+<ul>
+<li>Main board's top EARTH - rail, near the power module (top-16 in the picture), to the small board's bottom - rail
+</li></ul>
+<p>One wire, for all five buttons. Nothing goes to either + rail on the small board.</p>
+<figure><a href="../docs/wiring/day04-step22.svg"><img src="../docs/wiring/day04-step22.svg" width="1040" height="933" alt="A half-size breadboard beside the Mega and its breakout, with one black wire joining its bottom minus rail to the main board&#x27;s earth rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-23">
+<h2><span class="n">23</span> Fit the five buttons</h2>
+<p>Each one sits across the middle gap, legs two columns apart. Then a short wire from row j to the bottom - rail.</p>
+<p>The colours are mine, one for each button. Use whatever you've got, but if both of a button's wires match, you'll thank yourself later. Keep red for power, 5V or 3.3V, and don't use it for a button. Black's for earth.</p>
+<ul>
+<li>LEFT: columns 29 and 27, then yellow, j27 to the - rail
+</li>
+<li>RIGHT: columns 23 and 21, then white, j21 to the - rail
+</li>
+<li>LIGHT: columns 17 and 15, then green, j15 to the - rail
+</li>
+<li>START: columns 11 and 9, then grey, j9 to the - rail
+</li>
+<li>HORN: columns 5 and 3, then orange, j3 to the - rail
+</li></ul>
+<p>Count the columns twice, from the printed numbers. One hole out and the wire isn't touching the button's leg at all.</p>
+<p>Use whichever - rail hole's nearest. Press each button down until it's flat on the board: the legs are springy and like to pop out.</p>
+<figure><a href="../docs/wiring/day04-step23.svg"><img src="../docs/wiring/day04-step23.svg" width="1040" height="989" alt="Five buttons along the handlebar board, each with a short wire in its own colour from its bottom right leg to the minus rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-24">
+<h2><span class="n">24</span> Wire the five signals</h2>
+<p>All in the top row, a.</p>
+<ul>
+<li>Mega D23 to a29, LEFT: yellow
+</li>
+<li>Mega D24 to a23, RIGHT: white
+</li>
+<li>Mega D25 to a17, LIGHT: green
+</li>
+<li>Mega D26 to a11, START: grey
+</li>
+<li>Mega D27 to a5, HORN: orange
+</li></ul>
+<p>On the breakout they're the terminals marked 23 to 27, all in a row next to the key's 22. No breakout? On the bare Mega, D23 is beside D22, D24 and D25 are the next pair down, then D26 and D27.</p>
+<p>The two wires on each button are on opposite corners. The legs are joined in pairs inside, and opposite corners are never the same pair.</p>
+<p>So a button's two wires are never in the same column. The signal's in row a and the earth's in row j, two columns to the right: a29 and j27, a23 and j21, and so on. Put them both in the same column and the button's most likely pressed for good, whether you touch it or not.</p>
+<figure><a href="../docs/wiring/day04-step24.svg"><img src="../docs/wiring/day04-step24.svg" width="1040" height="989" alt="Five coloured wires from the breakout&#x27;s terminals 23 to 27 to the top left leg of each button" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-25">
+<h2><span class="n">25</span> Check it, then power up</h2>
+<p>Follow each wire with a finger. Three to be sure of:</p>
+<ul>
+<li>Nothing on the small board goes to a + rail
+</li>
+<li>The Mega's 5V has only the wire from Day 3 on it
+</li>
+<li>The small board's one earth wire is in a - rail at both ends
+</li></ul>
+<p>Then:</p>
+<ul>
+<li>Plug the Mega into USB
+</li>
+<li>Switch the power module on
+</li>
+<li>Key on
+</li></ul>
+<p>If anything smells or gets too hot to touch, switch off straight away.</p>
+</section>
+<section class="step" id="step-26">
+<h2><span class="n">26</span> Try every button</h2>
+<p>Unplugging the Mega stopped the monitor, so open it again in the second terminal:</p>
+<div class="shell"><pre>./tools/monitor.command</pre><button type="button" class="copy" hidden>Copy</button></div>
+<p>Then press the buttons one at a time, left to right.</p>
+<ul>
+<li>Each one should say its own name: left, right, light, start, horn
+</li>
+<li>Hold LEFT and type status: LEFT=1
+</li>
+<li>Let go and type it again: LEFT=0
+</li></ul>
+<p>Still waiting for buttons? A spare jumper does the same job, because joining two wires is all a button does. Touch it across these, one at a time, and take it away to let go:</p>
+<ul>
+<li>LEFT: b29 to i27
+</li>
+<li>RIGHT: b23 to i21
+</li>
+<li>LIGHT: b17 to i15
+</li>
+<li>START: b11 to i9
+</li>
+<li>HORN: b5 to i3
+</li></ul>
+<p>If it's not right:</p>
+<ul>
+<li>Nothing from any of them? The small board's earth wire.
+</li>
+<li>Nothing from one? Its signal wire, its earth wire, or a leg that's folded under.
+</li>
+<li>The wrong name? Two signal wires are swapped.
+</li>
+<li>It says hold on its own? Its two wires are on the same pair of legs, or it's in sideways.
+</li></ul>
+<p>No lamps yet. They get their proper jobs from Day 5.</p>
+<figure><a href="../docs/wiring/day04-step26.svg"><img src="../docs/wiring/day04-step26.svg" width="1040" height="915" alt="Everything running: key on, the ignition LED and the AUX2 lamp lit, and five buttons on the handlebar board" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-27">
+<h2><span class="n">27</span> Pull the handlebar earth</h2>
+<p>Everything running, monitor open.</p>
+<ul>
+<li>Pull the small board's one earth wire out of its - rail
+</li>
+<li>Try all five buttons: nothing
+</li>
+<li>Hold LEFT and type status: LEFT=0, so the Mega can't see it
+</li>
+<li>Try AUX2: still works
+</li>
+<li>Put the wire back
+</li></ul>
+<p>Five dead buttons could be five bad buttons, but it isn't, is it? When a lot goes at once, look for what they share.</p>
+<figure><a href="../docs/wiring/day04-step27.svg"><img src="../docs/wiring/day04-step27.svg" width="1040" height="899" alt="The handlebar board&#x27;s earth wire pulled out, so none of its five buttons has a path to earth" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-28">
+<h2><span class="n">28</span> Chafe a wire</h2>
+<p>This one only goes to earth, so it's safe with everything on.</p>
+<ul>
+<li>Pull LEFT's signal wire out of a29
+</li>
+<li>Push that end into the small board's bottom - rail
+</li>
+<li>The monitor says left: hold, once, with nobody touching it
+</li>
+<li>Type status: LEFT=1, and it stays there
+</li>
+<li>Press the real LEFT button: no difference
+</li>
+<li>Put the wire back in a29
+</li></ul>
+<p>That's a wire that's rubbed through its insulation and touched the frame. A broken wire is a button that never works. A chafed one is a button that never lets go. Now imagine it's the starter.</p>
+<figure><a href="../docs/wiring/day04-step28.svg"><img src="../docs/wiring/day04-step28.svg" width="1040" height="915" alt="LEFT&#x27;s signal wire moved from the button to the handlebar board&#x27;s minus rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-29">
+<h2><span class="n">29</span> Draw today's loom</h2>
+<p>Redraws the diagrams and opens Day 4's. Today's parts are in pale yellow.</p>
+<div class="shell"><pre>make wiring &amp;&amp; open docs/wiring/day04.svg</pre><button type="button" class="copy" hidden>Copy</button></div>
+<figure><a href="../docs/wiring/day04.svg"><img src="../docs/wiring/day04.svg" width="5207" height="1648" alt="Day 4&#x27;s wiring diagram: every wire, pin by pin" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-30">
+<h2><span class="n">30</span> Notes and photos</h2>
+<p>While it's fresh:</p>
+<ul>
+<li>Jot down anything that tripped you up in day04/NOTES.md
+</li>
+<li>The worst bounce from <a href="#step-12">step 12</a>: how many moves, and how long
+</li>
+<li>Take a photo of the handlebar board
+</li>
+<li>Switch the power module off and unplug the adaptor
+</li></ul>
+</section>
+<section class="step" id="step-33">
+<h2><span class="n">33</span> What's next</h2>
+<p>Day 5 is indicators and hazards: amber lamps, two more relays, and a flasher that never stops to wait. Leave today's wiring where it is.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day04">This day's guide, sketches and terminal lesson</a> are on GitHub.</p>
+<nav class="course" aria-label="Days"><a href="../day03/">Day 3: Ignition: the key and the first relay</a><a href="../">All days</a><a href="../day05/">Day 5: Indicators and hazards: a flasher that never stops to wait</a></nav>
+</main>
+<script type="module" src="../web/lesson.js"></script>
+</body>
+</html>

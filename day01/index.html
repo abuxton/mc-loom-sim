@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<!-- Built by web/build.py. Do not edit by hand. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Setup: from a box of bits to a blinking Mega</title>
+<meta name="description" content="No wiring yet: today is all about getting the tools to talk to the board.">
+<link rel="stylesheet" href="../web/style.css">
+<link rel="stylesheet" href="../web/lesson.css">
+</head>
+<body class="lesson">
+<main>
+<header class="lesson">
+<div class="kicker"><a href="../">mc-loom-sim</a> · Day 1</div>
+<h1>Setup: from a box of bits to a blinking Mega</h1>
+<p>No wiring today. Day 1 is about:</p>
+<ul>
+<li>checking the box
+</li>
+<li>getting the tools installed
+</li>
+<li>making sure the Mac and the Mega can talk to each other
+</li></ul>
+<p>By the end the Mega is flashing at proper indicator speed and repeating back whatever I type at it, and the repo has its first tag.</p>
+</header>
+<div class="warn">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" id="step-1">
+<h2><span class="n">1</span> Before you start</h2>
+<p>Read the whole lesson through first if you like: <strong>Show all</strong> puts every step on one page. <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day01/README.md">The day's guide</a> on GitHub has the wiring tables too.</p>
+<h3>What's on the bench today</h3>
+<ul>
+<li>The ELEGOO Mega 2560 and its USB A-to-B cable
+</li>
+<li>The rest of the kit, out of the box and checked
+</li>
+<li>The extras, checked but not fitted yet:
+<ul>
+<li>the GeeekPi breakout
+</li>
+<li>the key switch
+</li>
+<li>the 8-channel relay board
+</li>
+<li>the two PN532 boards
+</li></ul>
+</li></ul>
+<h3>The kit check</h3>
+<p>The design assumes these are in the kit. Anything missing goes in <code>day01/NOTES.md</code>.</p>
+<div class="wide"><table>
+<thead><tr><th>Part</th><th>How many</th><th>What for</th></tr></thead>
+<tbody>
+<tr><td>Push buttons</td><td>10 or more</td><td>turn left, turn right, light, start, horn, kill, front brake, rear brake, side stand, AUX2</td></tr>
+<tr><td>Amber/yellow LEDs</td><td>4</td><td>indicators: front and rear on each side</td></tr>
+<tr><td>White LEDs</td><td>2</td><td>low beam, high beam</td></tr>
+<tr><td>Red LEDs</td><td>3</td><td>brake, rear light, fault tell-tale</td></tr>
+<tr><td>Green LED</td><td>1</td><td>indicator tell-tale</td></tr>
+<tr><td>Blue LED</td><td>1</td><td>high-beam tell-tale</td></tr>
+<tr><td>Any LED</td><td>1</td><td>AUX2 ("heated grips")</td></tr>
+<tr><td>Resistors, including a 10 kΩ</td><td>a bag</td><td>LED current limiting, the ignition pull-down</td></tr>
+<tr><td>1N4007 diode</td><td>1</td><td>across the starter motor</td></tr>
+<tr><td>Active buzzer</td><td>1</td><td>the horn</td></tr>
+<tr><td>DC motor</td><td>1</td><td>the starter</td></tr>
+<tr><td>LCD1602 + potentiometer</td><td>1 + 1</td><td>the dash</td></tr>
+<tr><td>MB102 breadboard power module</td><td>1</td><td>the "battery"</td></tr>
+</tbody></table></div>
+<p>Nothing on that list is a showstopper. If I'm short of a switch, the firmware can latch a button instead, and any input can be faked from the serial console.</p>
+</section>
+<section class="step" id="step-2">
+<h2><span class="n">2</span> What we're building</h2>
+<p>A desktop model of a motorcycle wiring loom, run by an Arduino Mega. It's a cheap stand-in for a motogadget mo.unit, the little box that replaces a custom bike's fuses, relays and flasher and lets you run the lot from push buttons. Everything here runs at 5V on the desk:</p>
+<ul>
+<li>LEDs for bulbs
+</li>
+<li>a buzzer for the horn
+</li>
+<li>a small motor for the starter
+</li></ul>
+<p>It's a teaching model, not a wiring guide for a real bike. (The README is also in day01/ if you'd rather read it offline.)</p>
+</section>
+<section class="step" id="step-3">
+<h2><span class="n">3</span> How these lessons work</h2>
+<p>Every step explains itself first, and nothing here runs by itself. Where there's a command, copy it into a terminal in your copy of the repository.</p>
+<p>The same lesson runs in the terminal too, and can run the commands for you: ./day01/teach.sh</p>
+</section>
+<section class="step" id="step-4">
+<h2><span class="n">4</span> On an iPad?</h2>
+<p>Read it here. The two kit checks that come next need no tools either. Do the command steps at a computer: an iPad can't upload to the Mega.</p>
+</section>
+<section class="step" id="step-5">
+<h2><span class="n">5</span> Check the Mega kit</h2>
+<p>Tip the ELEGOO box out and tick these off:</p>
+<ul>
+<li>at least 10 push buttons
+</li>
+<li>4 amber or yellow LEDs (indicators)
+</li>
+<li>2 white LEDs (beams)
+</li>
+<li>3 red LEDs (brake, rear light, fault)
+</li>
+<li>1 green LED (indicator tell-tale)
+</li>
+<li>1 blue LED (high-beam tell-tale)
+</li>
+<li>1 spare LED for AUX2
+</li>
+<li>a bag of resistors, including a 10k
+</li>
+<li>a 1N4007 diode
+</li>
+<li>the active buzzer (the one with a sticker on top)
+</li>
+<li>the small DC motor
+</li>
+<li>the LCD1602
+</li>
+<li>a potentiometer
+</li>
+<li>the breadboard power-supply module (MB102)
+</li>
+<li>the USB A-to-B cable
+</li></ul>
+<p>Anything short, jot it down in day01/NOTES.md. Nothing on that list is a showstopper: the firmware can latch a button, and any input can be faked from the console.</p>
+</section>
+<section class="step" id="step-6">
+<h2><span class="n">6</span> Check the extras</h2>
+<p>Tick these off too:</p>
+<ul>
+<li>the GeeekPi terminal-block breakout
+</li>
+<li>the key switch
+</li>
+<li>the 8-channel relay board
+</li>
+<li>two PN532 NFC boards, one of which is a spare
+</li></ul>
+<p>Then look closer at two of them:</p>
+<ul>
+<li>Key switch: two wires means a plain switch, more means it has a light too.
+</li>
+<li>Relay board: find the JD-VCC jumper in the corner. Leave it there for now.
+</li></ul>
+<p>Don't fit the breakout to the Mega yet. That's a Day 2 job.</p>
+</section>
+<section class="step" id="step-7">
+<h2><span class="n">7</span> Is Homebrew there?</h2>
+<p>arduino-cli comes from Homebrew. If this prints a version you're set. If not, install Homebrew from <a href="https://brew.sh">https://brew.sh</a> first and come back to <a href="#step-7">step 7</a>.</p>
+<div class="shell"><pre>brew --version</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-8">
+<h2><span class="n">8</span> Install arduino-cli</h2>
+<p>arduino-cli is the Arduino IDE without the IDE: compile, upload and serial monitor, all from the terminal, which is what lets these lessons run the steps for you. If it's already installed this just says so.</p>
+<div class="shell"><pre>command -v arduino-cli &gt;/dev/null &amp;&amp; echo "arduino-cli already installed: $(arduino-cli version)" || brew install arduino-cli</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-9">
+<h2><span class="n">9</span> Update the board index</h2>
+<p>Fetches the list of boards and cores arduino-cli knows about. Run it now and then, the same as brew update.</p>
+<div class="shell"><pre>arduino-cli core update-index</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-10">
+<h2><span class="n">10</span> Install the AVR core</h2>
+<p>The Mega 2560 is an AVR chip, and the 'arduino:avr' core is the compiler and libraries for it. It's a download of a few hundred MB the first time. If it's already installed this just says so.</p>
+<div class="shell"><pre>arduino-cli core list | grep -q '^arduino:avr' &amp;&amp; echo 'AVR core already installed' || arduino-cli core install arduino:avr</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-11">
+<h2><span class="n">11</span> Rosetta 2 (Apple Silicon Macs only)</h2>
+<p>The AVR compiler in that core is built for Intel Macs. On an Apple Silicon Mac it needs Rosetta 2, Apple's translator, or every compile fails with 'bad CPU type in executable'. This checks first and only installs it if it's missing. Installing it means agreeing to Apple's Rosetta licence, which is what --agree-to-license does, so read that before you run it. It may ask for your password. If it says it needs admin rights, run it with sudo in front. On anything else it just says it isn't needed.</p>
+<div class="shell"><pre>[ "$(uname -s) $(uname -m)" = "Darwin arm64" ] || { echo "Not an Apple Silicon Mac: Rosetta not needed"; exit 0; }; arch -x86_64 /usr/bin/true 2&gt;/dev/null &amp;&amp; echo "Rosetta 2 already installed" || softwareupdate --install-rosetta --agree-to-license</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-12">
+<h2><span class="n">12</span> Plug in the Mega</h2>
+<p>Use the USB A-to-B cable from the kit (the square-ended one), with a USB-C adapter if your Mac needs it. The green ON LED should light. The orange L LED might already be blinking: boards often ship with Blink on them.</p>
+</section>
+<section class="step" id="step-13">
+<h2><span class="n">13</span> Find the board</h2>
+<p>Lists what's on USB, then shows which port lib/loom.sh will use. Look for one of these names:</p>
+<ul>
+<li>/dev/cu.usbmodem-something: a genuine Mega
+</li>
+<li>cu.usbserial or cu.wchusbserial: a clone with a CH340 USB chip, also fine
+</li>
+<li>/dev/ttyACM or ttyUSB: either kind, on Linux
+</li></ul>
+<p>If it says 'No board found', try another cable: plenty of USB cables only carry power.</p>
+<div class="shell"><pre>arduino-cli board list; echo; . lib/loom.sh &amp;&amp; port="$(loom_port)" &amp;&amp; echo "lib/loom.sh will use: $port"</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-14">
+<h2><span class="n">14</span> Ports and FQBNs</h2>
+<p>arduino-cli needs two things to upload: where the board is (the port) and what it is (the FQBN, fully qualified board name). Ours is arduino:avr:mega:cpu=atmega2560, which reads:</p>
+<ul>
+<li>arduino: the vendor
+</li>
+<li>avr: the core
+</li>
+<li>mega: the board
+</li>
+<li>cpu=atmega2560: the chip
+</li></ul>
+<p>lib/loom.sh remembers the FQBN and finds the port for you, so every upload in these lessons is one short line.</p>
+</section>
+<section class="step" id="step-15">
+<h2><span class="n">15</span> Why 90 flashes a minute</h2>
+<p>The flasher sketch isn't the usual once-a-second Blink. UK and UNECE lighting rules want indicators flashing at 90 per minute, give or take 30, so the flasher runs at 90: 333 ms on, 333 ms off. Day 5's indicators will use the same timing. It also uses millis() rather than delay(), because from Day 3 the Mega has a whole loom to watch while it flashes.</p>
+</section>
+<section class="step" id="step-16">
+<h2><span class="n">16</span> Upload the flasher</h2>
+<p>Compiles day01/bench/flasher and uploads it to the Mega. The first compile takes a little while. The TX and RX LEDs flicker during the upload.</p>
+<p>The Mega holds one sketch at a time, and each upload wipes the last. So every upload step tells you what works and what stops:</p>
+<ul>
+<li>Works: the L LED flashes
+</li>
+<li>Stops: whatever sketch was on there before
+</li></ul>
+<div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload day01/bench/flasher</pre><button type="button" class="copy" hidden>Copy</button></div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day01/bench/flasher">See this sketch on GitHub</a></p>
+</section>
+<section class="step" id="step-17">
+<h2><span class="n">17</span> Watch the L LED</h2>
+<p>Count the flashes for 20 seconds. Around 30 is right, which is 90 a minute. That's your first indicator, a few days early.</p>
+</section>
+<section class="step" id="step-18">
+<h2><span class="n">18</span> Upload hello</h2>
+<p>Still just the Mega and its USB cable: no screen, nothing new to plug in. The same cable carries text both ways, so this sketch sends its words to your Mac and you read them in a terminal window. It:</p>
+<ul>
+<li>prints a hello banner
+</li>
+<li>prints its uptime every 5 seconds
+</li>
+<li>repeats back whatever you type
+</li>
+<li>answers if you type status
+</li></ul>
+<p>What works and what stops:</p>
+<ul>
+<li>Works: the text, but you won't see any until <a href="#step-20">step 20</a>, because nothing on the Mac is listening yet
+</li>
+<li>Stops: the L LED's flashing. The flasher's gone, so that's right
+</li></ul>
+<div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload day01/bench/hello</pre><button type="button" class="copy" hidden>Copy</button></div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day01/bench/hello">See this sketch on GitHub</a></p>
+</section>
+<section class="step" id="step-19">
+<h2><span class="n">19</span> How the Mega talks to the Mac</h2>
+<p>The text travels over a serial port: that's the /dev/ name you found in <a href="#step-13">step 13</a>. A program on the Mac that opens the port and shows the text is called a serial monitor, and you'll open one in the next step.</p>
+<p>When something opens the Mega's serial port, the USB chip toggles a line called DTR, and the Mega restarts. That's why you get the hello banner every time you connect. Today it's harmless. From Day 3 it matters, because a restart throws away whatever state the loom was in (ignition on, engine running), so we'll keep one monitor open rather than connecting over and over.</p>
+</section>
+<section class="step" id="step-20">
+<h2><span class="n">20</span> Talk to the Mega</h2>
+<p>Run this and the monitor opens in a new window of its own, so this lesson stays here. In the new window:</p>
+<ol>
+<li>The hello banner should appear.
+</li>
+<li>Type something and press Enter. The Mega should say it back.
+</li>
+<li>Type status and press Enter. It tells you how long it's been running. Every sketch with a monitor answers status, so it's the first thing to try when something's not right.
+</li>
+<li>Press Ctrl-C there to stop the monitor. This lesson keeps going.
+</li></ol>
+<p>No new window? Open a second terminal in this project's folder and type ./tools/monitor.command</p>
+<div class="shell"><pre>open tools/monitor.command</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-21">
+<h2><span class="n">21</span> Wiring diagrams as text</h2>
+<p>Every day's wiring lives in docs/wiring/dayNN.yaml, a short text file listing only the parts and wires that day adds. WireViz, a free tool made for drawing cable harnesses, turns it into a diagram. The diagram for day N shows everything from Day 1 up to N, with that day's new parts in pale yellow, so over the series you watch the loom grow from 'Mega on USB' to the full harness. Because the source is text, git shows exactly what changed from one day to the next.</p>
+</section>
+<section class="step" id="step-22">
+<h2><span class="n">22</span> Graphviz</h2>
+<p>WireViz draws with Graphviz, which comes from Homebrew. If it's already installed this just says so.</p>
+<div class="shell"><pre>command -v dot &gt;/dev/null &amp;&amp; echo "Graphviz already installed: $(dot -V 2&gt;&amp;1)" || brew install graphviz</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-23">
+<h2><span class="n">23</span> Install WireViz</h2>
+<p>Installs WireViz (pinned to 0.4.1) into a .venv folder in the repo, so it doesn't touch the rest of your Python. If it's already there this just says so.</p>
+<div class="shell"><pre>[ -x .venv/bin/wireviz ] &amp;&amp; echo "WireViz already installed: $(.venv/bin/wireviz --version | grep .)" || make venv</pre><button type="button" class="copy" hidden>Copy</button></div>
+</section>
+<section class="step" id="step-24">
+<h2><span class="n">24</span> Draw today's loom</h2>
+<p>Redraws every day's diagram and opens Day 1's. It's a short one today, all in yellow because it's all new:</p>
+<ul>
+<li>the Mac
+</li>
+<li>the USB cable
+</li>
+<li>the Mega
+</li></ul>
+<div class="shell"><pre>make wiring &amp;&amp; open docs/wiring/day01.svg</pre><button type="button" class="copy" hidden>Copy</button></div>
+<figure><a href="../docs/wiring/day01.svg"><img src="../docs/wiring/day01.svg" width="1026" height="222" alt="Day 1 wiring: the Mac, the USB cable and the Mega" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
+</section>
+<section class="step" id="step-29">
+<h2><span class="n">29</span> What's next</h2>
+<p>Day 2 is the bench:</p>
+<ul>
+<li>the breakout board goes on
+</li>
+<li>the MB102 power module comes out
+</li>
+<li>we make a 'battery' rail and an 'earth' rail
+</li></ul>
+<p>That's also where we find out why eight relays can't all run off the Mac's USB port. Leave the Mega plugged in if you like. It'll happily flash away in the meantime.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day01">This day's guide, sketches and terminal lesson</a> are on GitHub.</p>
+<nav class="course" aria-label="Days"><span></span><a href="../">All days</a><a href="../day02/">Day 2: Bench, power and earth</a></nav>
+</main>
+<script type="module" src="../web/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* What these pages add to the dojo's style.css. Without JavaScript every step shows. */
+body.lesson main { max-width: 48rem; }
+header.lesson .kicker a { color: inherit; text-decoration: none; }
+header.lesson > p { font-size: 1.08rem; }
+body.board header.lesson > p { max-width: 46rem; }
+.credit { font-size: 0.9rem; color: var(--muted); }
+button { font: 600 0.8rem/1 system-ui, sans-serif; color: var(--ink); background: #fff; border: 1px solid #b9b4a6; border-radius: 4px; padding: 0.6rem 0.9rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: 0.4; cursor: default; }
+:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.walk { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--rule); padding: 0.8rem 0; }
+.walk:not(.walk-end) { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+.walk .where { flex: 1; font: 0.85rem/1 system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
+.walk .next { background: var(--accent); border-color: var(--accent); color: #fff; }
+.walk-end { border: 0; justify-content: space-between; margin-top: 1rem; }
+
+.step { scroll-margin-top: 4rem; }
+.step h2 { margin-top: 1.6rem; }
+.step .n { display: inline-block; min-width: 1.8em; margin-right: 0.3rem; padding: 0.15em 0.4em; border-radius: 4px; background: var(--ink); color: #fff; font: 600 0.8em/1.3 system-ui, sans-serif; text-align: center; }
+.js .step.off { display: none; }
+.step li { margin: 0.25rem 0; }
+.shell { position: relative; margin: 1rem 0; }
+.shell pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding-right: 5rem; min-height: 3.2rem; }
+.shell .copy { position: absolute; top: 0.5rem; right: 0.5rem; }
+.listing { max-height: 34rem; overflow: auto; margin-top: 0.4rem; }
+summary { cursor: pointer; }
+.wide { overflow-x: auto; }
+
+figure { margin: 1.4rem 0; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+figcaption { font: 0.78rem/1.4 system-ui, sans-serif; color: var(--muted); margin-top: 0.4rem; }
+
+.card { overflow: hidden; }
+.card img { display: block; width: calc(100% + 2.2rem); height: 11rem; object-fit: contain; margin: -1rem -1.1rem 0.9rem; padding: 0.5rem; border-bottom: 1px solid var(--rule); }
+.planned { list-style: none; padding: 0; columns: 18rem; }
+.planned li { margin: 0 0 0.4rem; break-inside: avoid; }
+.planned span { display: inline-block; min-width: 3.6rem; color: var(--muted); font: 0.8rem/1 system-ui, sans-serif; }
+
+@media (max-width: 40rem) {
+  .walk button { padding: 0.7rem; }
+  .walk { gap: 0.5rem; }
+  nav.course { flex-direction: column; }
+}
+@media print { .walk, .copy { display: none !important; } .js .step.off { display: revert; } .listing { max-height: none; } }
