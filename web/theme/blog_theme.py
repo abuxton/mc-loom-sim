@@ -30,8 +30,8 @@ BLOG = "https://blog.abcdevelopment.co.uk/"
 ICON = f'<link rel="icon" href="{BLOG}assets/img/favicons/favicon.svg" type="image/svg+xml">'
 
 # The blog's own menu. A site that isn't in it adds itself before About. If the blog's menu changes, change
-# it here, and in scripts/index-page.mjs in abuxton/presentations. The names in NEW_TAB open in a new tab,
-# so nobody loses the page they were on.
+# it here, and in scripts/index-page.mjs in abuxton/presentations. Every link that leaves
+# the site opens in a new tab, so nobody loses the page they were on.
 MENU = [
     ("Home (blog)", BLOG, "M3 11l9-8 9 8M5 9.5V20h14V9.5"),
     ("Tags", f"{BLOG}tags/", "M3 4h8l10 10-7 7L3 11zM7.5 8.5h.01"),
@@ -41,7 +41,6 @@ MENU = [
     ("Dojo", f"{BLOG}dojo/", "M3 5c6 2 12 2 18 0M4 10h16M7 6.5V21M17 6.5V21"),
     ("About", f"{BLOG}about/", "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"),
 ]
-NEW_TAB = {"Home (blog)", "Presentations", "Dojo"}
 LESSONS_ICON = "M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"
 
 STATUS = {"draft": "Draft", "live": "Live", "archived": "Archived"}
@@ -56,22 +55,24 @@ def frame(site, home, kit, crumbs=()):
     between the index and this one, then (words, None) for this one. None on the index itself."""
     e = html.escape
 
+    def leaves(words):
+        return f' target="_blank" rel="noopener" aria-label="{e(words)}, opens in a new tab"'
+
     def item(name, url, icon):
-        extra = ""
+        extra = leaves(name)
         if name == site:
             url, extra = home, ' aria-current="true"' if crumbs else ' aria-current="page"'
-        elif name in NEW_TAB:
-            extra = f' target="_blank" rel="noopener" aria-label="{e(name)}, opens in a new tab"'
         return f'<a href="{e(url)}"{extra}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icon}"></path></svg>{e(name)}</a>'
 
     items = [item(*m) for m in MENU]
     if site not in [name for name, *_ in MENU]:
         items.insert(-1, item(site, home, LESSONS_ICON))
-    trail = [("Home", BLOG), (site, home if crumbs else None), *crumbs]
+    trail = [(site, home if crumbs else None), *crumbs]
     trail = '<span aria-hidden="true">›</span>'.join(f'<a href="{e(url)}">{e(words)}</a>' if url else f"<span>{e(words)}</span>" for words, url in trail)
+    trail = f'<a href="{BLOG}"{leaves("Home (blog)")}>Home</a><span aria-hidden="true">›</span>{trail}'
     menu = "\n".join(items)
     return f"""<aside class="blog" aria-label="Blog">
-<a class="site" href="{BLOG}"><img src="{e(kit)}/avatar.jpg" alt="" width="112" height="112"><span><strong>Opinions of a Shadow Engineer!</strong><span class="to-blog">Back to the blog</span></span></a>
+<a class="site" href="{BLOG}"{leaves("Opinions of a Shadow Engineer! Back to the blog")}><img src="{e(kit)}/avatar.jpg" alt="" width="112" height="112"><span><strong>Opinions of a Shadow Engineer!</strong><span class="to-blog">Back to the blog</span></span></a>
 <p class="tagline">Software. Enablement. The invisible work that matters.</p>
 <nav aria-label="Blog menu">
 {menu}
