@@ -169,6 +169,21 @@ With `set cancel off`, a tap stays on like a press does. That's the mo.unit's ru
 
 ![The yellow front-to-rear wire pulled out: the front left lamp is lit and the rear left is dark](../docs/wiring/day05-step29.svg)
 
+## Try it without the bench
+
+Run `make sim`, then open one of these from `tmp/sim/` in [Velxio](https://velxio.dev), a simulator that runs in the browser. [How to open it](../README.md#virtual-benches) is in the main README.
+
+| File | What's on the Mega |
+|---|---|
+| `day05-flasher.zip` | `delay()` against `millis()` |
+| `day05-loom.zip` | the controller, with indicators and hazards |
+
+Slide the key across first. For the hazards you need two buttons down at once and there's only one mouse, so use the serial monitor. Type `press left`, then `press right`, wait two seconds, then `release left` and `release right`.
+
+The relay board has three relays on it now, numbered 1, 5 and 6 like the real ones. The other five aren't wired to anything yet, so they're left out.
+
+Both faults in the table above can be tried here.
+
 ## Things that tripped me up
 
 **No green light at step 12.** Everything else worked, which was the clue. With the flasher sketch on, the key and the other buttons are meant to be dead. `status` answered with `state  IGN` and a full row of buttons, so the Mega was still running Day 4's controller and had never heard of a light on D7. The upload hadn't gone on. I did it again and it flashed.

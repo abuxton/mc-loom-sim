@@ -137,6 +137,30 @@ The AUX2 button does nothing today. The controller learns about buttons on Day 4
 
 ![The ignition feed pulled out: the relay is still on, but the IGN rail and its LED are dead](../docs/wiring/day03-step28.svg)
 
+## Try it without the bench
+
+Run `make sim`, then open one of these from `tmp/sim/` in [Velxio](https://velxio.dev), a simulator that runs in the browser. [How to open it](../README.md#virtual-benches) is in the main README.
+
+| File | What's on the Mega |
+|---|---|
+| `day03-relay_click.zip` | relay 1 on for two seconds, off for two |
+| `day03-loom.zip` | the controller, as it was at the end of Day 3 |
+
+**The key's a slide switch**, and it starts off. Slide it across to turn the key.
+
+**The relay board's made from parts**, because Velxio only has bare relays. A bare one wants 71 mA, far more than a Mega pin can give. So there's a second breadboard with a transistor to work the coil, and a little red light like the real board's:
+
+| On the real board | On the virtual one |
+|---|---|
+| JD-VCC | top `+` rail |
+| GND | top `-` rail |
+| VCC | bottom `+` rail |
+| IN1 | column 7, bottom half |
+
+It works the same way: LOW means on. The real board has a chip that keeps the two halves apart with light, and this one doesn't.
+
+The first two faults in the table above can be tried here: delete the red wire to that top `+` rail, or the one to the relay's COM. The third one's for the bench.
+
 ## Things that tripped me up
 
 **K1's COM wire wasn't in the BATT rail.** I left it out at step 25, then had to go and find the bad connection, or the lack of one. It's the same fault the lesson has you make on purpose at step 28, so I got there early.
