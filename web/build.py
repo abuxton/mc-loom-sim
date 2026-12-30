@@ -174,8 +174,10 @@ def read_day(day):
     working = readme.split("\n## Breaking it on purpose")[0]
     cover = [posixpath.normpath(posixpath.join(day, p)) for p in re.findall(r"!\[[^\]]+\]\(([^)]+\.svg)\)", working)][-1]
     about, *steps = steps_of(day)
+    virtual = (f'<p>No parts? <a href="{REPO}/blob/main/{day}/README.md#try-it-without-the-bench">The day\'s virtual bench</a> is made to open in '
+               'Velxio, a simulator that runs in the browser. It hasn\'t been tried there yet.</p>\n') if "\n## Try it without the bench\n" in readme else ""
     return {"day": day, "number": number, "title": title, "intro": markdown(top, day), "bench": markdown(bench, day),
-            "summary": about[2].split("\n")[0], "alts": alts, "cover": cover, "steps": steps}
+            "summary": about[2].split("\n")[0], "alts": alts, "virtual": virtual, "cover": cover, "steps": steps}
 
 
 def step_section(info, n, step):
@@ -184,6 +186,7 @@ def step_section(info, n, step):
     if kind == "guide":
         body = (f'<p>Read the whole lesson through first if you like: <strong>Show all</strong> puts every step on one page. '
                 f'<a href="{REPO}/blob/main/{day}/README.md">The day\'s guide</a> on GitHub has the wiring tables too.</p>\n'
+                f'{info["virtual"]}'
                 f'<h3>What\'s on the bench today</h3>\n{info["bench"]}')
         return section(n, "Before you start", body)
     text = ON_THE_PAGE.get(title, text)
