@@ -28,7 +28,7 @@ class Page(HTMLParser):
         if "id" in attrs:
             self.ids.append(attrs["id"])
         self.addresses += [attrs[k] for k in ("href", "src") if k in attrs]
-        if tag == "img":
+        if tag == "img" and not attrs["src"].endswith("theme/avatar.jpg"):      # beside the blog's name, which says it
             self.alts.append(attrs.get("alt"))
 
     def handle_endtag(self, tag):

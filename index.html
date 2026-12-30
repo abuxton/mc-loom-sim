@@ -4,12 +4,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mc-loom-sim: a motorcycle wiring loom on the desk</title>
+<title>A motorcycle wiring loom on the desk | Opinions of a Shadow Engineer!</title>
 <meta name="description" content="A motorcycle wiring loom modelled on an Arduino Mega, built and explained one day at a time.">
-<link rel="stylesheet" href="web/style.css">
+<link rel="icon" href="https://blog.abcdevelopment.co.uk/assets/img/favicons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="web/theme/style.css">
 <link rel="stylesheet" href="web/lesson.css">
 </head>
 <body class="board">
+<aside class="blog" aria-label="Blog">
+<a class="site" href="https://blog.abcdevelopment.co.uk/"><img src="web/theme/avatar.jpg" alt="" width="112" height="112"><span><strong>Opinions of a Shadow Engineer!</strong><span class="to-blog">Back to the blog</span></span></a>
+<p class="tagline">Software. Enablement. The invisible work that matters.</p>
+<nav aria-label="Blog menu">
+<a href="https://blog.abcdevelopment.co.uk/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h14V9.5"></path></svg>Home</a>
+<a href="https://blog.abcdevelopment.co.uk/tags/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h8l10 10-7 7L3 11zM7.5 8.5h.01"></path></svg>Tags</a>
+<a href="https://blog.abcdevelopment.co.uk/categories/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h12M4 12h16M4 18h9"></path></svg>Categories</a>
+<a href="https://blog.abcdevelopment.co.uk/archives/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"></path></svg>Archives</a>
+<a href="./" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"></path></svg>Loom sim</a>
+<a href="https://blog.abcdevelopment.co.uk/about/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"></path></svg>About</a>
+</nav>
+</aside>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="https://blog.abcdevelopment.co.uk/">Home</a><span aria-hidden="true">›</span><span>Loom sim</span></nav>
 <main>
 <header class="lesson">
 <div class="kicker">Arduino Mega · motorcycle electrics · 5 lessons so far</div>
@@ -21,36 +35,51 @@
 <div class="warn">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</div>
 <section class="board-group">
 <h2>The days so far</h2>
-<div class="cards">
-<article class="card">
-<img src="docs/wiring/day01.svg" width="1026" height="222" alt="" loading="lazy">
+<div class="cards pictures">
+<article class="card pictured">
+<a class="cover" href="day01/" tabindex="-1" aria-hidden="true"><img src="docs/wiring/day01.svg" width="1026" height="222" alt="" loading="lazy"></a>
+<div class="about">
 <h3><a href="day01/">Day 1: Setup: from a box of bits to a blinking Mega</a></h3>
 <p class="summary">No wiring yet: today is all about getting the tools to talk to the board.</p>
-<div class="meta"><span class="badge">In your browser</span></div>
+<div class="meta"><time datetime="2026-12">December 2026</time><span class="badge">In your browser</span></div>
+</div>
+<span class="status live">Live</span>
 </article>
-<article class="card">
-<img src="docs/wiring/day02-step15.svg" width="730" height="702" alt="" loading="lazy">
+<article class="card pictured">
+<a class="cover" href="day02/" tabindex="-1" aria-hidden="true"><img src="docs/wiring/day02-step15.svg" width="730" height="702" alt="" loading="lazy"></a>
+<div class="about">
 <h3><a href="day02/">Day 2: Bench, power and earth</a></h3>
 <p class="summary">Fit the breakout to the Mega, set up the breadboard power module as the bike's battery, and make a battery rail and an earth rail. Light a lamp from the battery with no Arduino involved, break its earth on purpose, then join the Mega's earth to the bench and use a button to light an LED.</p>
-<div class="meta"><span class="badge">In your browser</span></div>
+<div class="meta"><time datetime="2026-12">December 2026</time><span class="badge">In your browser</span></div>
+</div>
+<span class="status live">Live</span>
 </article>
-<article class="card">
-<img src="docs/wiring/day03-step26.svg" width="880" height="887" alt="" loading="lazy">
+<article class="card pictured">
+<a class="cover" href="day03/" tabindex="-1" aria-hidden="true"><img src="docs/wiring/day03-step26.svg" width="880" height="887" alt="" loading="lazy"></a>
+<div class="about">
 <h3><a href="day03/">Day 3: Ignition: the key and the first relay</a></h3>
 <p class="summary">Wire up the relay board with its own supply for the coils, hear relay 1 click, and use it to feed the dead ignition rail. Then fit the key switch, upload the first proper firmware, and turn the bike on.</p>
-<div class="meta"><span class="badge">In your browser</span></div>
+<div class="meta"><time datetime="2026-12">December 2026</time><span class="badge">In your browser</span></div>
+</div>
+<span class="status live">Live</span>
 </article>
-<article class="card">
-<img src="docs/wiring/day04-step26.svg" width="1040" height="915" alt="" loading="lazy">
+<article class="card pictured">
+<a class="cover" href="day04/" tabindex="-1" aria-hidden="true"><img src="docs/wiring/day04-step26.svg" width="1040" height="915" alt="" loading="lazy"></a>
+<div class="about">
 <h3><a href="day04/">Day 4: Handlebar controls: a tap, a press and a hold</a></h3>
 <p class="summary">Fit the breakout, watch one button bounce, teach the controller to tell a tap from a press from a hold, and switch the heated grips. Then build the handlebars: five buttons on a board of their own.</p>
-<div class="meta"><span class="badge">In your browser</span></div>
+<div class="meta"><time datetime="2026-12">December 2026</time><span class="badge">In your browser</span></div>
+</div>
+<span class="status live">Live</span>
 </article>
-<article class="card">
-<img src="docs/wiring/day05-step27.svg" width="1050" height="899" alt="" loading="lazy">
+<article class="card pictured">
+<a class="cover" href="day05/" tabindex="-1" aria-hidden="true"><img src="docs/wiring/day05-step27.svg" width="1050" height="899" alt="" loading="lazy"></a>
+<div class="about">
 <h3><a href="day05/">Day 5: Indicators and hazards: a flasher that never stops to wait</a></h3>
 <p class="summary">Flash one lamp the wrong way and the right way, then give the left and right buttons their proper jobs: a lane change, an indicator that cancels itself, and hazards that work with the key off.</p>
-<div class="meta"><span class="badge">In your browser</span></div>
+<div class="meta"><time datetime="2026-12">December 2026</time><span class="badge">In your browser</span></div>
+</div>
+<span class="status live">Live</span>
 </article>
 </div>
 </section>

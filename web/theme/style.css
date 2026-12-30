@@ -1,0 +1,178 @@
+/* The look of blog.abcdevelopment.co.uk, for lesson pages. Every lesson, reference sheet and index links this file.
+   The blog runs the Chirpy theme for Jekyll. The colours, type and sidebar follow its stylesheet, as
+   abuxton/presentations does. This folder in abuxton/dojo is the original. pihut-advent and mc-loom-sim
+   have copies in web/theme/: change it here, then update them (see blog_theme.py). */
+@font-face { font-family: Lato; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/lato-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/source-sans-3-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/source-sans-3-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/source-sans-3-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 900; font-style: normal; font-display: swap; src: url("fonts/source-sans-3-latin-900-normal.woff2") format("woff2"); }
+
+/* Use these in a page's or a course's own styles, never a colour or a font of its own. */
+:root {
+  color-scheme: light dark;
+  --paper: #fff; --side: #f6f8fa; --card: #fff; --rule: #e3e6ea; --edge: #c4c9cf;
+  --heading: #2a2a2a; --ink: #34343c; --muted: #6a6a6a;
+  --accent: #0056b2; --on-accent: #fff; --accent-soft: #eaf2fb;
+  --ok: #26702a; --ok-soft: #eaf5ea; --bad: #b3261e; --warn: #c98a00; --warn-soft: #fff6de; --on-warn-soft: #7a5000;
+  --code-bg: #f6f8fa; --active: #1d1d1d; --active-bg: rgb(223 233 241 / 64%); --archived: #6a6f76;
+  --shadow: rgb(104 104 104 / 5%) 0 2px 6px 0, rgb(0 0 0 / 5%) 0 0 0 1px;
+  --sans: "Source Sans 3", "Source Sans Pro", system-ui, sans-serif;
+  --display: Lato, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 45rem;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1b1e; --side: #1e1e1e; --card: #1e1e1e; --rule: #38383c; --edge: #55565b;
+    --heading: #e0e0e0; --ink: #c3c4c6; --muted: #a0a0a0;
+    --accent: #8ab4f8; --on-accent: #1b1b1e; --accent-soft: #222c3a;
+    --ok: #81c784; --ok-soft: #1f2d21; --bad: #f2938c; --warn: #d9a530; --warn-soft: #302917; --on-warn-soft: #f0cd7c;
+    --code-bg: #26262a; --active: rgb(255 255 255 / 95%); --active-bg: #2a2a2d; --archived: #5b5f66;
+    --shadow: rgb(21 21 21 / 72%) 0 6px 18px 0, rgb(137 135 135 / 24%) 0 0 0 1px;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.08rem/1.6 var(--sans); }
+main { max-width: calc(var(--measure) + 80px); margin-left: 260px; padding: 0 40px 64px; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 400; color: var(--heading); text-wrap: balance; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.6rem; }
+h2 { font-size: 1.45rem; line-height: 1.3; margin: 2.5rem 0 0.6rem; }
+h3 { font-size: 1.2rem; line-height: 1.3; margin: 1.6rem 0 0.4rem; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* In running text, colour alone doesn't mark a link out. */
+main p a, main dd a, main td a, .note a, .warn a, .win a, .ask a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+main p a:hover, main dd a:hover, main td a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+main .cite a { text-decoration: none; }
+sup.cite { line-height: 0; }
+sup.cite a { font-size: 0.85em; }
+
+header.lesson { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; padding-bottom: 0.4rem; }
+.kicker, .eyebrow { margin: 0 0 0.5rem; font: 600 0.94rem/1.4 var(--sans); color: var(--muted); }
+.lede { font-size: 1.15rem; line-height: 1.5; color: var(--muted); margin-top: 0; text-wrap: pretty; }
+
+code, pre, kbd { font-family: var(--mono); font-size: 0.875rem; }
+:not(pre) > code { background: var(--code-bg); padding: 0.12em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 10px; padding: 0.9rem 1.1rem; overflow-x: auto; line-height: 1.5; }
+
+table { border-collapse: collapse; width: 100%; font-size: 1rem; margin: 1rem 0; }
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 0.94rem; color: var(--muted); }
+
+.note, .warn, .win, .ask { border-radius: 10px; padding: 0.85rem 1.1rem; margin: 1.3rem 0; font-size: 1rem; }
+.note { background: var(--side); }
+.warn { background: var(--warn-soft); }
+.win { background: var(--ok-soft); }
+.ask { background: var(--accent-soft); }
+
+ol.steps li { margin-bottom: 0.6rem; }
+
+button { font: 600 0.94rem/1 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 6px; padding: 0.65rem 0.9rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* Quiz component (quiz.js) */
+.quiz { margin: 1.5rem 0; }
+.quiz fieldset, fieldset.quiz { border: 1px solid var(--rule); border-radius: 10px; margin: 0 0 1rem; padding: 0.8rem 1.1rem; }
+.quiz legend { font-weight: 600; padding: 0 0.3rem; }
+.quiz label { display: block; padding: 0.3rem 0; cursor: pointer; }
+.quiz input { accent-color: var(--accent); }
+.quiz .feedback { font-size: 1rem; line-height: 1.4; margin-top: 0.4rem; min-height: 1.4em; }
+.quiz .feedback.right { color: var(--ok); }
+.quiz .feedback.wrong { color: var(--bad); }
+
+nav.course { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; font-size: 1rem; }
+
+/* Reference sheets: denser, print-first */
+body.reference main { max-width: calc(56rem + 80px); }
+body.reference h2 { margin-top: 1.8rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule); }
+dl.glossary dt { font-weight: 600; margin-top: 0.8rem; }
+dl.glossary dd { margin: 0.1rem 0 0 1.2rem; }
+
+/* Index pages */
+body.board main { max-width: 1120px; }
+body.board header.lesson { border: 0; margin-bottom: 0; }
+body.board .lede { max-width: 78ch; }
+.board-group { margin-top: 2.4rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 20px; margin-top: 1rem; }
+.card { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 20px 24px 16px; background: var(--card); border-radius: 6px; box-shadow: var(--shadow); scroll-margin-top: 1rem; }
+.card h3 { margin: 0 0 0.4rem; font-size: 1.25rem; line-height: 1.25; }
+.card h3 a { color: inherit; }
+.card p.summary { margin: 0 0 0.9rem; font-size: 1.03rem; line-height: 1.5; color: var(--muted); }
+.card ol { margin: 0 0 1.1rem; padding-left: 1.4rem; font-size: 1rem; }
+.card ol li { margin: 0.2rem 0; }
+.card .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: auto; padding-right: 50px; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+.badge { font-size: 0.875rem; font-weight: 600; line-height: 1.3; padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--side); color: var(--muted); }
+.badge.draft { background: var(--warn-soft); color: var(--on-warn-soft); }
+/* A card with a picture: beside the words, or above them where there's no room. */
+.cards.pictures { grid-template-columns: minmax(0, 1fr); }
+.card.pictured { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); padding: 0; }
+.card.pictured .cover { display: flex; padding: 12px; background: #fff; border-right: 1px solid var(--rule); }
+.card.pictured .cover img { width: 100%; height: 190px; margin: auto; object-fit: contain; }
+.card.pictured .about { display: flex; flex-direction: column; padding: 22px 28px 16px; }
+/* The status banner across a card's corner */
+.status { position: absolute; right: -44px; bottom: 23px; width: 160px; padding: 3px 0; transform: rotate(-45deg); font-size: 0.875rem; font-weight: 600; line-height: 1.4; text-align: center; }
+.status.live { color: var(--on-accent); background: var(--accent); }
+.status.draft { color: #2a2a2a; background: #ffc83d; }
+.status.archived { color: #fff; background: var(--archived); }
+
+/* The blog's sidebar and breadcrumb, written into every page by blog_theme.py */
+aside.blog { position: fixed; inset: 0 auto 0 0; z-index: 1; width: 260px; overflow-y: auto; padding: 48px 24px; line-height: 1.5; background: var(--side); border-right: 1px solid var(--rule); }
+aside.blog .site, aside.blog .tagline { display: block; margin: 0 0 0 16px; }
+aside.blog .site img { display: block; border-radius: 50%; margin-bottom: 20px; }
+aside.blog .site strong { display: block; font-weight: 900; font-size: 1.75rem; line-height: 1.2; color: var(--muted); }
+aside.blog .site .to-blog { display: none; }
+aside.blog .tagline { margin-top: 8px; font-size: 0.95rem; font-style: italic; color: var(--muted); }
+aside.blog nav { margin-top: 32px; }
+aside.blog nav a { display: flex; align-items: center; gap: 14px; padding: 10px 16px; margin-bottom: 4px; border-radius: 12px; font-size: 0.94rem; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+aside.blog nav a:hover, aside.blog nav [aria-current] { color: var(--active); background: var(--active-bg); text-decoration: none; }
+aside.blog svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.breadcrumb { margin-left: 260px; padding: 12px 40px 40px; font-size: 1rem; line-height: 1.5; color: var(--muted); }
+.breadcrumb [aria-hidden] { margin: 0 10px; }
+
+/* On a phone the sidebar becomes a strip along the top that keeps the way back to the blog.
+   A lesson with something beside it (body.lesson) needs the width sooner. */
+@media (max-width: 849px) {
+  aside.blog { position: static; width: auto; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  aside.blog nav, aside.blog .tagline { display: none; }
+  aside.blog .site { display: flex; align-items: center; gap: 12px; margin: 0; }
+  aside.blog .site:hover { text-decoration: none; }
+  aside.blog .site img { width: 40px; height: 40px; margin: 0; }
+  aside.blog .site strong { font-size: 1.125rem; }
+  aside.blog .site .to-blog { display: block; font-size: 0.9rem; line-height: 1.3; }
+  .breadcrumb { margin: 0 auto; padding: 14px 16px 20px; }
+  main { margin: 0 auto; padding: 0 16px 40px; }
+  .breadcrumb, main { max-width: calc(var(--measure) + 32px); }
+  h1 { font-size: 1.75rem; }
+  table { display: block; overflow-x: auto; }
+  .card { padding: 16px 18px 14px; }
+  .card.pictured { grid-template-columns: minmax(0, 1fr); }
+  .card.pictured .cover { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .card.pictured .about { padding: 16px 18px 14px; }
+}
+@media (min-width: 850px) and (max-width: 1199px) {
+  .lesson > aside.blog { position: static; width: auto; padding: 10px 40px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .lesson > aside.blog nav, .lesson > aside.blog .tagline { display: none; }
+  .lesson > aside.blog .site { display: flex; align-items: center; gap: 12px; margin: 0; }
+  .lesson > aside.blog .site img { width: 40px; height: 40px; margin: 0; }
+  .lesson > aside.blog .site strong { font-size: 1.125rem; }
+  .lesson > aside.blog .site .to-blog { display: block; font-size: 0.9rem; line-height: 1.3; }
+  .lesson > .breadcrumb, .lesson > main { margin-left: 0; }
+}
+
+@media print {
+  html { font-size: 11pt; }
+  main, body.board main, body.reference main { max-width: none; margin: 0; padding: 0; }
+  aside.blog, .breadcrumb, .quiz, nav.course, .ask, .status { display: none; }
+  pre { white-space: pre-wrap; }
+  main a { color: inherit; }
+  h2 { break-after: avoid; }
+  pre, table, dl, .card { break-inside: avoid; }
+  .cards { display: block; }
+  .card { margin-bottom: 0.8rem; }
+}
