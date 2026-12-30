@@ -29,15 +29,19 @@ FILES = ["blog_theme.py", "style.css", "avatar.jpg", "fonts/LICENSE-Lato.txt", "
 BLOG = "https://blog.abcdevelopment.co.uk/"
 ICON = f'<link rel="icon" href="{BLOG}assets/img/favicons/favicon.svg" type="image/svg+xml">'
 
-# The blog's own menu. Each site adds itself before About. If the blog's menu changes, change it here,
-# and in scripts/index-page.mjs in abuxton/presentations.
+# The blog's own menu. A site that isn't in it adds itself before About. If the blog's menu changes, change
+# it here, and in scripts/index-page.mjs in abuxton/presentations. The names in NEW_TAB open in a new tab,
+# so nobody loses the page they were on.
 MENU = [
-    ("Home", BLOG, "M3 11l9-8 9 8M5 9.5V20h14V9.5"),
+    ("Home (blog)", BLOG, "M3 11l9-8 9 8M5 9.5V20h14V9.5"),
     ("Tags", f"{BLOG}tags/", "M3 4h8l10 10-7 7L3 11zM7.5 8.5h.01"),
     ("Categories", f"{BLOG}categories/", "M4 6h12M4 12h16M4 18h9"),
     ("Archives", f"{BLOG}archives/", "M3 4h18v5H3zM5 9v11h14V9M10 13h4"),
+    ("Presentations", f"{BLOG}presentations/", "M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3"),
+    ("Dojo", f"{BLOG}dojo/", "M3 5c6 2 12 2 18 0M4 10h16M7 6.5V21M17 6.5V21"),
     ("About", f"{BLOG}about/", "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"),
 ]
+NEW_TAB = {"Home (blog)", "Presentations", "Dojo"}
 LESSONS_ICON = "M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"
 
 STATUS = {"draft": "Draft", "live": "Live", "archived": "Archived"}
@@ -52,11 +56,17 @@ def frame(site, home, kit, crumbs=()):
     between the index and this one, then (words, None) for this one. None on the index itself."""
     e = html.escape
 
-    def item(name, url, icon, here=""):
-        return f'<a href="{e(url)}"{here}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icon}"></path></svg>{e(name)}</a>'
+    def item(name, url, icon):
+        extra = ""
+        if name == site:
+            url, extra = home, ' aria-current="true"' if crumbs else ' aria-current="page"'
+        elif name in NEW_TAB:
+            extra = f' target="_blank" rel="noopener" aria-label="{e(name)}, opens in a new tab"'
+        return f'<a href="{e(url)}"{extra}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icon}"></path></svg>{e(name)}</a>'
 
     items = [item(*m) for m in MENU]
-    items.insert(-1, item(site, home, LESSONS_ICON, ' aria-current="true"' if crumbs else ' aria-current="page"'))
+    if site not in [name for name, *_ in MENU]:
+        items.insert(-1, item(site, home, LESSONS_ICON))
     trail = [("Home", BLOG), (site, home if crumbs else None), *crumbs]
     trail = '<span aria-hidden="true">›</span>'.join(f'<a href="{e(url)}">{e(words)}</a>' if url else f"<span>{e(words)}</span>" for words, url in trail)
     menu = "\n".join(items)
