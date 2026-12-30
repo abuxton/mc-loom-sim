@@ -8,40 +8,29 @@
 <meta name="description" content="Fit the breakout to the Mega, set up the breadboard power module as the bike&#x27;s battery, and make a battery rail and an earth rail. Light a lamp from the battery with no Arduino involved, break its earth on purpose, then join the Mega&#x27;s earth to the bench and use a button to light an LED.">
 <link rel="stylesheet" href="../web/style.css">
 <link rel="stylesheet" href="../web/lesson.css">
+<link rel="stylesheet" href="../web/player/built/player.css">
 </head>
-<body class="lesson">
+<body class="lesson" data-mode="sim">
 <main>
 <header class="lesson">
 <div class="kicker"><a href="../">mc-loom-sim</a> · Day 2</div>
 <h1>Bench, power and earth</h1>
-<p>First day with wires in it. Today the desk gets a battery, an earth and one working circuit, and then I break the earth on purpose to see what it looks like. By the end there's a lamp that runs with no Arduino involved, and a button that lights an LED through the Mega.</p>
+<p class="lede">Fit the breakout to the Mega, set up the breadboard power module as the bike's battery, and make a battery rail and an earth rail. Light a lamp from the battery with no Arduino involved, break its earth on purpose, then join the Mega's earth to the bench and use a button to light an LED.</p>
+<p class="facts"><strong>On the bench:</strong> Mega 2560, MB102 breadboard power module, 9V 1A adaptor from the kit, big breadboard, LED, 220 Ω resistor, push button, jumper wires<br>
+<strong>Guide:</strong> <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day02/README.md">Day 2's README</a>, with the wiring tables and the theory</p>
 </header>
-<div class="warn">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</div>
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Mega</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/mc-loom-sim">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./day02/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Mega.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
 <div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
-<section class="step" id="step-1">
-<h2><span class="n">1</span> Before you start</h2>
-<p>Read the whole lesson through first if you like: <strong>Show all</strong> puts every step on one page. <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day02/README.md">The day's guide</a> on GitHub has the wiring tables too.</p>
-<p>No parts? <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day02/README.md#try-it-without-the-bench">The day's virtual bench</a> is made to open in Velxio, a simulator that runs in the browser. It hasn't been tried there yet.</p>
-<h3>What's on the bench today</h3>
-<div class="wide"><table>
-<thead><tr><th>Part</th><th>How many</th><th>What it plays</th></tr></thead>
-<tbody>
-<tr><td>Mega 2560, with the GeeekPi breakout</td><td>1</td><td>the mo.unit and its terminal blocks</td></tr>
-<tr><td>MB102 breadboard power module</td><td>1</td><td>the battery</td></tr>
-<tr><td>9V 1A adaptor from the kit</td><td>1</td><td>feeds the power module</td></tr>
-<tr><td>Big breadboard</td><td>1</td><td>the bench</td></tr>
-<tr><td>LED, any colour</td><td>2</td><td>the battery lamp and the AUX2 lamp</td></tr>
-<tr><td>220 Ω resistor (red, red, black, black, brown)</td><td>2</td><td>one per LED</td></tr>
-<tr><td>Push button</td><td>1</td><td>the AUX2 button</td></tr>
-<tr><td>Jumper wires</td><td>a handful</td><td>the loom</td></tr>
-</tbody></table></div>
-</section>
-<section class="step" id="step-2">
-<h2><span class="n">2</span> Battery and earth</h2>
+<section class="step" id="step-2" data-in="both">
+<h2>Battery and earth</h2>
 <p>Every circuit on a bike is a loop: out of the battery, through a switch or relay, through the bulb, and back to the battery. The way back is the earth, and on most bikes that's the frame and engine as well as some wire. So one bad earth can take out several things at once. Today's bench has a battery rail and an earth rail, and nearly everything we add from here on goes between a feed and that earth.</p>
 </section>
-<section class="step" id="step-3">
-<h2><span class="n">3</span> Why the relays can't live on USB</h2>
+<section class="step" id="step-3" data-in="both">
+<h2>Why the relays can't live on USB</h2>
 <p>The Mac's USB port gives the Mega 500 mA at most. The kit's relay datasheet says 71.4 mA for a 5V coil, so:</p>
 <ul>
 <li>5 relays on is about 357 mA
@@ -51,8 +40,8 @@
 </li></ul>
 <p>That's before a single lamp. So the relays get their own supply on Day 3, and today we set it up.</p>
 </section>
-<section class="step" id="step-4">
-<h2><span class="n">4</span> The power module's two sockets</h2>
+<section class="step" id="step-4" data-in="both">
+<h2>The power module's two sockets</h2>
 <p>The breadboard power module (MB102) has two sockets, and only one takes power:</p>
 <ul>
 <li>Round barrel socket: power goes IN here. 6.5 to 9V, centre positive.
@@ -62,8 +51,72 @@
 </li></ul>
 <p>The module turns the 9V into 5V, and will give 700 mA at the most. The 9V stays in that socket: only 5V goes on the rails.</p>
 </section>
-<section class="step" id="step-5">
-<h2><span class="n">5</span> Get the parts out</h2>
+<section class="step" id="sim-5" data-in="sim">
+<h2>The circuit is ready</h2>
+<p>The bench on this page is already wired up, on the same pins as the real thing, and its battery is switched on. Trace each wire from end to end before you go on.</p>
+<details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Fit the breakout to the Mega</strong><ul>
+<li>Look along the breakout's pins first: they should all be straight
+</li>
+<li>Line the breakout's pins up with the Mega's sockets
+</li>
+<li>Check the labels match at both ends before you push
+</li>
+<li>Press it down evenly, a bit at a time, until it's seated
+</li>
+<li>If it won't go, stop and look for a bent pin
+</li></ul>
+<p>Now every Mega pin has a screw terminal, which is as close as we'll get to the terminal blocks on a mo.unit.</p></li><li><strong>Set the power module's jumpers</strong><p>There's a little jumper at each side, with 5V, OFF and 3.3V beside it.</p>
+<ul>
+<li>ONE side on 5V: that's the battery rail
+</li>
+<li>The OTHER side on OFF: that's going to be the ignition rail
+</li>
+<li>Neither on 3.3V
+</li></ul>
+<p>The ignition rail stays dead until Day 3's relay feeds it.</p></li><li><strong>Fit the power module</strong><ul>
+<li>Check the module's button is off and nothing's plugged in
+</li>
+<li>Push it onto the end of the breadboard, pins in the rails on both sides
+</li>
+<li>Match - to the blue line, on BOTH sides
+</li>
+<li>Match + to the red line, on BOTH sides
+</li>
+<li>Label the rails with tape: BATT, IGN and EARTH
+</li></ul>
+<p>Get it backwards and every rail is the wrong way round.</p>
+<figure><a href="../docs/wiring/day02-step09.svg"><img src="../docs/wiring/day02-step09.svg" width="440" height="316" alt="The breadboard with the power module on its right-hand end: the top jumper on 5V, the bottom jumper on OFF" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li><li><strong>Wire the battery lamp</strong><p>Still unpowered.</p>
+<ul>
+<li>Red jumper from the BATT + rail to hole a28
+</li>
+<li>LED long leg in e28, short leg in e26
+</li>
+<li>220 ohm resistor from a26 to the - rail on the same side
+</li></ul>
+<p>Any empty columns will do. These are the ones in the picture.</p>
+<p>Battery, lamp, resistor, earth. No Mega in it at all.</p>
+<figure><a href="../docs/wiring/day02-step10.svg"><img src="../docs/wiring/day02-step10.svg" width="440" height="338" alt="The battery lamp: a red jumper from the BATT rail to a28, the LED in e28 and e26, and the resistor from a26 to the EARTH rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li><li><strong>Wire the button and the lamp</strong><p>Everything off and unplugged. Use the pin labels printed on the breakout.</p>
+<ul>
+<li>Mega GND (any GND terminal) to the EARTH - rail
+</li>
+<li>Button across the middle gap: columns 52 and 50, rows e and f
+</li>
+<li>D32 to a52, one leg of the button
+</li>
+<li>j50, the leg diagonally opposite, to the bottom EARTH - rail
+</li>
+<li>Second LED: long leg in e42, short leg in e40
+</li>
+<li>D6 to a42
+</li>
+<li>220 ohm resistor from a40 to the EARTH - rail
+</li></ul>
+<p>The two - rails are the same earth: the power module joins them.</p>
+<p>Give every screw terminal a gentle tug.</p>
+<figure><a href="../docs/wiring/day02-step15.svg"><img src="../docs/wiring/day02-step15.svg" width="730" height="702" alt="The whole Day 2 bench: the Mega above the breadboard, with GND, D32 and D6 wired to the earth rail, the button and the AUX2 lamp" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li></ol></details>
+</section>
+<section class="step" id="step-5" data-in="real">
+<h2>Get the parts out</h2>
 <p>You need:</p>
 <ul>
 <li>The Mega and its USB cable
@@ -86,8 +139,8 @@
 </li></ul>
 <p>Check the adaptor's label says 9V DC with the centre positive, and that the plug fits your wall.</p>
 </section>
-<section class="step" id="step-6">
-<h2><span class="n">6</span> Unplug everything</h2>
+<section class="step" id="step-6" data-in="real">
+<h2>Unplug everything</h2>
 <ul>
 <li>Mega off USB
 </li>
@@ -95,8 +148,8 @@
 </li></ul>
 <p>Same rule as the bike: battery off before you touch the loom. It goes for every wiring step from here on.</p>
 </section>
-<section class="step" id="step-7">
-<h2><span class="n">7</span> Fit the breakout to the Mega</h2>
+<section class="step" id="step-7" data-in="real">
+<h2>Fit the breakout to the Mega</h2>
 <ul>
 <li>Look along the breakout's pins first: they should all be straight
 </li>
@@ -110,8 +163,8 @@
 </li></ul>
 <p>Now every Mega pin has a screw terminal, which is as close as we'll get to the terminal blocks on a mo.unit.</p>
 </section>
-<section class="step" id="step-8">
-<h2><span class="n">8</span> Set the power module's jumpers</h2>
+<section class="step" id="step-8" data-in="real">
+<h2>Set the power module's jumpers</h2>
 <p>There's a little jumper at each side, with 5V, OFF and 3.3V beside it.</p>
 <ul>
 <li>ONE side on 5V: that's the battery rail
@@ -122,8 +175,8 @@
 </li></ul>
 <p>The ignition rail stays dead until Day 3's relay feeds it.</p>
 </section>
-<section class="step" id="step-9">
-<h2><span class="n">9</span> Fit the power module</h2>
+<section class="step" id="step-9" data-in="real">
+<h2>Fit the power module</h2>
 <ul>
 <li>Check the module's button is off and nothing's plugged in
 </li>
@@ -138,8 +191,8 @@
 <p>Get it backwards and every rail is the wrong way round.</p>
 <figure><a href="../docs/wiring/day02-step09.svg"><img src="../docs/wiring/day02-step09.svg" width="440" height="316" alt="The breadboard with the power module on its right-hand end: the top jumper on 5V, the bottom jumper on OFF" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-10">
-<h2><span class="n">10</span> Wire the battery lamp</h2>
+<section class="step" id="step-10" data-in="real">
+<h2>Wire the battery lamp</h2>
 <p>Still unpowered.</p>
 <ul>
 <li>Red jumper from the BATT + rail to hole a28
@@ -152,8 +205,18 @@
 <p>Battery, lamp, resistor, earth. No Mega in it at all.</p>
 <figure><a href="../docs/wiring/day02-step10.svg"><img src="../docs/wiring/day02-step10.svg" width="440" height="338" alt="The battery lamp: a red jumper from the BATT rail to a28, the LED in e28 and e26, and the resistor from a26 to the EARTH rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-11">
-<h2><span class="n">11</span> Switch the battery on</h2>
+<section class="step" id="sim-11" data-in="sim">
+<h2>Switch the battery on</h2>
+<p>Use the Battery switch under the picture.</p>
+<ul>
+<li>Off: the power module's green light goes out, and so does the battery lamp
+</li>
+<li>On: they both come back
+</li></ul>
+<p>Battery, lamp, resistor, earth. There's no sketch running, and no Mega in it at all.</p>
+</section>
+<section class="step" id="step-11" data-in="real">
+<h2>Switch the battery on</h2>
 <ul>
 <li>Plug the adaptor into the round socket, then the wall
 </li>
@@ -172,8 +235,14 @@
 <p>If anything smells or gets too hot to touch, switch off straight away.</p>
 <figure><a href="../docs/wiring/day02-step11.svg"><img src="../docs/wiring/day02-step11.svg" width="440" height="316" alt="The same circuit powered: the module&#x27;s green light and the LED are both lit" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-12">
-<h2><span class="n">12</span> Prove the ignition rail is dead</h2>
+<section class="step" id="sim-12" data-in="sim">
+<h2>Prove the ignition rail is dead</h2>
+<p>The battery lamp's red wire is in the BATT + rail. Move it to the + rail on the other side, IGN: the LED should go dark.</p>
+<p>Dark is what every ignition-fed circuit does with the key out. That rail stays dead until Day 3's relay feeds it.</p>
+<p><button type="button" class="fault" data-part="dead-rail" aria-pressed="false">Move it to the IGN rail</button></p>
+</section>
+<section class="step" id="step-12" data-in="real">
+<h2>Prove the ignition rail is dead</h2>
 <ul>
 <li>Switch off
 </li>
@@ -186,8 +255,14 @@
 <p>Dark is what every ignition-fed circuit does with the key out. If it lights, that side's jumper isn't on OFF.</p>
 <figure><a href="../docs/wiring/day02-step12.svg"><img src="../docs/wiring/day02-step12.svg" width="440" height="318" alt="The red jumper moved from the BATT rail to the IGN rail at the bottom, and the LED dark" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-13">
-<h2><span class="n">13</span> Break the earth</h2>
+<section class="step" id="sim-13" data-in="sim">
+<h2>Break the earth</h2>
+<p>Pull the battery lamp's resistor out of the - rail: out it goes.</p>
+<p>The battery's fine, the lamp's fine and there's still 5V on the feed. That's an earth fault. Remember how it looks, because it's coming back on Day 11.</p>
+<p><button type="button" class="fault" data-part="BATT_RES" aria-pressed="false">Pull the resistor out</button></p>
+</section>
+<section class="step" id="step-13" data-in="real">
+<h2>Break the earth</h2>
 <ul>
 <li>Switch on, so the LED lights
 </li>
@@ -197,12 +272,12 @@
 </li></ul>
 <p>The battery's fine, the lamp's fine and there's still 5V on the feed. That's an earth fault. Remember how it looks, because it's coming back on Day 11.</p>
 </section>
-<section class="step" id="step-14">
-<h2><span class="n">14</span> Join the earths, not the 5Vs</h2>
+<section class="step" id="step-14" data-in="both">
+<h2>Join the earths, not the 5Vs</h2>
 <p>The Mega runs from USB and the bench runs from the power module: two supplies. They need one earth between them, or the Mega's signals have no way back. But never join the Mega's 5V to the BATT rail. That's two supplies pushing against each other, and one of them is your Mac's USB port. So one wire, GND to earth, and that's it.</p>
 </section>
-<section class="step" id="step-15">
-<h2><span class="n">15</span> Wire the button and the lamp</h2>
+<section class="step" id="step-15" data-in="real">
+<h2>Wire the button and the lamp</h2>
 <p>Everything off and unplugged. Use the pin labels printed on the breakout.</p>
 <ul>
 <li>Mega GND (any GND terminal) to the EARTH - rail
@@ -223,8 +298,8 @@
 <p>Give every screw terminal a gentle tug.</p>
 <figure><a href="../docs/wiring/day02-step15.svg"><img src="../docs/wiring/day02-step15.svg" width="730" height="702" alt="The whole Day 2 bench: the Mega above the breadboard, with GND, D32 and D6 wired to the earth rail, the button and the AUX2 lamp" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-16">
-<h2><span class="n">16</span> Check it before it's powered</h2>
+<section class="step" id="step-16" data-in="real">
+<h2>Check it before it's powered</h2>
 <p>Follow each wire with a finger against the table in the README. Two to be sure of:</p>
 <ul>
 <li>Nothing goes to the Mega's 5V terminal
@@ -238,15 +313,14 @@
 <li>Switch the power module on
 </li></ul>
 </section>
-<section class="step" id="step-17">
-<h2><span class="n">17</span> Find the board</h2>
+<section class="step" id="step-17" data-in="real">
+<h2>Find the board</h2>
 <p>Shows the port the upload will use. If it finds nothing, check the USB cable, then that the breakout is seated.</p>
 <div class="shell"><pre>. lib/loom.sh &amp;&amp; port="$(loom_port)" &amp;&amp; echo "lib/loom.sh will use: $port"</pre><button type="button" class="copy" hidden>Copy</button></div>
 </section>
-<section class="step" id="step-18">
-<h2><span class="n">18</span> Read the sketch</h2>
+<section class="step" id="step-18" data-in="real">
+<h2>Read the sketch</h2>
 <p>Short one. The bit to look for is INPUT_PULLUP: the Mega holds the pin HIGH, and the button pulls it down to earth, so pressed reads LOW.</p>
-<div class="shell"><pre>cat day02/bench/button_led/button_led.ino</pre><button type="button" class="copy" hidden>Copy</button></div>
 <details open><summary><code>day02/bench/button_led/button_led.ino</code></summary><pre class="listing">// Day 2 – button_led: hold the AUX2 button, the AUX2 lamp lights.
 //
 // It proves today's wiring: the breakout, the earth rail, and the wire joining
@@ -310,9 +384,85 @@ void loop() {
   readCommands();
 }
 </pre></details>
+<div data-in="real"><div class="shell"><pre>cat day02/bench/button_led/button_led.ino</pre><button type="button" class="copy" hidden>Copy</button></div></div>
 </section>
-<section class="step" id="step-19">
-<h2><span class="n">19</span> Upload the sketch</h2>
+<section class="step" id="sim-19" data-in="sim">
+<h2>Run the sketch</h2>
+<p>Short one. The bit to look for is INPUT_PULLUP: the Mega holds the pin HIGH, and the button pulls it down to earth, so pressed reads LOW.</p>
+<p>Press Run. While it's on there:</p>
+<ul>
+<li>Works: the AUX2 button and its lamp
+</li>
+<li>Works: the battery lamp, which doesn't need the Mega at all
+</li></ul>
+<div class="code"><div class="code-bar"><span><a href="https://github.com/abuxton/mc-loom-sim/blob/main/day02/bench/button_led/button_led.ino">button_led.ino</a></span><button type="button" class="run" data-sketch="day02-button_led" data-name="button_led.ino">Run</button></div><textarea rows="26" readonly spellcheck="false" aria-label="button_led.ino">
+// Day 2 – button_led: hold the AUX2 button, the AUX2 lamp lights.
+//
+// It proves today&#x27;s wiring: the breakout, the earth rail, and the wire joining
+// the bench&#x27;s earth to the Mega&#x27;s. Both parts stay where they are for the rest
+// of the build. AUX2 is the spare circuit, our &quot;heated grips&quot;.
+
+const uint8_t AUX2_BUTTON = 32;      // button between D32 and earth
+const uint8_t AUX2_LAMP = 6;         // D6 -&gt; LED -&gt; 220 ohm -&gt; earth
+const unsigned long BAUD = 115200;
+
+bool wasPressed = false;
+unsigned int presses = 0;
+
+void setup() {
+  // The pull-up holds the pin HIGH until the button joins it to earth, so
+  // pressed reads LOW. The mo.unit&#x27;s button inputs switch to earth too.
+  pinMode(AUX2_BUTTON, INPUT_PULLUP);
+  pinMode(AUX2_LAMP, OUTPUT);
+  Serial.begin(BAUD);
+  Serial.println(F(&quot;mc-loom-sim day 2: hold the AUX2 button, or type status&quot;));
+}
+
+void printStatus() {
+  Serial.print(F(&quot;in     AUX2=&quot;));
+  Serial.println(digitalRead(AUX2_BUTTON) == LOW ? 1 : 0);
+  Serial.print(F(&quot;out    AUX2=&quot;));
+  Serial.println(digitalRead(AUX2_LAMP) == HIGH ? 1 : 0);
+  Serial.print(F(&quot;count  &quot;));
+  Serial.println(presses);
+}
+
+// Type status and press Enter. Anything else gets a hint.
+void readCommands() {
+  static char line[16];
+  static uint8_t len = 0;
+  while (Serial.available() &gt; 0) {
+    char c = (char)Serial.read();
+    if (c == &#x27;\r&#x27;) continue;
+    if (c != &#x27;\n&#x27;) {
+      if (len &lt; sizeof(line) - 1) line[len++] = c;
+      continue;
+    }
+    line[len] = &#x27;\0&#x27;;
+    len = 0;
+    if (strcmp(line, &quot;status&quot;) == 0) printStatus();
+    else Serial.println(F(&quot;type status and press Enter&quot;));
+  }
+}
+
+void loop() {
+  bool pressed = digitalRead(AUX2_BUTTON) == LOW;
+  digitalWrite(AUX2_LAMP, pressed ? HIGH : LOW);
+
+  if (pressed &amp;&amp; !wasPressed) {
+    presses++;
+    Serial.print(F(&quot;press &quot;));
+    Serial.println(presses);         // jumps by more than one? That&#x27;s bounce: Day 4
+  }
+  wasPressed = pressed;
+
+  readCommands();
+}
+</textarea></div>
+<p class="credit">A Mega only runs compiled sketches, so you can read this one here but not change it.</p>
+</section>
+<section class="step" id="step-19" data-in="real">
+<h2>Upload the sketch</h2>
 <p>Compiles button_led and uploads it to the Mega. While it's on there:</p>
 <ul>
 <li>Works: the AUX2 button and its lamp
@@ -324,8 +474,18 @@ void loop() {
 <div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload day02/bench/button_led</pre><button type="button" class="copy" hidden>Copy</button></div>
 <p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day02/bench/button_led">See this sketch on GitHub</a></p>
 </section>
-<section class="step" id="step-20">
-<h2><span class="n">20</span> Press the button</h2>
+<section class="step" id="sim-20" data-in="sim">
+<h2>Press the button</h2>
+<p>Press AUX2, under the picture or in it.</p>
+<ul>
+<li>Hold it: the AUX2 lamp lights
+</li>
+<li>Let go: it goes out
+</li></ul>
+<p class="needs">This step uses <code>button_led.ino</code>. <button type="button" class="run" data-sketch="day02-button_led" data-name="button_led.ino">Run it</button></p>
+</section>
+<section class="step" id="step-20" data-in="real">
+<h2>Press the button</h2>
 <ul>
 <li>Hold it: the AUX2 lamp lights
 </li>
@@ -339,8 +499,21 @@ void loop() {
 <li>Nothing happens? Check the GND wire first.
 </li></ul>
 </section>
-<section class="step" id="step-21">
-<h2><span class="n">21</span> Watch it on serial</h2>
+<section class="step" id="sim-21" data-in="sim">
+<h2>Watch it on serial</h2>
+<p>The black box is the Mega's serial monitor.</p>
+<ul>
+<li>Press the button a few times: each press should count up by one
+</li>
+<li>Type status and press Enter: AUX2=0 for the button and the lamp, and the count so far
+</li>
+<li>Shift-click AUX2 to hold it down, and type status again: both say AUX2=1. Shift-click it again to let go
+</li></ul>
+<p>If the count sometimes jumps by two or three, that's the button's contacts bouncing, and it gets fixed on Day 4.</p>
+<p class="needs">This step uses <code>button_led.ino</code>. <button type="button" class="run" data-sketch="day02-button_led" data-name="button_led.ino">Run it</button></p>
+</section>
+<section class="step" id="step-21" data-in="real">
+<h2>Watch it on serial</h2>
 <p>Run this and the monitor opens in a new window of its own. Then:</p>
 <ul>
 <li>Press the button a few times: each press should count up by one
@@ -353,8 +526,26 @@ void loop() {
 <p>No new window? Open a second terminal in this project's folder and type ./tools/monitor.command</p>
 <div class="shell"><pre>open tools/monitor.command</pre><button type="button" class="copy" hidden>Copy</button></div>
 </section>
-<section class="step" id="step-22">
-<h2><span class="n">22</span> Pull the shared earth</h2>
+<section class="step" id="sim-22" data-in="sim">
+<h2>Pull the shared earth</h2>
+<p>The good one. Leave everything on.</p>
+<ul>
+<li>Pull the wire between the Mega's GND and the EARTH rail
+</li>
+<li>The battery lamp should stay lit
+</li>
+<li>The button and the AUX2 lamp should both stop working
+</li>
+<li>Hold the button and type status: AUX2=0, so the Mega can't see it
+</li>
+<li>Put the wire back: they should both recover
+</li></ul>
+<p>Two faults, one cause, and you haven't touched either of them. Look for what they share.</p>
+<p class="needs">This step uses <code>button_led.ino</code>. <button type="button" class="run" data-sketch="day02-button_led" data-name="button_led.ino">Run it</button></p>
+<p><button type="button" class="fault" data-part="GND_WIRE" aria-pressed="false">Pull the GND wire out</button></p>
+</section>
+<section class="step" id="step-22" data-in="real">
+<h2>Pull the shared earth</h2>
 <p>The good one. Leave everything on.</p>
 <ul>
 <li>Pull the wire between the Mega's GND and the EARTH rail
@@ -370,14 +561,14 @@ void loop() {
 <p>Two faults, one cause, and you haven't touched either of them. Look for what they share.</p>
 <figure><a href="../docs/wiring/day02-step22.svg"><img src="../docs/wiring/day02-step22.svg" width="730" height="594" alt="The shared earth pulled out: the battery lamp is still lit, and the AUX2 lamp is dark" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-23">
-<h2><span class="n">23</span> Draw today's loom</h2>
+<section class="step" id="step-23" data-in="real">
+<h2>Draw today's loom</h2>
 <p>Redraws the diagrams and opens Day 2's. Today's parts are in pale yellow, on top of Day 1's.</p>
 <div class="shell"><pre>make wiring &amp;&amp; open docs/wiring/day02.svg</pre><button type="button" class="copy" hidden>Copy</button></div>
 <figure><a href="../docs/wiring/day02.svg"><img src="../docs/wiring/day02.svg" width="3099" height="738" alt="Day 2&#x27;s wiring diagram: every wire, pin by pin" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-24">
-<h2><span class="n">24</span> Notes and photos</h2>
+<section class="step" id="step-24" data-in="real">
+<h2>Notes and photos</h2>
 <p>While it's fresh:</p>
 <ul>
 <li>Jot down anything that tripped you up in day02/NOTES.md
@@ -387,14 +578,20 @@ void loop() {
 <li>Switch the power module off and unplug the adaptor
 </li></ul>
 </section>
-<section class="step" id="step-27">
-<h2><span class="n">27</span> What's next</h2>
+<section class="step" id="step-27" data-in="both">
+<h2>What's next</h2>
 <p>Day 3 is the ignition: the key switch, the relay board and the first proper firmware. The first relay's job is to feed that dead ignition rail. Leave today's wiring where it is, because it all gets used.</p>
 </section>
 <div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
-<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day02">This day's guide, sketches and terminal lesson</a> are on GitHub.</p>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Mega"><div id="mega"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day02">This day's guide, sketches and terminal lesson</a> are on GitHub. The bench is also <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day02/README.md#try-it-without-the-bench">made to open in Velxio itself</a>, though it hasn't been tried there yet.</p>
+<p class="credit">The Mega on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running the sketches as compiled for a real one. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/mc-loom-sim/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<p class="credit">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</p>
 <nav class="course" aria-label="Days"><a href="../day01/">Day 1: Setup: from a box of bits to a blinking Mega</a><a href="../">All days</a><a href="../day03/">Day 3: Ignition: the key and the first relay</a></nav>
 </main>
+<script type="application/json" id="bench">{"bench": "../web/bench/day02.json", "sketches": "../web/player/sketches/"}</script>
 <script type="module" src="../web/lesson.js"></script>
 </body>
 </html>

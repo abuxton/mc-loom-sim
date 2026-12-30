@@ -193,3 +193,7 @@ build/
 !lib/
 !lib64/
 website/site/
+
+# The simulator: its packages stay out, and the compiled sketches it runs stay in
+node_modules/
+!web/player/sketches/*.hex

@@ -1,0 +1,36 @@
+/* The simulated Mega. AGPL-3.0-only, see LICENSE. The colours are the dojo's: set them on .pp to use others. */
+.pp { --ink: #1d1d1b; --muted: #6b6b66; --rule: #e4e0d6; --accent: #b3261e; --ok: #2e7d32; color: var(--ink); line-height: 1.45; }
+.pp *, .pp *::before { box-sizing: border-box; }
+.pp button { font: 600 0.8rem/1 system-ui, sans-serif; color: inherit; background: #fff; border: 1px solid #b9b4a6; border-radius: 4px; padding: 0.6rem 0.9rem; cursor: pointer; }
+.pp button:disabled { opacity: 0.4; cursor: default; }
+.pp :focus-visible { outline: 3px solid #2f6fb0; outline-offset: 2px; }
+.pp input[type="text"], .pp select { font: 0.85rem/1.2 system-ui, sans-serif; min-width: 0; padding: 0.5rem 0.6rem; border: 1px solid #b9b4a6; border-radius: 4px; background: #fff; color: inherit; }
+.pp { border: 1px solid var(--rule); border-radius: 6px; background: #fff; overflow: hidden; }
+.pp-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); }
+.pp-status { flex: 1; min-width: 0; font: 600 0.8rem/1.2 system-ui, sans-serif; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp[data-state="running"] .pp-status { color: var(--ok); }
+.pp[data-state="running"] button.pp-stop { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pp-console { margin: 0; height: 11rem; overflow: auto; border: 0; background: #24241f; color: #f1efe6; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.75rem/1.45 "SF Mono", Menlo, Consolas, monospace; padding: 0.9rem 1rem; }
+.pp-hint { margin: 0; font: 0.75rem/1.4 system-ui, sans-serif; color: var(--muted); }
+.pp-type { display: flex; align-items: center; gap: 0.5rem; background: #24241f; color: #f1efe6; border-top: 1px solid #44443d; padding: 0.3rem 1rem; font: 0.75rem/1 "SF Mono", Menlo, Consolas, monospace; }
+.pp .pp-type input { flex: 1; min-width: 0; background: transparent; border: 0; color: inherit; font: inherit; padding: 0.6rem 0.2rem; }
+.pp-type input::placeholder { color: #a5a398; }
+@media (max-width: 40rem) {
+  .pp input[type="text"], .pp select, .pp .pp-type input { font-size: 16px; }
+}
+.pp-scene { min-height: 12rem; padding: 0.5rem; }
+.pp-scene > svg { display: block; width: 100%; max-height: 62vh; user-select: none; -webkit-user-select: none; }
+.pp-scene .is-on, .pp-scene .on > .is-off, .pp-scene .spare:not(.fitted) { display: none; }
+.pp-scene .on > .is-on { display: inline; }
+.pp-scene .hit, .pp-scene [data-key] { cursor: pointer; }
+.pp-scene [data-wire]:not(.spare):hover > g { filter: drop-shadow(0 0 2px #0b57d0); }
+.pp-scene [data-button] { cursor: pointer; touch-action: none; }
+.pp-controls { display: grid; gap: 0.5rem; padding: 0 0.8rem 0.7rem; }
+.pp-controls:empty { display: none; }
+.pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.pp-row select { flex: 1; min-width: 0; width: 8rem; }
+.pp .pp-push { touch-action: none; user-select: none; -webkit-user-select: none; padding: 0.6rem 0.7rem; }
+.pp-push i { display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.4em; border-radius: 50%; border: 1px solid #765; vertical-align: -0.05em; }
+.pp-push[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.pp-switch { display: inline-flex; align-items: center; gap: 0.35rem; font: 600 0.8rem/1 system-ui, sans-serif; padding: 0.5rem 0.5rem 0.5rem 0; cursor: pointer; }
+.pp-switch input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); }

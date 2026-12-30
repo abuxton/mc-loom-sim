@@ -8,41 +8,30 @@
 <meta name="description" content="Wire up the relay board with its own supply for the coils, hear relay 1 click, and use it to feed the dead ignition rail. Then fit the key switch, upload the first proper firmware, and turn the bike on.">
 <link rel="stylesheet" href="../web/style.css">
 <link rel="stylesheet" href="../web/lesson.css">
+<link rel="stylesheet" href="../web/player/built/player.css">
 </head>
-<body class="lesson">
+<body class="lesson" data-mode="sim">
 <main>
 <header class="lesson">
 <div class="kicker"><a href="../">mc-loom-sim</a> · Day 3</div>
 <h1>Ignition: the key and the first relay</h1>
-<p>Today the bike gets a key. Turn it, a relay clicks, and the rail that's been dead since Day 2 comes alive. It's also the first day of the proper firmware, the one that stays and grows a bit every day.</p>
+<p class="lede">Wire up the relay board with its own supply for the coils, hear relay 1 click, and use it to feed the dead ignition rail. Then fit the key switch, upload the first proper firmware, and turn the bike on.</p>
+<p class="facts"><strong>On the bench:</strong> Day 2's bench, 8-channel relay board, key switch, LED, 220 Ω resistor, 10 kΩ resistor, female-to-male jumper wires, male-to-male jumper wires<br>
+<strong>Guide:</strong> <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day03/README.md">Day 3's README</a>, with the wiring tables and the theory</p>
 </header>
-<div class="warn">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</div>
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Mega</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/mc-loom-sim">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./day03/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Mega.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
 <div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
-<section class="step" id="step-1">
-<h2><span class="n">1</span> Before you start</h2>
-<p>Read the whole lesson through first if you like: <strong>Show all</strong> puts every step on one page. <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day03/README.md">The day's guide</a> on GitHub has the wiring tables too.</p>
-<p>No parts? <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day03/README.md#try-it-without-the-bench">The day's virtual bench</a> is made to open in Velxio, a simulator that runs in the browser. It hasn't been tried there yet.</p>
-<h3>What's on the bench today</h3>
-<div class="wide"><table>
-<thead><tr><th>Part</th><th>How many</th><th>What it plays</th></tr></thead>
-<tbody>
-<tr><td>Day 2's bench, still wired</td><td>1</td><td>battery, earth and the AUX2 circuit</td></tr>
-<tr><td>8-channel relay board</td><td>1</td><td>the bike's relays. Only the first one works today</td></tr>
-<tr><td>Key switch</td><td>1</td><td>the ignition lock</td></tr>
-<tr><td>LED, any colour</td><td>1</td><td>the ignition lamp</td></tr>
-<tr><td>220 Ω resistor (red, red, black, black, brown)</td><td>1</td><td>for the LED</td></tr>
-<tr><td>10 kΩ resistor (brown, black, black, red, brown)</td><td>1</td><td>holds the lock wire LOW with the key off. The strip says 10K, not 10</td></tr>
-<tr><td>Female-to-male jumper wires</td><td>4</td><td>the relay board's pins</td></tr>
-<tr><td>Male-to-male jumper wires</td><td>about 6</td><td>the rest</td></tr>
-</tbody></table></div>
-</section>
-<section class="step" id="step-2">
-<h2><span class="n">2</span> A little current bosses a big one</h2>
+<section class="step" id="step-2" data-in="both">
+<h2>A little current bosses a big one</h2>
 <p>A relay is a switch worked by an electromagnet. A small current through the coil pulls a contact over, and the contact carries the big current.</p>
 <p>On a bike, the key and the buttons only need thin wires and small switches, because they're only working coils. The heavy current goes from the battery, through the relay, to the load, and never goes near the key.</p>
 </section>
-<section class="step" id="step-3">
-<h2><span class="n">3</span> NC, COM and NO</h2>
+<section class="step" id="step-3" data-in="both">
+<h2>NC, COM and NO</h2>
 <p>Each relay has three screws:</p>
 <ul>
 <li>COM: common, the one that moves
@@ -54,8 +43,8 @@
 <p>We want the ignition rail dead with the key out, so it's COM and NO all the way. NC stays empty.</p>
 <p>There's a little switch symbol printed above each set. The slanted arm starts at COM and rests on NC.</p>
 </section>
-<section class="step" id="step-4">
-<h2><span class="n">4</span> The relay board has two halves</h2>
+<section class="step" id="step-4" data-in="both">
+<h2>The relay board has two halves</h2>
 <ul>
 <li>The signal half runs from VCC. It's the Mega's side: a few milliamps to light a tiny LED inside each black chip.
 </li>
@@ -64,13 +53,73 @@
 <p>The black chips are optocouplers. The Mega's side shines a light and the coil side sees it.</p>
 <p>The board comes with a little jumper joining VCC to JD-VCC, so one supply can run both halves. We've got two supplies, so that jumper has to come off.</p>
 </section>
-<section class="step" id="step-5">
-<h2><span class="n">5</span> LOW means on</h2>
+<section class="step" id="step-5" data-in="both">
+<h2>LOW means on</h2>
 <p>The board's inputs are active LOW: pull IN1 down to earth and relay 1 comes on. Leave it HIGH and it's off. Backwards, same as Day 2's button.</p>
 <p>It matters at power-up. If the Mega's pin starts out LOW, even for a moment, the relay clicks on. On a bike that could be the starter. So the very first thing the firmware does is set every relay pin HIGH.</p>
 </section>
-<section class="step" id="step-6">
-<h2><span class="n">6</span> Get the parts out</h2>
+<section class="step" id="sim-6" data-in="sim">
+<h2>The circuit is ready</h2>
+<p>Day 2's bench is still here, and today's parts are already wired to it: the relay board, the key and the ignition lamp. The battery is switched on. Trace each wire from end to end before you go on.</p>
+<details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Take the relay board's jumper off</strong><p>The important one. Do it before any wires go on.</p>
+<ul>
+<li>Find the three pins at the end: GND, VCC, JD-VCC
+</li>
+<li>Pull off the little jumper joining VCC to JD-VCC
+</li>
+<li>Keep it somewhere safe
+</li></ul>
+<p>Leave it on and it joins the Mega's 5V to the battery's 5V. That's the two supplies pushing against each other that Day 2 warned about.</p></li><li><strong>Wire the coil side</strong><p>Put the relay board screws-side up, towards the breadboard.</p>
+<ul>
+<li>BATT + rail to JD-VCC, the pin at the very end
+</li>
+<li>Bottom EARTH - rail to GND, two pins along
+</li>
+<li>Leave the VCC pin between them empty
+</li></ul>
+<p>These two are at the end of the board, not in the long row of ten.</p>
+<figure><a href="../docs/wiring/day03-step10.svg"><img src="../docs/wiring/day03-step10.svg" width="880" height="923" alt="The relay board below the breadboard, with a red wire from the BATT rail to JD-VCC and a black wire from the bottom EARTH rail to GND" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li><li><strong>Wire the signal side</strong><p>These use the long row of ten pins.</p>
+<ul>
+<li>Mega 5V to a63
+</li>
+<li>b63 to VCC, the last pin in the row
+</li>
+<li>Mega D40 to IN1
+</li></ul>
+<p>Column 63 is now the Mega's own 5V. The key needs it later.</p>
+<figure><a href="../docs/wiring/day03-step11.svg"><img src="../docs/wiring/day03-step11.svg" width="880" height="925" alt="Three more wires: the Mega&#x27;s 5V to column 63, column 63 to VCC, and D40 to IN1" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li><li><strong>Wire the ignition feed</strong><p>Switch off and unplug everything first.</p>
+<ul>
+<li>BATT + rail to K1's middle screw, COM
+</li>
+<li>K1's right-hand screw, NO, to the IGN + rail
+</li>
+<li>Jumper from the IGN + rail to j34
+</li>
+<li>LED: long leg in h34, short leg in h32
+</li>
+<li>220 ohm resistor from j32 to the bottom EARTH - rail
+</li></ul>
+<p>Right-hand is with the screws at the top. Check it against the symbol on your board: the arm rests on NC, and NO is the other one.</p>
+<p>Tighten each screw, then give the wire a gentle tug.</p>
+<figure><a href="../docs/wiring/day03-step18.svg"><img src="../docs/wiring/day03-step18.svg" width="880" height="961" alt="The BATT rail wired to relay 1&#x27;s COM, its NO wired to the IGN rail, and the ignition LED on that rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li><li><strong>Wire the key</strong><p>Switch off and unplug everything first.</p>
+<ul>
+<li>Mega D22 to a61
+</li>
+<li>One key wire to c63, the Mega's 5V
+</li>
+<li>The other key wire to e61
+</li>
+<li>10k resistor from d61 to d57
+</li>
+<li>Jumper from a57 to the top EARTH - rail
+</li></ul>
+<p>Check that resistor before you power up. A 10 ohm is nearly identical: its fourth stripe is gold where the 10k's is red. I fitted a 10 ohm, and it smoked. The right one stays stone cold.</p>
+<p>Either key wire can go in either hole: it's only a switch. If the ends are too floppy for the breadboard, twist each one round the pin of a jumper wire and tape it.</p>
+<p>The key goes to the Mega's 5V, not to the BATT rail.</p>
+<figure><a href="../docs/wiring/day03-step21.svg"><img src="../docs/wiring/day03-step21.svg" width="880" height="961" alt="The key switch on the left, wired to the Mega&#x27;s 5V in column 63 and to D22 in column 61, with the 10k resistor from column 61 to earth" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure></li></ol></details>
+</section>
+<section class="step" id="step-6" data-in="real">
+<h2>Get the parts out</h2>
 <p>You need:</p>
 <ul>
 <li>Day 2's bench, still wired
@@ -93,8 +142,8 @@
 </li></ul>
 <p>Female-to-male wires have a socket on one end. That end goes on the relay board.</p>
 </section>
-<section class="step" id="step-7">
-<h2><span class="n">7</span> Unplug everything</h2>
+<section class="step" id="step-7" data-in="real">
+<h2>Unplug everything</h2>
 <ul>
 <li>Mega off USB
 </li>
@@ -102,8 +151,8 @@
 </li></ul>
 <p>Battery off before you touch the loom.</p>
 </section>
-<section class="step" id="step-8">
-<h2><span class="n">8</span> Check the breakout's pins</h2>
+<section class="step" id="step-8" data-in="real">
+<h2>Check the breakout's pins</h2>
 <p>If yours got bent on Day 2, like mine did:</p>
 <ul>
 <li>Straighten them gently, once
@@ -114,8 +163,8 @@
 </li></ul>
 <p>No breakout? Wire straight into the Mega's own sockets. The labels are the same, and so are the pictures.</p>
 </section>
-<section class="step" id="step-9">
-<h2><span class="n">9</span> Take the relay board's jumper off</h2>
+<section class="step" id="step-9" data-in="real">
+<h2>Take the relay board's jumper off</h2>
 <p>The important one. Do it before any wires go on.</p>
 <ul>
 <li>Find the three pins at the end: GND, VCC, JD-VCC
@@ -126,8 +175,8 @@
 </li></ul>
 <p>Leave it on and it joins the Mega's 5V to the battery's 5V. That's the two supplies pushing against each other that Day 2 warned about.</p>
 </section>
-<section class="step" id="step-10">
-<h2><span class="n">10</span> Wire the coil side</h2>
+<section class="step" id="step-10" data-in="real">
+<h2>Wire the coil side</h2>
 <p>Put the relay board screws-side up, towards the breadboard.</p>
 <ul>
 <li>BATT + rail to JD-VCC, the pin at the very end
@@ -139,8 +188,8 @@
 <p>These two are at the end of the board, not in the long row of ten.</p>
 <figure><a href="../docs/wiring/day03-step10.svg"><img src="../docs/wiring/day03-step10.svg" width="880" height="923" alt="The relay board below the breadboard, with a red wire from the BATT rail to JD-VCC and a black wire from the bottom EARTH rail to GND" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-11">
-<h2><span class="n">11</span> Wire the signal side</h2>
+<section class="step" id="step-11" data-in="real">
+<h2>Wire the signal side</h2>
 <p>These use the long row of ten pins.</p>
 <ul>
 <li>Mega 5V to a63
@@ -152,8 +201,8 @@
 <p>Column 63 is now the Mega's own 5V. The key needs it later.</p>
 <figure><a href="../docs/wiring/day03-step11.svg"><img src="../docs/wiring/day03-step11.svg" width="880" height="925" alt="Three more wires: the Mega&#x27;s 5V to column 63, column 63 to VCC, and D40 to IN1" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-12">
-<h2><span class="n">12</span> Check it, then power up</h2>
+<section class="step" id="step-12" data-in="real">
+<h2>Check it, then power up</h2>
 <p>Follow each wire with a finger. Three to be sure of:</p>
 <ul>
 <li>The relay board's jumper is off
@@ -170,15 +219,14 @@
 </li></ul>
 <p>Day 2's battery lamp should light. If anything smells or gets too hot to touch, switch off straight away.</p>
 </section>
-<section class="step" id="step-13">
-<h2><span class="n">13</span> Find the board</h2>
+<section class="step" id="step-13" data-in="real">
+<h2>Find the board</h2>
 <p>Shows the port the upload will use.</p>
 <div class="shell"><pre>. lib/loom.sh &amp;&amp; port="$(loom_port)" &amp;&amp; echo "lib/loom.sh will use: $port"</pre><button type="button" class="copy" hidden>Copy</button></div>
 </section>
-<section class="step" id="step-14">
-<h2><span class="n">14</span> Read the test sketch</h2>
+<section class="step" id="step-14" data-in="real">
+<h2>Read the test sketch</h2>
 <p>Relay 1 on for two seconds, off for two. Look at setup(): the pin goes HIGH first and becomes an output second.</p>
-<div class="shell"><pre>cat day03/bench/relay_click/relay_click.ino</pre><button type="button" class="copy" hidden>Copy</button></div>
 <details open><summary><code>day03/bench/relay_click/relay_click.ino</code></summary><pre class="listing">// Day 3 – relay_click: relay 1 on for two seconds, off for two, for ever.
 //
 // It proves the relay board's wiring before the key gets involved. Relay 1 is
@@ -235,9 +283,80 @@ void loop() {
   readCommands();
 }
 </pre></details>
+<div data-in="real"><div class="shell"><pre>cat day03/bench/relay_click/relay_click.ino</pre><button type="button" class="copy" hidden>Copy</button></div></div>
 </section>
-<section class="step" id="step-15">
-<h2><span class="n">15</span> Upload the test sketch</h2>
+<section class="step" id="sim-15" data-in="sim">
+<h2>Run the test sketch</h2>
+<p>Relay 1 on for two seconds, off for two. Look at setup(): the pin goes HIGH first and becomes an output second.</p>
+<p>Press Run. While it's on there:</p>
+<ul>
+<li>Works: relay 1, on and off by itself
+</li>
+<li>Works: the battery lamp, which doesn't need the Mega
+</li>
+<li>Not yet: the AUX2 button and its lamp. They're still wired up, but this sketch doesn't look at them
+</li></ul>
+<div class="code"><div class="code-bar"><span><a href="https://github.com/abuxton/mc-loom-sim/blob/main/day03/bench/relay_click/relay_click.ino">relay_click.ino</a></span><button type="button" class="run" data-sketch="day03-relay_click" data-name="relay_click.ino">Run</button></div><textarea rows="26" readonly spellcheck="false" aria-label="relay_click.ino">
+// Day 3 – relay_click: relay 1 on for two seconds, off for two, for ever.
+//
+// It proves the relay board&#x27;s wiring before the key gets involved. Relay 1 is
+// the ignition relay for the rest of the build.
+
+const uint8_t IGN_RELAY = 40;        // D40 -&gt; IN1 on the relay board
+const unsigned long HOLD_MS = 2000;
+const unsigned long BAUD = 115200;
+
+bool relayOn = false;
+unsigned long lastChange = 0;
+
+void setup() {
+  // The board&#x27;s inputs are active LOW: LOW is on. So go HIGH before becoming an
+  // output, or the relay clicks on at every power-up.
+  digitalWrite(IGN_RELAY, HIGH);
+  pinMode(IGN_RELAY, OUTPUT);
+  Serial.begin(BAUD);
+  Serial.println(F(&quot;mc-loom-sim day 3: listen for relay 1, or type status&quot;));
+}
+
+void printStatus() {
+  Serial.print(F(&quot;out    IGN=&quot;));
+  Serial.println(relayOn ? 1 : 0);
+}
+
+// Type status and press Enter. Anything else gets a hint.
+void readCommands() {
+  static char line[16];
+  static uint8_t len = 0;
+  while (Serial.available() &gt; 0) {
+    char c = (char)Serial.read();
+    if (c == &#x27;\r&#x27;) continue;
+    if (c != &#x27;\n&#x27;) {
+      if (len &lt; sizeof(line) - 1) line[len++] = c;
+      continue;
+    }
+    line[len] = &#x27;\0&#x27;;
+    len = 0;
+    if (strcmp(line, &quot;status&quot;) == 0) printStatus();
+    else Serial.println(F(&quot;type status and press Enter&quot;));
+  }
+}
+
+void loop() {
+  unsigned long now = millis();
+  if (now - lastChange &gt;= HOLD_MS) {
+    lastChange = now;
+    relayOn = !relayOn;
+    digitalWrite(IGN_RELAY, relayOn ? LOW : HIGH);
+    Serial.println(relayOn ? F(&quot;relay on  (pin LOW)&quot;) : F(&quot;relay off (pin HIGH)&quot;));
+  }
+
+  readCommands();
+}
+</textarea></div>
+<p class="credit">A Mega only runs compiled sketches, so you can read this one here but not change it.</p>
+</section>
+<section class="step" id="step-15" data-in="real">
+<h2>Upload the test sketch</h2>
 <p>Compiles relay_click and uploads it to the Mega. While it's on there:</p>
 <ul>
 <li>Works: relay 1, on and off by itself
@@ -249,8 +368,19 @@ void loop() {
 <div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload day03/bench/relay_click</pre><button type="button" class="copy" hidden>Copy</button></div>
 <p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day03/bench/relay_click">See this sketch on GitHub</a></p>
 </section>
-<section class="step" id="step-16">
-<h2><span class="n">16</span> Listen</h2>
+<section class="step" id="sim-16" data-in="sim">
+<h2>Listen</h2>
+<ul>
+<li>Relay 1 should click on, and click off two seconds later. Turn your sound up
+</li>
+<li>The little light beside it goes on and off with it
+</li>
+<li>The arm in the printed symbol swings from NC to NO
+</li></ul>
+<p class="needs">This step uses <code>relay_click.ino</code>. <button type="button" class="run" data-sketch="day03-relay_click" data-name="relay_click.ino">Run it</button></p>
+</section>
+<section class="step" id="step-16" data-in="real">
+<h2>Listen</h2>
 <ul>
 <li>Relay 1 should click on, and click off two seconds later
 </li>
@@ -265,8 +395,22 @@ void loop() {
 <li>A different relay's clicking? D40 is on the wrong pin.
 </li></ul>
 </section>
-<section class="step" id="step-17">
-<h2><span class="n">17</span> Starve the coil</h2>
+<section class="step" id="sim-17" data-in="sim">
+<h2>Starve the coil</h2>
+<p>Leave it clicking.</p>
+<ul>
+<li>Pull the red JD-VCC wire out of the BATT rail
+</li>
+<li>The little light carries on. The clicking stops
+</li>
+<li>Put it back: the click comes back
+</li></ul>
+<p>The Mega's still giving the order and the board's still hearing it, but there's nothing left to do the work. A light on a relay board says it's been told to switch. It doesn't say that it did.</p>
+<p class="needs">This step uses <code>relay_click.ino</code>. <button type="button" class="run" data-sketch="day03-relay_click" data-name="relay_click.ino">Run it</button></p>
+<p><button type="button" class="fault" data-part="COIL_FEED" aria-pressed="false">Pull the JD-VCC wire out</button></p>
+</section>
+<section class="step" id="step-17" data-in="real">
+<h2>Starve the coil</h2>
 <p>Leave it clicking.</p>
 <ul>
 <li>Pull the red JD-VCC wire out of the BATT rail
@@ -277,8 +421,8 @@ void loop() {
 </li></ul>
 <p>The Mega's still giving the order and the board's still hearing it, but there's nothing left to do the work. A light on a relay board says it's been told to switch. It doesn't say that it did.</p>
 </section>
-<section class="step" id="step-18">
-<h2><span class="n">18</span> Wire the ignition feed</h2>
+<section class="step" id="step-18" data-in="real">
+<h2>Wire the ignition feed</h2>
 <p>Switch off and unplug everything first.</p>
 <ul>
 <li>BATT + rail to K1's middle screw, COM
@@ -295,8 +439,14 @@ void loop() {
 <p>Tighten each screw, then give the wire a gentle tug.</p>
 <figure><a href="../docs/wiring/day03-step18.svg"><img src="../docs/wiring/day03-step18.svg" width="880" height="961" alt="The BATT rail wired to relay 1&#x27;s COM, its NO wired to the IGN rail, and the ignition LED on that rail" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-19">
-<h2><span class="n">19</span> Watch the rail wake up</h2>
+<section class="step" id="sim-19" data-in="sim">
+<h2>Watch the rail wake up</h2>
+<p>K1's COM is fed from the BATT rail, and its NO goes to the IGN rail. So the ignition LED should come on with each click, and go off again.</p>
+<p>That's the ignition rail, fed for the first time.</p>
+<p class="needs">This step uses <code>relay_click.ino</code>. <button type="button" class="run" data-sketch="day03-relay_click" data-name="relay_click.ino">Run it</button></p>
+</section>
+<section class="step" id="step-19" data-in="real">
+<h2>Watch the rail wake up</h2>
 <ul>
 <li>Plug the Mega in and switch the power module on
 </li>
@@ -304,13 +454,13 @@ void loop() {
 </li></ul>
 <p>That's the ignition rail, fed for the first time. If the LED's on when the relay is off, the wire's in NC instead of NO.</p>
 </section>
-<section class="step" id="step-20">
-<h2><span class="n">20</span> Why the key needs a resistor</h2>
+<section class="step" id="step-20" data-in="both">
+<h2>Why the key needs a resistor</h2>
 <p>Most of the loom's buttons will switch to earth, like Day 2's. The lock is the odd one out: on a mo.unit the key feeds it a positive, so ours does too. Key on, 5V goes to D22.</p>
 <p>Key off, D22 is joined to nothing, and a pin joined to nothing drifts. It can read HIGH because you waved at it. So a 10k resistor ties it to earth. It's weak enough that the key wins easily, and strong enough to hold the pin LOW when the key's off.</p>
 </section>
-<section class="step" id="step-21">
-<h2><span class="n">21</span> Wire the key</h2>
+<section class="step" id="step-21" data-in="real">
+<h2>Wire the key</h2>
 <p>Switch off and unplug everything first.</p>
 <ul>
 <li>Mega D22 to a61
@@ -328,8 +478,8 @@ void loop() {
 <p>The key goes to the Mega's 5V, not to the BATT rail.</p>
 <figure><a href="../docs/wiring/day03-step21.svg"><img src="../docs/wiring/day03-step21.svg" width="880" height="961" alt="The key switch on the left, wired to the Mega&#x27;s 5V in column 63 and to D22 in column 61, with the 10k resistor from column 61 to earth" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-22">
-<h2><span class="n">22</span> The first proper firmware</h2>
+<section class="step" id="step-22" data-in="both">
+<h2>The first proper firmware</h2>
 <p>Until now each day's had its own little sketch. This one stays, and gains a module a day. It's in firmware/loom:</p>
 <ul>
 <li>pins.h: every pin, the same as the pin map
@@ -344,15 +494,14 @@ void loop() {
 </li></ul>
 <p>Keeping the deciding away from the pins means the Mac can test it with no Mega plugged in.</p>
 </section>
-<section class="step" id="step-23">
-<h2><span class="n">23</span> Test the logic on the Mac</h2>
+<section class="step" id="step-23" data-in="real">
+<h2>Test the logic on the Mac</h2>
 <p>Runs every test in the repo. The controller's own are on the test_loom.cpp line: the key turning, the key bouncing, and typed commands.</p>
 <div class="shell"><pre>make test</pre><button type="button" class="copy" hidden>Copy</button></div>
 </section>
-<section class="step" id="step-24">
-<h2><span class="n">24</span> Read the ignition module</h2>
+<section class="step" id="step-24" data-in="both">
+<h2>Read the ignition module</h2>
 <p>About ten lines that matter. The key has to hold still for 30 milliseconds before it counts, so a scratchy contact can't make the relay chatter.</p>
-<div class="shell"><pre>cat firmware/loom/src/ignition.h firmware/loom/src/ignition.cpp firmware/loom/loom.ino</pre><button type="button" class="copy" hidden>Copy</button></div>
 <details open><summary><code>firmware/loom/src/ignition.h</code></summary><pre class="listing">// The ignition: decides whether the bike is on. Plain C++, no pins, so it can be
 // tested on the Mac. It's told what the lock says and doesn't care what kind of
 // lock it is, so Day 12 can swap the key for an RFID tag.
@@ -463,9 +612,56 @@ void loop() {
   consoleUpdate(ignition, indicators);
 }
 </pre></details>
+<div data-in="real"><div class="shell"><pre>cat firmware/loom/src/ignition.h firmware/loom/src/ignition.cpp firmware/loom/loom.ino</pre><button type="button" class="copy" hidden>Copy</button></div></div>
 </section>
-<section class="step" id="step-25">
-<h2><span class="n">25</span> Upload the controller</h2>
+<section class="step" id="sim-25" data-in="sim">
+<h2>Run the controller</h2>
+<p>Press Run. This is the controller as it was at the end of Day 3. While it's on there:</p>
+<ul>
+<li>Works: the key, relay 1 and the ignition LED
+</li>
+<li>Works: the battery lamp, as ever
+</li>
+<li>Stops: relay 1 clicking by itself. It waits for the key now
+</li>
+<li>Not yet: the AUX2 button and its lamp, until Day 4
+</li></ul>
+<div class="code"><div class="code-bar"><span><a href="https://github.com/abuxton/mc-loom-sim/blob/main/web/player/sketches/day03-loom.ino">loom.ino</a></span><button type="button" class="run" data-sketch="day03-loom" data-name="loom.ino">Run</button></div><textarea rows="26" readonly spellcheck="false" aria-label="loom.ino">
+// mc-loom-sim: the loom controller, playing the part of a mo.unit.
+//
+// One firmware that grows a module a day. This file only joins them up. Each
+// module lives in src/. Day 3 adds the ignition: key -&gt; LOCK -&gt; IGN relay.
+// A teaching model at 5V, not a wiring guide for a real bike.
+#include &quot;src/console.h&quot;
+#include &quot;src/ignition.h&quot;
+#include &quot;src/pins.h&quot;
+#include &quot;src/relays.h&quot;
+
+static Ignition ignition;
+
+// Where the lock signal comes from. Day 12 swaps this for the RFID reader.
+static bool lockOn() {
+  return digitalRead(PIN_LOCK) == HIGH;
+}
+
+void setup() {
+  relaysBegin();                     // first, so nothing clicks on at power-up
+  pinMode(PIN_LOCK, INPUT);          // no INPUT_PULLUP: the 10k resistor holds it LOW
+  consoleBegin();
+}
+
+void loop() {
+  if (ignition.update(lockOn(), millis())) {
+    relaySet(Relay::Ign, ignition.railOn());
+    consoleIgnitionChanged(ignition);
+  }
+  consoleUpdate(ignition);
+}
+</textarea></div>
+<p class="credit">A Mega only runs compiled sketches, so you can read this one here but not change it.</p>
+</section>
+<section class="step" id="step-25" data-in="real">
+<h2>Upload the controller</h2>
 <p>Turn the key off, plug the Mega in and switch the power module on, then run this. It compiles the controller and uploads it. While it's on there:</p>
 <ul>
 <li>Works: the key, relay 1 and the ignition LED
@@ -479,8 +675,21 @@ void loop() {
 <div class="shell"><pre>. lib/loom.sh &amp;&amp; loom_upload firmware/loom</pre><button type="button" class="copy" hidden>Copy</button></div>
 <p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/firmware/loom">See this sketch on GitHub</a></p>
 </section>
-<section class="step" id="step-26">
-<h2><span class="n">26</span> Turn the key</h2>
+<section class="step" id="sim-26" data-in="sim">
+<h2>Turn the key</h2>
+<p>Go on, then. Use the Key switch, or select the key in the picture.</p>
+<ul>
+<li>Key on: click, and the ignition LED lights
+</li>
+<li>Key off: click, and it goes out
+</li>
+<li>The battery lamp stays lit either way
+</li></ul>
+<p>That's permanent live and switched live, side by side.</p>
+<p class="needs">This step uses <code>loom.ino</code>. <button type="button" class="run" data-sketch="day03-loom" data-name="loom.ino">Run it</button></p>
+</section>
+<section class="step" id="step-26" data-in="real">
+<h2>Turn the key</h2>
 <p>Go on, then.</p>
 <ul>
 <li>Key on: click, and the ignition LED lights
@@ -494,8 +703,21 @@ void loop() {
 <p>The AUX2 button does nothing today. This firmware doesn't know about buttons until Day 4.</p>
 <figure><a href="../docs/wiring/day03-step26.svg"><img src="../docs/wiring/day03-step26.svg" width="880" height="887" alt="Key on: relay 1 has switched, the IGN rail is live, and both the battery lamp and the ignition LED are lit" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-27">
-<h2><span class="n">27</span> Talk to it</h2>
+<section class="step" id="sim-27" data-in="sim">
+<h2>Talk to it</h2>
+<p>Type in the line at the bottom of the black box.</p>
+<ul>
+<li>Type status and press Enter: with the key off it says LOCK=0 and IGN=0
+</li>
+<li>Turn the key on and type status again: LOCK=1 and IGN=1
+</li>
+<li>Try help and version too
+</li></ul>
+<p>Press Reset with the key on, and the relay drops out and clicks back in. On a real bench, opening the monitor does that.</p>
+<p class="needs">This step uses <code>loom.ino</code>. <button type="button" class="run" data-sketch="day03-loom" data-name="loom.ino">Run it</button></p>
+</section>
+<section class="step" id="step-27" data-in="real">
+<h2>Talk to it</h2>
 <p>Run this and the monitor opens in a new window of its own. Click on that window, then:</p>
 <ul>
 <li>Type status and press Enter: with the key off it says LOCK=0 and IGN=0
@@ -508,8 +730,26 @@ void loop() {
 <p>No new window? Open a second terminal in this project's folder and type ./tools/monitor.command</p>
 <div class="shell"><pre>open tools/monitor.command</pre><button type="button" class="copy" hidden>Copy</button></div>
 </section>
-<section class="step" id="step-28">
-<h2><span class="n">28</span> Pull the ignition feed</h2>
+<section class="step" id="sim-28" data-in="sim">
+<h2>Pull the ignition feed</h2>
+<p>Key on, everything running.</p>
+<ul>
+<li>Pull the wire to K1's COM out of the BATT rail
+</li>
+<li>The ignition LED goes out
+</li>
+<li>Type status: it still says IGN=1
+</li>
+<li>Turn the key off and on: the relay still clicks
+</li>
+<li>Put the wire back
+</li></ul>
+<p>The controller's sure the ignition's on. The rail disagrees. By Day 7 there'll be lights, brake and horn on that rail, and this one wire takes out the lot.</p>
+<p class="needs">This step uses <code>loom.ino</code>. <button type="button" class="run" data-sketch="day03-loom" data-name="loom.ino">Run it</button></p>
+<p><button type="button" class="fault" data-part="IGN_FEED" aria-pressed="false">Pull K1's COM wire out</button></p>
+</section>
+<section class="step" id="step-28" data-in="real">
+<h2>Pull the ignition feed</h2>
 <p>Key on, everything running, monitor open.</p>
 <ul>
 <li>Pull the wire to K1's COM out of the BATT rail
@@ -525,8 +765,23 @@ void loop() {
 <p>The controller's sure the ignition's on. The rail disagrees. By Day 7 there'll be lights, brake and horn on that rail, and this one wire takes out the lot.</p>
 <figure><a href="../docs/wiring/day03-step28.svg"><img src="../docs/wiring/day03-step28.svg" width="880" height="871" alt="The ignition feed pulled out: the relay is still on, but the IGN rail and its LED are dead" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-29">
-<h2><span class="n">29</span> Pull the key's resistor</h2>
+<section class="step" id="sim-29" data-in="sim">
+<h2>Pull the key's resistor</h2>
+<ul>
+<li>Key off
+</li>
+<li>Pull the jumper between a57 and the EARTH rail
+</li>
+<li>Type status a few times: LOCK should be 0, but it might not be
+</li>
+<li>Put the jumper back
+</li></ul>
+<p>The simulator makes the pin drift at random. A real one picks up your hand, or the mains, and might do nothing at all. That's the point: with nothing holding the pin LOW, you can't say. An intermittent fault, made to order.</p>
+<p class="needs">This step uses <code>loom.ino</code>. <button type="button" class="run" data-sketch="day03-loom" data-name="loom.ino">Run it</button></p>
+<p><button type="button" class="fault" data-part="PULL_EARTH" aria-pressed="false">Pull the resistor's earth out</button></p>
+</section>
+<section class="step" id="step-29" data-in="real">
+<h2>Pull the key's resistor</h2>
 <ul>
 <li>Key off
 </li>
@@ -540,14 +795,14 @@ void loop() {
 </li></ul>
 <p>The ignition might switch itself on, flicker, or do nothing at all. That's the point: with nothing holding the pin LOW, you can't say. An intermittent fault, made to order.</p>
 </section>
-<section class="step" id="step-30">
-<h2><span class="n">30</span> Draw today's loom</h2>
+<section class="step" id="step-30" data-in="real">
+<h2>Draw today's loom</h2>
 <p>Redraws the diagrams and opens Day 3's. Today's parts are in pale yellow.</p>
 <div class="shell"><pre>make wiring &amp;&amp; open docs/wiring/day03.svg</pre><button type="button" class="copy" hidden>Copy</button></div>
 <figure><a href="../docs/wiring/day03.svg"><img src="../docs/wiring/day03.svg" width="5113" height="1233" alt="Day 3&#x27;s wiring diagram: every wire, pin by pin" loading="lazy"></a><figcaption>Select the picture to see it full size.</figcaption></figure>
 </section>
-<section class="step" id="step-31">
-<h2><span class="n">31</span> Notes and photos</h2>
+<section class="step" id="step-31" data-in="real">
+<h2>Notes and photos</h2>
 <p>While it's fresh:</p>
 <ul>
 <li>Jot down anything that tripped you up in day03/NOTES.md
@@ -561,14 +816,20 @@ void loop() {
 <li>Switch the power module off and unplug the adaptor
 </li></ul>
 </section>
-<section class="step" id="step-34">
-<h2><span class="n">34</span> What's next</h2>
+<section class="step" id="step-34" data-in="both">
+<h2>What's next</h2>
 <p>Day 4 is the handlebar controls: a row of buttons, and telling a tap from a press from a hold. That's the day the new buttons are for. Leave today's wiring where it is.</p>
 </section>
 <div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
-<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day03">This day's guide, sketches and terminal lesson</a> are on GitHub.</p>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Mega"><div id="mega"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/mc-loom-sim/tree/main/day03">This day's guide, sketches and terminal lesson</a> are on GitHub. The bench is also <a href="https://github.com/abuxton/mc-loom-sim/blob/main/day03/README.md#try-it-without-the-bench">made to open in Velxio itself</a>, though it hasn't been tried there yet.</p>
+<p class="credit">The Mega on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running the sketches as compiled for a real one. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/mc-loom-sim/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<p class="credit">This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice.</p>
 <nav class="course" aria-label="Days"><a href="../day02/">Day 2: Bench, power and earth</a><a href="../">All days</a><a href="../day04/">Day 4: Handlebar controls: a tap, a press and a hold</a></nav>
 </main>
+<script type="application/json" id="bench">{"bench": "../web/bench/day03.json", "sketches": "../web/player/sketches/"}</script>
 <script type="module" src="../web/lesson.js"></script>
 </body>
 </html>

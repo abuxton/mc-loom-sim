@@ -1,0 +1,17 @@
+{
+  "name": "mc-loom-sim-player",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Runs the loom's compiled sketches on a simulated Mega, using Velxio's simulator",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "avr8js": "0.21.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

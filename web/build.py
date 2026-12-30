@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """Build the website: a home page, and a step-by-step page for each day.
 
-    python3 web/build.py            write index.html and dayNN/index.html
+    python3 web/build.py            write index.html, dayNN/index.html and web/bench/
     python3 web/build.py --check    write nothing; fail if a page is out of date
 
 The words, steps and commands come from each day's teach.sh and README.md, so
 change those and build again. Only what has to differ on a web page is here, in
-ON_THE_PAGE. Needs Python 3.9 or later and bash, nothing else.
+ON_THE_PAGE, and what differs in the simulator is in simulator.py. The simulator's
+wiring comes from tools/breadboard.py, through bench.py. Needs Python 3.9 or later and bash, nothing else.
 """
 import html
+import json
 import posixpath
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench  # noqa: E402
+import simulator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/abuxton/mc-loom-sim"
@@ -25,9 +31,9 @@ LEFT_OUT = re.compile(r"^(Where the repo stands|Check you're logged in to GitHub
 
 # Words that only make sense in the terminal lesson.
 ON_THE_PAGE = {
-    "How these lessons work": "Every step explains itself first, and nothing here runs by itself. Where there's a command, copy it into a terminal in your copy of the repository.\n\n"
+    "How these lessons work": "Every step explains itself first, and nothing runs by itself. Where there's a command, copy it into a terminal in your copy of the repository.\n\n"
     "The same lesson runs in the terminal too, and can run the commands for you: ./day01/teach.sh",
-    "On an iPad?": "Read it here. The two kit checks that come next need no tools either. Do the command steps at a computer: an iPad can't upload to the Mega.",
+    "On an iPad?": "Read it here. The two kit checks that come next need no tools either. Do the command steps at a computer: an iPad can't upload to the Mega. The simulator works on an iPad, though.",
 }
 TERMINAL_WORDS = [
     (r"Press \[r\] and it opens", "Run this and it opens"),
@@ -37,6 +43,7 @@ TERMINAL_WORDS = [
     (r"(run '[^']+') with \[m\] and", r"\1 and"),
     (r"come back with --from (\d+)", r"come back to step \1"),
     (r"\./day\d\d/teach\.sh --from (\d+)", r"step \1"),
+    (r"(step \d+)'s upload again", r"\1 again"),
 ]
 
 
@@ -65,11 +72,13 @@ def steps_of(day):
 
 # ── Words to HTML ──────────────────────────────────────────────────────
 
-def lesson_text(text):
-    """A line of teach.sh. It's plain text, so only addresses and step numbers become links."""
+def lesson_text(text, steps):
+    """A line of teach.sh. It's plain text, so only addresses and step numbers become links.
+
+    The page numbers its steps differently for the simulator, so a link says the step's title."""
     text = html.escape(text, quote=False)
     text = re.sub(r"https?://[^\s<]*[^\s<.,)]", lambda m: f'<a href="{m[0]}">{m[0]}</a>', text)
-    return re.sub(r"\b([Ss]tep) (\d+)\b", r'<a href="#step-\2">\1 \2</a>', text)
+    return re.sub(r"\bstep (\d+)\b", lambda m: f'“<a href="#step-{m[1]}">{html.escape(steps[int(m[1]) - 1][1], quote=False)}</a>”', text)
 
 
 def readme_text(text, day=""):
@@ -168,49 +177,91 @@ def picture(path, alt, up="../", lazy=True):
 def read_day(day):
     readme = (ROOT / day / "README.md").read_text(encoding="utf-8")
     number, title = re.match(r"# Day (\d+) – (.+)", readme).groups()
-    top = readme.split("\n", 1)[1].split("```")[0]
-    bench = readme.split("## What's on the bench today\n")[1].split("\n## ")[0]
+    bench_list = readme.split("## What's on the bench today\n")[1].split("\n## ")[0].split("\n### ")[0]
+    parts = re.findall(r"^\| ([^|]+?) +\| ", bench_list, re.M)[1:] or re.findall(r"^- (.+)", bench_list, re.M)
     alts = {posixpath.normpath(posixpath.join(day, p)): alt for alt, p in re.findall(r"!\[([^\]]+)\]\(([^)]+\.svg)\)", readme)}
     working = readme.split("\n## Breaking it on purpose")[0]
     cover = [posixpath.normpath(posixpath.join(day, p)) for p in re.findall(r"!\[[^\]]+\]\(([^)]+\.svg)\)", working)][-1]
     about, *steps = steps_of(day)
-    virtual = (f'<p>No parts? <a href="{REPO}/blob/main/{day}/README.md#try-it-without-the-bench">The day\'s virtual bench</a> is made to open in '
-               'Velxio, a simulator that runs in the browser. It hasn\'t been tried there yet.</p>\n') if "\n## Try it without the bench\n" in readme else ""
-    return {"day": day, "number": number, "title": title, "intro": markdown(top, day), "bench": markdown(bench, day),
-            "summary": about[2].split("\n")[0], "alts": alts, "virtual": virtual, "cover": cover, "steps": steps}
+    # The summary, without its sentences about which steps need what: those are the terminal's numbers.
+    summary = re.sub(r" Steps \d+ to \d+ .*$", "", about[2].split("\n")[0])
+    return {"day": day, "number": number, "title": title, "summary": summary, "parts": [re.sub(r"^(?!LED|Mega|MB|Day|Geee|ELE)[A-Z]", lambda m: m[0].lower(), re.split(r",| \(| and its| with ", p)[0]) for p in parts],
+            "alts": alts, "cover": cover, "steps": steps, "virtual": "\n## Try it without the bench\n" in readme,
+            "sim": simulator.STEPS.get(day, {})}
 
 
-def step_section(info, n, step):
+def lesson_step(info, step):
+    """A step as teach.sh has it: its words, its command and its pictures."""
     kind, title, text, command = step
-    day = info["day"]
-    if kind == "guide":
-        body = (f'<p>Read the whole lesson through first if you like: <strong>Show all</strong> puts every step on one page. '
-                f'<a href="{REPO}/blob/main/{day}/README.md">The day\'s guide</a> on GitHub has the wiring tables too.</p>\n'
-                f'{info["virtual"]}'
-                f'<h3>What\'s on the bench today</h3>\n{info["bench"]}')
-        return section(n, "Before you start", body)
-    text = ON_THE_PAGE.get(title, text)
     for old, new in TERMINAL_WORDS:
         text = re.sub(old, new, text)
     pictures = re.findall(r"docs/wiring/[\w-]+\.svg", text + " " + command)
     text = re.sub(r"^- Picture: open \S+\n?", "", text, flags=re.M)
-    body = blocks(text, lesson_text)
+    body = blocks(text, lambda t: lesson_text(t, info["steps"]))
     if kind == "cmd":
-        body += "\n" + shell(command)
         files = re.fullmatch(r"cat ((?:[\w./-]+ ?)+)", command)
         for name in files[1].split() if files else []:
             code = html.escape((ROOT / name).read_text(encoding="utf-8"), quote=False)
             body += f'\n<details open><summary><code>{name}</code></summary><pre class="listing">{code}</pre></details>'
+        body += "\n" + (f'<div data-in="real">{shell(command)}</div>' if files else shell(command))
         if m := re.search(r"loom_upload (\S+)", command):
             body += f'\n<p class="credit"><a href="{REPO}/tree/main/{m[1]}">See this sketch on GitHub</a></p>'
     for path in pictures:
-        alt = info["alts"].get(path, f"Day {info['number']}'s wiring diagram: every wire, pin by pin")
-        body += "\n" + picture(path, alt)
-    return section(n, title, body)
+        body += "\n" + picture(path, info["alts"].get(path, f"Day {info['number']}'s wiring diagram: every wire, pin by pin"))
+    return body
 
 
-def section(n, title, body):
-    return f'<section class="step" id="step-{n}">\n<h2><span class="n">{n}</span> {html.escape(title, quote=False)}</h2>\n{body}\n</section>'
+def sim_step(info, step):
+    """A step as the simulator has it."""
+    other = info["sim"][step[1]]
+    body = blocks(other["text"], lambda t: lesson_text(t, info["steps"]))
+    if other.get("built"):
+        # Every step that puts a part or a wire in.
+        items = "".join(f"<li><strong>{html.escape(s[1], quote=False)}</strong>{lesson_step(info, s)}</li>" for s in info["steps"]
+                        if s[0] == "manual" and s[1] not in info["sim"] and re.match(r"Wire|Fit|Set|Take|Earth|Feed", s[1]))
+        body += f'\n<details><summary>How to build it on a real breadboard</summary><ol class="steps">{items}</ol></details>'
+    if "needs" in other:
+        sketch, path = other["needs"]
+        body += (f'\n<p class="needs">This step uses <code>{file_name(path)}</code>. '
+                 f'<button type="button" class="run" data-sketch="{sketch}" data-name="{file_name(path)}">Run it</button></p>')
+    for words, part in other.get("pull", []):
+        body += f'\n<p><button type="button" class="fault" data-part="{part}" aria-pressed="false">{words}</button></p>'
+    if "run" in other:
+        body += "\n" + sketch_box(*other["run"])
+    return body
+
+
+def file_name(path):
+    """The sketch's own name. A day's copy of the controller has the day in front."""
+    return re.sub(r"^day\d\d-", "", Path(path).name)
+
+
+def sketch_box(sketch, path):
+    name, code = file_name(path), (ROOT / path).read_text(encoding="utf-8")
+    return (f'<div class="code"><div class="code-bar"><span><a href="{REPO}/blob/main/{path}">{name}</a></span>'
+            f'<button type="button" class="run" data-sketch="{sketch}" data-name="{name}">Run</button></div>'
+            f'<textarea rows="{min(code.count(chr(10)) + 1, 26)}" readonly spellcheck="false" aria-label="{name}">\n{html.escape(code)}</textarea></div>\n'
+            '<p class="credit">A Mega only runs compiled sketches, so you can read this one here but not change it.</p>')
+
+
+def page_steps(info):
+    """Every section: for both, for the simulator only, or for a real Mega only."""
+    out, sim = [], info["sim"]
+    for n, step in enumerate(info["steps"], 1):
+        kind, title, _, command = step
+        if kind == "guide" or LEFT_OUT.match(title):
+            continue
+        reading = kind == "cmd" and re.match(r"cat firmware/", command)
+        both = (kind == "explain" and title not in simulator.REAL_ONLY or reading) and title not in sim
+        real = [kind, title, ON_THE_PAGE.get(title, step[2]), command]
+        if title in sim:
+            out.append(section(f"sim-{n}", sim[title].get("title", title), sim_step(info, step), "sim"))
+        out.append(section(f"step-{n}", title, lesson_step(info, real), "both" if both else "real"))
+    return out
+
+
+def section(name, title, body, where):
+    return f'<section class="step" id="{name}" data-in="{where}">\n<h2>{html.escape(title, quote=False)}</h2>\n{body}\n</section>'
 
 
 HEAD = """<!DOCTYPE html>
@@ -222,7 +273,7 @@ HEAD = """<!DOCTYPE html>
 <title>{title}</title>
 <meta name="description" content="{description}">
 <link rel="stylesheet" href="{up}web/style.css">
-<link rel="stylesheet" href="{up}web/lesson.css">
+<link rel="stylesheet" href="{up}web/lesson.css">{more}
 </head>
 """
 
@@ -230,26 +281,43 @@ WARNING = ("This is a teaching model. Everything runs at 5V on the desk. It isn'
            "and nothing here is road-legal advice.")
 
 
+CREDIT = ('<p class="credit">The Mega on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>\'s open-source simulator, running the sketches as compiled for a real one. '
+          f'The player is free software under the AGPL 3.0: <a href="{REPO}/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>')
+
+
 def day_page(info, before, after):
-    steps = [step_section(info, n, s) for n, s in enumerate(info["steps"], 1) if not LEFT_OUT.match(s[1])]
-    link = lambda d: f'<a href="../{d["day"]}/">Day {d["number"]}: {html.escape(d["title"], quote=False)}</a>' if d else "<span></span>"
-    walk = '<button type="button" class="back">Back</button>{}<button type="button" class="next">Next</button>'
-    middle = '<span class="where" role="status"></span><button type="button" class="all">Show all</button>'
+    day, number = info["day"], info["number"]
     title = html.escape(info["title"], quote=False)
-    return HEAD.format(title=f'Day {info["number"]} · {title}', description=html.escape(info["summary"]), up="../") + f"""<body class="lesson">
+    link = lambda d: f'<a href="../{d["day"]}/">Day {d["number"]}: {html.escape(d["title"], quote=False)}</a>' if d else "<span></span>"
+    config = json.dumps({"bench": f"../web/bench/{day}.json", "sketches": "../web/player/sketches/"})
+    velxio = (f' The bench is also <a href="{REPO}/blob/main/{day}/README.md#try-it-without-the-bench">made to open in Velxio itself</a>, though it hasn\'t been tried there yet.'
+              if info["virtual"] else "")
+    return HEAD.format(title=f"Day {number} · {title}", description=html.escape(info["summary"]), up="../", more='\n<link rel="stylesheet" href="../web/player/built/player.css">') + f"""<body class="lesson" data-mode="sim">
 <main>
 <header class="lesson">
-<div class="kicker"><a href="../">mc-loom-sim</a> · Day {info["number"]}</div>
+<div class="kicker"><a href="../">mc-loom-sim</a> · Day {number}</div>
 <h1>{title}</h1>
-{info["intro"]}
+<p class="lede">{html.escape(info["summary"], quote=False)}</p>
+<p class="facts"><strong>On the bench:</strong> {readme_text(", ".join(info["parts"]))}<br>
+<strong>Guide:</strong> <a href="{REPO}/blob/main/{day}/README.md">Day {number}'s README</a>, with the wiring tables and the theory</p>
 </header>
-<div class="warn">{WARNING}</div>
-<div class="walk" hidden>{walk.format(middle)}</div>
-{chr(10).join(steps)}
-<div class="walk walk-end" hidden>{walk.format("")}</div>
-<p class="credit"><a href="{REPO}/tree/main/{info["day"]}">This day's guide, sketches and terminal lesson</a> are on GitHub.</p>
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Mega</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="{REPO}">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./{day}/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Mega.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+{chr(10).join(page_steps(info))}
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Mega"><div id="mega"></div></aside>
+</div>
+<p class="credit"><a href="{REPO}/tree/main/{day}">This day's guide, sketches and terminal lesson</a> are on GitHub.{velxio}</p>
+{CREDIT}
+<p class="credit">{WARNING}</p>
 <nav class="course" aria-label="Days">{link(before)}<a href="../">All days</a>{link(after)}</nav>
 </main>
+<script type="application/json" id="bench">{config}</script>
 <script type="module" src="../web/lesson.js"></script>
 </body>
 </html>
@@ -270,16 +338,18 @@ def home_page(days):
 <img src="{d["cover"]}" width="{w}" height="{h}" alt="" loading="lazy">
 <h3><a href="{d["day"]}/">Day {d["number"]}: {title}</a></h3>
 <p class="summary">{html.escape(d["summary"], quote=False)}</p>
+<div class="meta"><span class="badge">In your browser</span></div>
 </article>"""
 
     return HEAD.format(title="mc-loom-sim: a motorcycle wiring loom on the desk",
-                       description="A motorcycle wiring loom modelled on an Arduino Mega, built and explained one day at a time.", up="") + f"""<body class="board">
+                       description="A motorcycle wiring loom modelled on an Arduino Mega, built and explained one day at a time.", up="", more="") + f"""<body class="board">
 <main>
 <header class="lesson">
 <div class="kicker">Arduino Mega · motorcycle electrics · {len(days)} lessons so far</div>
 <h1>A motorcycle wiring loom on the desk</h1>
 {markdown(chr(10).join(p + chr(10) for p in story), "")}
 </header>
+<p>Each lesson has a working Mega on the page, wired to that day's bench, so you can do it with no kit at all. Read a step, press Run, then pull a wire out and see what stops. If you have the parts, every lesson also has the wiring and commands for your own Mega.</p>
 <div class="warn">{WARNING}</div>
 <section class="board-group">
 <h2>The days so far</h2>
@@ -301,6 +371,7 @@ def home_page(days):
 <li><a href="{REPO}">The repository</a>: sketches, tests and the terminal lessons</li>
 </ul>
 </section>
+{CREDIT.replace("on this page", "in each lesson")}
 </main>
 </body>
 </html>
@@ -310,6 +381,8 @@ def home_page(days):
 def pages():
     days = [read_day(d.parent.name) for d in sorted(ROOT.glob("day[0-9][0-9]/teach.sh"))]
     yield ROOT / "index.html", home_page(days)
+    for info in days:
+        yield ROOT / f"web/bench/{info['day']}.json", json.dumps(bench.bench(int(info["number"])), ensure_ascii=False) + "\n"
     for i, info in enumerate(days):
         yield ROOT / info["day"] / "index.html", day_page(info, days[i - 1] if i else None, days[i + 1] if i + 1 < len(days) else None)
 
