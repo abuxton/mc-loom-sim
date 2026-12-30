@@ -18,12 +18,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent / "theme")]
 import bench  # noqa: E402
+import blog_theme  # noqa: E402
 import simulator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/abuxton/mc-loom-sim"
+SITE = "Loom sim"        # its name in the blog's menu
+LESSONS_FILE = ROOT / "web/lessons.json"      # each lesson's date and status, for its card
 
 # Steps that publish this repository. They come at the end of a lesson, so leaving
 # them out doesn't move the numbers that other steps refer to.
@@ -272,10 +275,16 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<link rel="stylesheet" href="{up}web/style.css">
+{icon}
+<link rel="stylesheet" href="{up}web/theme/style.css">
 <link rel="stylesheet" href="{up}web/lesson.css">{more}
 </head>
 """
+
+
+def head(title, description, up="", more=""):
+    return HEAD.format(title=title, description=description, up=up, more=more, icon=blog_theme.ICON)
+
 
 WARNING = ("This is a teaching model. Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, "
            "and nothing here is road-legal advice.")
@@ -292,10 +301,11 @@ def day_page(info, before, after):
     config = json.dumps({"bench": f"../web/bench/{day}.json", "sketches": "../web/player/sketches/"})
     velxio = (f' The bench is also <a href="{REPO}/blob/main/{day}/README.md#try-it-without-the-bench">made to open in Velxio itself</a>, though it hasn\'t been tried there yet.'
               if info["virtual"] else "")
-    return HEAD.format(title=f"Day {number} · {title}", description=html.escape(info["summary"]), up="../", more='\n<link rel="stylesheet" href="../web/player/built/player.css">') + f"""<body class="lesson" data-mode="sim">
+    return head(title=f"Day {number} · {title}", description=html.escape(info["summary"]), up="../", more='\n<link rel="stylesheet" href="../web/player/built/player.css">') + f"""<body class="lesson" data-mode="sim">
+{blog_theme.frame(SITE, "../", "../web/theme", [(f"Day {number}: {info['title']}", None)])}
 <main>
 <header class="lesson">
-<div class="kicker"><a href="../">mc-loom-sim</a> · Day {number}</div>
+<div class="kicker">Day {number}</div>
 <h1>{title}</h1>
 <p class="lede">{html.escape(info["summary"], quote=False)}</p>
 <p class="facts"><strong>On the bench:</strong> {readme_text(", ".join(info["parts"]))}<br>
@@ -326,7 +336,7 @@ def day_page(info, before, after):
 
 # ── The home page ──────────────────────────────────────────────────────
 
-def home_page(days):
+def home_page(days, record):
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     story = [p for p in readme.split("\n## ")[0].split("\n\n")[1:] if not p.lstrip().startswith(("[![", ">", "**Read it as a website"))]
     planned = re.findall(r"^\| (\d+) \| ([^|\n]+?) \|$", readme.split("\n## The days\n")[1].split("\n### ")[0], re.M)
@@ -334,15 +344,19 @@ def home_page(days):
     def card(d):
         title = html.escape(d["title"], quote=False)
         w, h = re.search(r'<img [^>]*width="(\d+)" height="(\d+)"', picture(d["cover"], "")).groups()
-        return f"""<article class="card">
-<img src="{d["cover"]}" width="{w}" height="{h}" alt="" loading="lazy">
+        return f"""<article class="card pictured">
+<a class="cover" href="{d["day"]}/" tabindex="-1" aria-hidden="true"><img src="{d["cover"]}" width="{w}" height="{h}" alt="" loading="lazy"></a>
+<div class="about">
 <h3><a href="{d["day"]}/">Day {d["number"]}: {title}</a></h3>
 <p class="summary">{html.escape(d["summary"], quote=False)}</p>
-<div class="meta"><span class="badge">In your browser</span></div>
+<div class="meta">{blog_theme.month(record[d["day"]]["date"])}<span class="badge">In your browser</span></div>
+</div>
+{blog_theme.banner(record[d["day"]]["status"])}
 </article>"""
 
-    return HEAD.format(title="mc-loom-sim: a motorcycle wiring loom on the desk",
-                       description="A motorcycle wiring loom modelled on an Arduino Mega, built and explained one day at a time.", up="", more="") + f"""<body class="board">
+    return head(title="A motorcycle wiring loom on the desk | Opinions of a Shadow Engineer!",
+                       description="A motorcycle wiring loom modelled on an Arduino Mega, built and explained one day at a time.") + f"""<body class="board">
+{blog_theme.frame(SITE, "./", "web/theme")}
 <main>
 <header class="lesson">
 <div class="kicker">Arduino Mega · motorcycle electrics · {len(days)} lessons so far</div>
@@ -353,7 +367,7 @@ def home_page(days):
 <div class="warn">{WARNING}</div>
 <section class="board-group">
 <h2>The days so far</h2>
-<div class="cards">
+<div class="cards pictures">
 {chr(10).join(map(card, days))}
 </div>
 </section>
@@ -380,7 +394,9 @@ def home_page(days):
 
 def pages():
     days = [read_day(d.parent.name) for d in sorted(ROOT.glob("day[0-9][0-9]/teach.sh"))]
-    yield ROOT / "index.html", home_page(days)
+    record = blog_theme.lessons(ROOT, LESSONS_FILE, {d["day"]: ROOT / d["day"] for d in days})
+    yield LESSONS_FILE, blog_theme.lessons_text(record)
+    yield ROOT / "index.html", home_page(days, record)
     for info in days:
         yield ROOT / f"web/bench/{info['day']}.json", json.dumps(bench.bench(int(info["number"])), ensure_ascii=False) + "\n"
     for i, info in enumerate(days):

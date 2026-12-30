@@ -21,9 +21,24 @@ To see the pages, run `python3 -m http.server` at the top of the repository and 
 | `sketches.py` | Compiles the sketches the simulator runs |
 | `player/` | The simulated Mega. It has its own licence, the AGPL |
 | `lesson.js`, `lesson.css` | Next and Back, the Run buttons, and the layout |
-| `style.css` | A copy of the [dojo](https://github.com/abuxton/dojo)'s stylesheet |
+| `theme/` | The blog's look, copied from dojo |
+| `lessons.json` | The date and banner on each lesson's card |
 
 The steps that push this repository to GitHub are left out.
+
+## The blog's look
+
+The sidebar, breadcrumb, fonts and colours are [the blog](https://blog.abcdevelopment.co.uk)'s. They live in `theme/`, a copy of the kit in [dojo](https://github.com/abuxton/dojo/tree/main/common/teach/assets), so **don't edit `theme/` here**. Change it in dojo, then:
+
+```bash
+python3 web/theme/blog_theme.py update                    # from dojo's main branch
+python3 web/theme/blog_theme.py update --from ../dojo     # or from a clone beside this one
+make site
+```
+
+`lesson.css` holds only what these pages add. Use the variables at the top of `theme/style.css` in it, not colours or fonts of its own, so the pages follow the blog in light and dark.
+
+`lessons.json` has the month and the banner on each lesson's card. A new lesson gets its line when you build: the month it was first committed, and `live`. Change the status by hand to `draft` or `archived`.
 
 ## Putting them online
 

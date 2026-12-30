@@ -1,18 +1,14 @@
-/* What these pages add to the dojo's style.css, after pihut-advent's. Without JavaScript every step shows. */
-body.lesson main { max-width: 72rem; }
-header.lesson .kicker a { color: inherit; text-decoration: none; }
-.facts, .credit { font-size: 0.9rem; color: var(--muted); }
+/* What these pages add to theme/style.css, the blog's look, after pihut-advent's. Without JavaScript every step shows. */
+body.lesson main { max-width: calc(80rem + 80px); }
+.planned li { font-size: 1rem; }
+.facts, .credit { font-size: 1rem; color: var(--muted); }
 .lede, .facts, .modes, main > .note { max-width: var(--measure); }
-button { font: 600 0.8rem/1 system-ui, sans-serif; color: var(--ink); background: #fff; border: 1px solid #b9b4a6; border-radius: 4px; padding: 0.6rem 0.9rem; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--ink); }
-button:disabled { opacity: 0.4; cursor: default; }
-:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 2px; }
 [hidden] { display: none !important; }
 
 .modes { display: flex; margin: 1.5rem 0; }
-.modes button:first-child { border-radius: 4px 0 0 4px; }
-.modes button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
-.modes button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.modes button:first-child { border-radius: 6px 0 0 6px; }
+.modes button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.modes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* Lesson on the left, Mega on the right; one above the other on a phone. */
 .desk { display: grid; gap: 1rem 2.5rem; align-items: start; }
@@ -32,37 +28,35 @@ body.lesson[data-mode="real"] .steps-pane { max-width: var(--measure); }
 .js .step { border-top: 0; }
 
 .walk { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; }
-.walk .where { flex: 1; font: 0.85rem/1 system-ui, sans-serif; color: var(--muted); }
-.walk .next, .run { background: var(--accent); border-color: var(--accent); color: #fff; }
+.walk .where { flex: 1; font-size: 1rem; line-height: 1; color: var(--muted); }
+.walk .next, .run { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .walk-end { border: 0; justify-content: space-between; margin-top: 1.5rem; }
 
-.code { margin: 1.2rem 0; border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--code-bg); }
-.code-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem 0.5rem 1rem; font: 0.8rem/1 "SF Mono", Menlo, Consolas, monospace; }
+.code { margin: 1.2rem 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem 0.5rem 1rem; font: 0.875rem/1 var(--mono); }
 .code-bar span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.code textarea { display: block; width: 100%; border: 0; border-top: 1px solid var(--rule); background: transparent; color: inherit; padding: 0.8rem 1rem; resize: vertical; white-space: pre; overflow: auto; font: 0.78rem/1.5 "SF Mono", Menlo, Consolas, monospace; tab-size: 4; }
+.code textarea { display: block; width: 100%; border: 0; border-top: 1px solid var(--rule); background: transparent; color: inherit; padding: 0.8rem 1rem; resize: vertical; white-space: pre; overflow: auto; font: 0.84rem/1.5 var(--mono); tab-size: 4; }
 .shell { position: relative; }
 .shell pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 5rem; }
 .shell .copy { position: absolute; top: 0.5rem; right: 0.5rem; }
-summary { cursor: pointer; font-size: 0.92rem; }
+summary { cursor: pointer; font-size: 1rem; }
 
 .step li { margin: 0.25rem 0; }
-.needs { font-size: 0.92rem; color: var(--muted); }
+.needs { font-size: 1rem; color: var(--muted); }
 .needs .run { margin-left: 0.4rem; }
-.fault[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fault[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .listing { max-height: 34rem; overflow: auto; margin-top: 0.4rem; }
 .wide { overflow-x: auto; }
 ol.steps > li { margin: 1rem 0; }
 body.board header.lesson > p { max-width: 46rem; }
 
 figure { margin: 1.4rem 0; }
-figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
-figcaption { font: 0.78rem/1.4 system-ui, sans-serif; color: var(--muted); margin-top: 0.4rem; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 10px; }
+figcaption { font-size: 0.94rem; line-height: 1.4; color: var(--muted); margin-top: 0.4rem; }
 
-.card { overflow: hidden; }
-.card img { display: block; width: calc(100% + 2.2rem); height: 11rem; object-fit: contain; margin: -1rem -1.1rem 0.9rem; padding: 0.5rem; border-bottom: 1px solid var(--rule); }
 .planned { list-style: none; padding: 0; columns: 18rem; }
 .planned li { margin: 0 0 0.4rem; break-inside: avoid; }
-.planned span { display: inline-block; min-width: 3.6rem; color: var(--muted); font: 0.8rem/1 system-ui, sans-serif; }
+.planned span { display: inline-block; min-width: 3.6rem; color: var(--muted); font-size: 1rem; }
 
 @media (max-width: 40rem) {
   nav.course { flex-direction: column; }
