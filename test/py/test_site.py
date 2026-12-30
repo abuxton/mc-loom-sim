@@ -1,4 +1,5 @@
 """The website: pages are current, their links and pictures exist, and step numbers match the lessons."""
+import json
 import re
 import sys
 import unittest
@@ -8,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "web"))
 import build  # noqa: E402
+import simulator  # noqa: E402
+import sketches  # noqa: E402
 
 VOID = {"meta", "link", "img", "br"}
 
@@ -71,12 +74,34 @@ class Site(unittest.TestCase):
 
     def test_no_markdown_is_left(self):
         for path in self.paths:
-            text = re.sub(r"<pre.*?</pre>", "", path.read_text(encoding="utf-8"), flags=re.S)
+            text = re.sub(r"<(pre|textarea).*?</\1>", "", path.read_text(encoding="utf-8"), flags=re.S)
             self.assertNotRegex(text, r"(?m)^(<p>)?#+ |\]\(|\*\*|^(<p>)?\|")
 
     def test_no_terminal_keys_are_left(self):
         for path in self.paths:
             self.assertNotRegex(path.read_text(encoding="utf-8"), r"\[[rmsq]\]|--from|--dry-run|Picture: open")
+
+    def test_every_step_the_simulator_changes_is_in_the_lesson(self):
+        for day, steps in simulator.STEPS.items():
+            self.assertEqual(set(steps) - {s[1] for s in build.steps_of(day)}, set(), day)
+
+    def test_the_simulator_has_what_its_buttons_ask_for(self):
+        for day in self.days:
+            text = (ROOT / day / "index.html").read_text(encoding="utf-8")
+            bench = json.loads((ROOT / f"web/bench/{day}.json").read_text(encoding="utf-8"))
+            for name in re.findall(r'data-sketch="([^"]+)"', text):
+                self.assertTrue((sketches.OUT / f"{name}.hex").is_file(), name)
+            known = {p["id"] for p in bench["parts"] + bench["moves"]}
+            self.assertLessEqual(set(re.findall(r'data-part="([^"]+)"', text)), known, day)
+
+    def test_compiled_sketches_are_up_to_date(self):
+        made = json.loads((sketches.OUT / "sources.json").read_text(encoding="utf-8"))
+        for day, folder in sketches.SKETCHES:
+            files = sketches.source(day, folder)
+            if files is None:
+                continue            # a clone without the day's tag
+            name = sketches.name_of(day, folder)
+            self.assertEqual(sketches.digest(files), made[name], f"{name}: run python3 web/sketches.py")
 
 
 if __name__ == "__main__":

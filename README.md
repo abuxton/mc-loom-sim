@@ -12,7 +12,7 @@ So this is the cheap version. An Arduino Mega plays the part of the mo.unit, LED
 
 > **This is a teaching model.** Everything runs at 5V on the desk. It isn't a wiring guide for a real motorcycle, and nothing here is road-legal advice. Where it follows UK lighting rules, that's so the model behaves like a real bike, not a promise that it's right for yours.
 
-**Read it as a website:** [mc-loom-sim, a day at a time](https://abuxton.github.io/mc-loom-sim/), with each lesson step by step and its pictures. [`web/`](web/README.md) says how it's made.
+**Read it as a website:** [mc-loom-sim, a day at a time](https://abuxton.github.io/mc-loom-sim/), with each lesson step by step beside a simulated Mega you can run the sketches on, faults and all. [`web/`](web/README.md) says how it's made.
 
 ## The hardware
 

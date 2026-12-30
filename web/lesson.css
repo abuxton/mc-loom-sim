@@ -1,32 +1,58 @@
-/* What these pages add to the dojo's style.css. Without JavaScript every step shows. */
-body.lesson main { max-width: 48rem; }
+/* What these pages add to the dojo's style.css, after pihut-advent's. Without JavaScript every step shows. */
+body.lesson main { max-width: 72rem; }
 header.lesson .kicker a { color: inherit; text-decoration: none; }
-header.lesson > p { font-size: 1.08rem; }
-body.board header.lesson > p { max-width: 46rem; }
-.credit { font-size: 0.9rem; color: var(--muted); }
+.facts, .credit { font-size: 0.9rem; color: var(--muted); }
+.lede, .facts, .modes, main > .note { max-width: var(--measure); }
 button { font: 600 0.8rem/1 system-ui, sans-serif; color: var(--ink); background: #fff; border: 1px solid #b9b4a6; border-radius: 4px; padding: 0.6rem 0.9rem; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--ink); }
 button:disabled { opacity: 0.4; cursor: default; }
 :focus-visible { outline: 3px solid #2f6fb0; outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-.walk { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--rule); padding: 0.8rem 0; }
-.walk:not(.walk-end) { position: sticky; top: 0; z-index: 1; background: var(--paper); }
-.walk .where { flex: 1; font: 0.85rem/1 system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
-.walk .next { background: var(--accent); border-color: var(--accent); color: #fff; }
-.walk-end { border: 0; justify-content: space-between; margin-top: 1rem; }
+.modes { display: flex; margin: 1.5rem 0; }
+.modes button:first-child { border-radius: 4px 0 0 4px; }
+.modes button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-.step { scroll-margin-top: 4rem; }
-.step h2 { margin-top: 1.6rem; }
-.step .n { display: inline-block; min-width: 1.8em; margin-right: 0.3rem; padding: 0.15em 0.4em; border-radius: 4px; background: var(--ink); color: #fff; font: 600 0.8em/1.3 system-ui, sans-serif; text-align: center; }
-.js .step.off { display: none; }
-.step li { margin: 0.25rem 0; }
-.shell { position: relative; margin: 1rem 0; }
-.shell pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding-right: 5rem; min-height: 3.2rem; }
+/* Lesson on the left, Mega on the right; one above the other on a phone. */
+.desk { display: grid; gap: 1rem 2.5rem; align-items: start; }
+.steps-pane, .bench { min-width: 0; }
+.bench { scroll-margin-top: 0.5rem; }
+@media (min-width: 62rem) {
+  body.lesson[data-mode="sim"] .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  body[data-mode="sim"] .bench { position: sticky; top: 1rem; }
+  .bench .pp-scene > svg { max-height: max(18rem, calc(100vh - 27rem)); }
+  .bench .pp-console { height: 8rem; }
+}
+body.lesson[data-mode="real"] .steps-pane { max-width: var(--measure); }
+.js [data-in="sim"], .js [data-in="real"], .js .step.off { display: none; }
+.js[data-mode="sim"] [data-in="sim"]:not(.off), .js[data-mode="real"] [data-in="real"]:not(.off) { display: revert; }
+.step h2 { margin-top: 1.4rem; }
+.step + .step { border-top: 1px solid var(--rule); }
+.js .step { border-top: 0; }
+
+.walk { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; }
+.walk .where { flex: 1; font: 0.85rem/1 system-ui, sans-serif; color: var(--muted); }
+.walk .next, .run { background: var(--accent); border-color: var(--accent); color: #fff; }
+.walk-end { border: 0; justify-content: space-between; margin-top: 1.5rem; }
+
+.code { margin: 1.2rem 0; border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--code-bg); }
+.code-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem 0.5rem 1rem; font: 0.8rem/1 "SF Mono", Menlo, Consolas, monospace; }
+.code-bar span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.code textarea { display: block; width: 100%; border: 0; border-top: 1px solid var(--rule); background: transparent; color: inherit; padding: 0.8rem 1rem; resize: vertical; white-space: pre; overflow: auto; font: 0.78rem/1.5 "SF Mono", Menlo, Consolas, monospace; tab-size: 4; }
+.shell { position: relative; }
+.shell pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 5rem; }
 .shell .copy { position: absolute; top: 0.5rem; right: 0.5rem; }
+summary { cursor: pointer; font-size: 0.92rem; }
+
+.step li { margin: 0.25rem 0; }
+.needs { font-size: 0.92rem; color: var(--muted); }
+.needs .run { margin-left: 0.4rem; }
+.fault[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .listing { max-height: 34rem; overflow: auto; margin-top: 0.4rem; }
-summary { cursor: pointer; }
 .wide { overflow-x: auto; }
+ol.steps > li { margin: 1rem 0; }
+body.board header.lesson > p { max-width: 46rem; }
 
 figure { margin: 1.4rem 0; }
 figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
@@ -39,8 +65,10 @@ figcaption { font: 0.78rem/1.4 system-ui, sans-serif; color: var(--muted); margi
 .planned span { display: inline-block; min-width: 3.6rem; color: var(--muted); font: 0.8rem/1 system-ui, sans-serif; }
 
 @media (max-width: 40rem) {
-  .walk button { padding: 0.7rem; }
-  .walk { gap: 0.5rem; }
   nav.course { flex-direction: column; }
+  .walk { gap: 0.5rem; }
+  .walk .where { white-space: nowrap; }
+  .walk button { padding: 0.6rem 0.7rem; }
+  .code textarea { font-size: 16px; }
 }
-@media print { .walk, .copy { display: none !important; } .js .step.off { display: revert; } .listing { max-height: none; } }
+@media print { .bench, .walk, .modes, .run, .copy { display: none !important; } .js .step.off { display: revert; } .listing { max-height: none; } }
