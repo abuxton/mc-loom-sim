@@ -46,6 +46,24 @@ make wiring    # redraw every day
 | 4 | [Handlebar buttons](docs/wiring/day04.svg) |
 | 5 | [Indicators, hazards and the lamp board](docs/wiring/day05.svg) |
 
+## Virtual benches
+
+Days 1 to 5 can be tried in a browser, with no parts, using [Velxio](https://velxio.dev). Each `dayNN/sim/diagram.json` is that day's whole bench, made from the same lists that draw the breadboard pictures.
+
+```bash
+make sim    # writes the circuits, and a .zip for each sketch in tmp/sim/
+```
+
+Then, in Velxio's editor:
+
+1. Click the open icon above the file tree and choose a `.zip` from `tmp/sim/`.
+2. Press Run. It compiles the sketch first.
+3. Open the serial monitor at 115200.
+
+Velxio gives you [three compiles before it asks you to sign in](https://velxio.dev/docs/getting-started/plans/). A free account is enough.
+
+Some parts are stand-ins: AA batteries for the power module, a slide switch for the key, and a relay board built from bits. Each day's README says what's different.
+
 ## The days
 
 | Day | Topic |

@@ -1,4 +1,4 @@
-.PHONY: test lint venv wiring site-diagrams site-serve
+.PHONY: test lint venv wiring sim site-diagrams site-serve
 
 # Shell tests run with macOS's built-in bash 3.2, the bash the lessons use.
 # The controller's logic is plain C++, tested on the Mac with its own compiler.
@@ -22,6 +22,10 @@ wiring:
 	.venv/bin/python tools/wiring.py
 	.venv/bin/python tools/breadboard.py
 	.venv/bin/python tools/parts.py
+
+# Each day's virtual bench: dayNN/sim/diagram.json, and a .zip per sketch in tmp/sim/ to open in Velxio.
+sim:
+	python3 tools/sim.py
 
 # Sample website (website/): restyled diagrams with hoverable wires, then a local preview.
 # Not deployed yet. Needs `make venv` plus: .venv/bin/pip install -r requirements-site.txt

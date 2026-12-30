@@ -126,6 +126,20 @@ If the count jumps by two for one press, that's the contacts bouncing. Day 4 sor
 
 The last one's the reason for the whole project, really. Two things stop working, neither of them is broken, and the answer is the wire they share.
 
+## Try it without the bench
+
+Run `make sim`, then open one of these from `tmp/sim/` in [Velxio](https://velxio.dev), a simulator that runs in the browser. [How to open it](../README.md#virtual-benches) is in the main README.
+
+| File | What's on the Mega |
+|---|---|
+| `day02-button_led.zip` | the button and the AUX2 lamp |
+
+**The battery is three AA cells.** Velxio hasn't got the power module, and its own power supply earths itself, so pulling the shared earth would do nothing. Three AAs make 4.5V, so the battery lamp's a touch dimmer.
+
+Velxio counts columns from the left, so the breadboard looks back to front next to these pictures. The hole numbers are the same.
+
+All three faults in the table above can be tried here. Delete the wire, or drag its end somewhere else. For the last one it's the black wire from the Mega's GND to the top `-` rail: the battery lamp should stay lit while the button and the AUX2 lamp both stop.
+
 ## Things that tripped me up
 
 _To fill in after doing the day._
